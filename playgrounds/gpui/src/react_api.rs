@@ -14,6 +14,110 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Agenda",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "events", text: "What the list shows, grouped by day.", types: &["ScheduleEvent[]"] },
+                    ApiRow { default: None, is_required: false, name: "date", text: "Only lists events from this day on.", types: &["ScheduleDate"] },
+                    ApiRow { default: None, is_required: false, name: "days", text: "With date, only lists this many days.", types: &["number"] },
+                    ApiRow { default: Some("8"), is_required: false, name: "pageSize", text: "Events shown first and added by each Load more.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "resources", text: "Names for resourceId, shown under the title.", types: &["ScheduleResource[]"] },
+                    ApiRow { default: Some("the clock"), is_required: false, name: "now", text: "The time that marks today.", types: &["ScheduleDate"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Turns the rows into buttons.", types: &["(event) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onLoadMore", text: "Runs on Load more, to load more from a server.", types: &["() => void"] },
+                    ApiRow { default: Some("'Agenda'"), is_required: false, name: "label", text: "Accessible name of the list.", types: &["string"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of dates and times.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleEvent",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Key of the event.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "What the event is called.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "start", text: "A Date or a local 'YYYY-MM-DDTHH:mm'.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("start"), is_required: false, name: "end", text: "Local end. For an all-day event, its last day.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "allDay", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "neutral is confirmed, warning is pending, danger is cancelled.", types: &["Tone"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "location", text: "Shown under the title in tall events and in Agenda.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resourceId", text: "Column in DayView, detail of a row in Agenda.", types: &["RowId"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleResource",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Matched with resourceId of an event.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "name", text: "Header of the column, or detail of a row.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "sub", text: "Second line in DayView, such as a specialty.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "agenda",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Avatar",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "name", text: "Gives the initials and the accessible name, \"Avatar\" when missing.", types: &["string"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "24, 32 or 40px.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: None, is_required: false, name: "src", text: "The picture. It falls back to the initials if it fails.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "avatar",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "BarChart",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "axisFormat", text: "Shortens the ticks of the value axis.", types: &["(value: number) => string"] },
+                    ApiRow { default: None, is_required: true, name: "categories", text: "One label per group of bars.", types: &["string[]"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "data", text: "The values of a single series.", types: &["number[]"] },
+                    ApiRow { default: Some("toLocaleString"), is_required: false, name: "format", text: "Writes values in the popover and the screen reader table.", types: &["(value: number) => string"] },
+                    ApiRow { default: Some("240"), is_required: false, name: "height", text: "Height in px. The width follows the container.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the chart for screen readers. Always set it.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "locale", text: "BCP 47 tag. Defaults to the GridProvider locale.", types: &["string"] },
+                    ApiRow { default: Some("'Value'"), is_required: false, name: "name", text: "Names the single series.", types: &["string"] },
+                    ApiRow { default: Some("'vertical'"), is_required: false, name: "orientation", text: "Use horizontal for long category names.", types: &["'vertical'", "'horizontal'"] },
+                    ApiRow { default: None, is_required: false, name: "series", text: "Several series, drawn as grouped bars. It replaces data.", types: &["BarSeries[]"] },
+                    ApiRow { default: None, is_required: false, name: "thresholds", text: "Dashed lines for a goal or a limit.", types: &["ChartThreshold[]"] },
+                ],
+            },
+            ApiPart {
+                name: "BarSeries",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "data", text: "One value per category.", types: &["number[]"] },
+                    ApiRow { default: None, is_required: true, name: "name", text: "Shown in the legend and the popover.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ChartThreshold",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "label", text: "Written next to the line.", types: &["string"] },
+                    ApiRow { default: Some("'danger'"), is_required: false, name: "tone", text: "The colour of the line.", types: &["'danger'", "'warning'", "'success'"] },
+                    ApiRow { default: None, is_required: true, name: "value", text: "Where the line is drawn.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "bar_chart",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Button",
                 note: "Also takes every native button prop, such as disabled, onClick, type and aria-label.",
                 rows: &[
@@ -56,6 +160,260 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "channel_strip",
+    },
+    ReactApi {
+        anatomy: Some("<ChatComposer>\n  <ChatComposer.Leading />\n  <ChatComposer.Trailing />\n  <ChatComposer.Action />\n</ChatComposer>"),
+        api: &[
+            ApiPart {
+                name: "ChatComposer",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "value", text: "Controlled text. Clear it yourself after sending.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "defaultValue", text: "Text at the start.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "Runs when the text is typed.", types: &["(value: string) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onSend", text: "Gets the trimmed text. Without it nothing can send.", types: &["(text: string) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onAttach", text: "Adds an attach button first. Prefer Leading for anything new.", types: &["() => void"] },
+                    ApiRow { default: Some("'Write a message'"), is_required: false, name: "placeholder", text: "Text of the empty box.", types: &["string"] },
+                    ApiRow { default: Some("'Message'"), is_required: false, name: "label", text: "Accessible name of the text box.", types: &["string"] },
+                    ApiRow { default: Some("6"), is_required: false, name: "maxRows", text: "Lines it grows to before it scrolls.", types: &["number"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Turns off the box, attach and send. Disable your own buttons yourself.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "autoFocus", text: "Focuses the box when it appears.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "textareaRef", text: "Reaches the textarea, to focus it or read the selection.", types: &["Ref<HTMLTextAreaElement>"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "ChatComposer.Leading, Trailing and Action. Other children are ignored.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatComposer.Leading and ChatComposer.Trailing",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Controls before or after the text box.", types: &["ReactNode"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatComposer.Action",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Replaces the send button.", types: &["ReactNode", "(context) => ReactNode"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatComposerActionContext",
+                note: "What the function child of ChatComposer.Action receives.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "send", text: "Sends the trimmed text and clears the box.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "The text as typed.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "empty", text: "The text is blank.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "disabled", text: "The composer is disabled.", types: &["boolean"] },
+                ],
+            },
+        ],
+        page: "chat_composer",
+    },
+    ReactApi {
+        anatomy: Some("<ChatMessage>\n  <ChatMessage.Actions />\n</ChatMessage>"),
+        api: &[
+            ApiPart {
+                name: "ChatMessage",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Content of the bubble. ChatMessage.Actions goes below it.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "author", text: "Name in the header. Not shown on your own messages.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "time", text: "Shown in the header, in the format of the locale.", types: &["string", "number", "Date"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "own", text: "Aligns the message to the right.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Icon of your own message.", types: &["'sent'", "'delivered'", "'read'"] },
+                    ApiRow { default: None, is_required: false, name: "attachments", text: "File rows under the text.", types: &["ChatAttachment[]"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "grouped", text: "Hides the header. ChatThread sets it for you.", types: &["boolean"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of the time.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatMessage.Actions",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Buttons under the bubble, always visible.", types: &["ReactNode"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatAttachment",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "name", text: "The file name.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "size", text: "Size as written, such as 184 KB.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Makes the row a download link.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "chat_message",
+    },
+    ReactApi {
+        anatomy: Some("<ChatThread>\n  <ChatThread.Empty />\n  <ChatThread.Footer />\n</ChatThread>"),
+        api: &[
+            ApiPart {
+                name: "ChatThread",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "messages", text: "The conversation, oldest first.", types: &["ChatMessageData[]"] },
+                    ApiRow { default: Some("360"), is_required: false, name: "height", text: "Height of the scrolling area.", types: &["number", "string"] },
+                    ApiRow { default: Some("'Messages'"), is_required: false, name: "label", text: "Accessible name of the thread.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "maxWidth", text: "Widest the centred column gets.", types: &["number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "renderMessage", text: "Draws each row yourself. Messages then need only id and time.", types: &["(message, context) => ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "announce", text: "What a screen reader hears for a new message of someone else.", types: &["(message) => string | ChatThreadAnnouncement | null"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of times and day names.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "ChatThread.Footer and ChatThread.Empty.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatThread.Empty and ChatThread.Footer",
+                note: "Both also have a flat export, ChatThreadEmpty and ChatThreadFooter, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Empty fills a thread without messages. Footer is a row after the last one.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the part.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatMessageData",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Key of the message.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "text", text: "The message. Optional with renderMessage.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "time", text: "When it was sent. It splits days and groups.", types: &["string", "number", "Date"] },
+                    ApiRow { default: None, is_required: false, name: "author", text: "Name in the header.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "own", text: "Your own message.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Icon of your own message.", types: &["'sent'", "'delivered'", "'read'"] },
+                    ApiRow { default: None, is_required: false, name: "attachments", text: "File rows.", types: &["ChatAttachment[]"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatThreadContext",
+                note: "The second argument of renderMessage.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "grouped", text: "Follows a message of the same author within 5 minutes.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "newDay", text: "A day separator was drawn above it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "index", text: "Position in messages.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "locale", text: "The language in use.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ChatThreadAnnouncement",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "text", text: "What is read.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "level", text: "assertive interrupts.", types: &["'polite'", "'assertive'"] },
+                ],
+            },
+        ],
+        page: "chat_thread",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "CodeBlock",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "code", text: "The text.", types: &["string"] },
+                    ApiRow { default: Some("true"), is_required: false, name: "copy", text: "Shows the Copy button.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "language", text: "Adds a language- class. There is no colouring.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "lineNumbers", text: "Numbers the lines.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "maxHeight", text: "Height past which the code scrolls. A number is in px.", types: &["number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "title", text: "The file name. It also names the code for screen readers.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "wrap", text: "Wraps long lines instead of scrolling sideways.", types: &["boolean"] },
+                ],
+            },
+        ],
+        page: "code_block",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "DataList",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "items", text: "The rows, in order.", types: &["DataListItem[]"] },
+                ],
+            },
+            ApiPart {
+                name: "DataListItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "The name of the value.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: true, name: "value", text: "Text or any node.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "data_list",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "DayView",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "events", text: "What the grid shows.", types: &["ScheduleEvent[]"] },
+                    ApiRow { default: Some("today"), is_required: false, name: "date", text: "Any day of the week or day shown.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("the clock"), is_required: false, name: "now", text: "The time of the now line and of today.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("8"), is_required: false, name: "startHour", text: "First visible hour.", types: &["number"] },
+                    ApiRow { default: Some("18"), is_required: false, name: "endHour", text: "Hour where the grid ends, up to 24.", types: &["number"] },
+                    ApiRow { default: Some("30"), is_required: false, name: "slot", text: "Minutes per slot. Events snap to it.", types: &["15", "30", "60"] },
+                    ApiRow { default: None, is_required: false, name: "height", text: "The most the grid is tall, in px. It scrolls and keeps the header.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "workStart", text: "Hours before it are shaded.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "workEnd", text: "Hours after it are shaded.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "workDays", text: "Working weekdays, 0 is Sunday. The others are shaded.", types: &["number[]"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "allDayRow", text: "Always shows the all-day row. It also shows when an event needs it.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "readOnly", text: "Turns dragging, resizing and slot clicks off.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "renderEvent", text: "Replaces the content of an event block.", types: &["(event) => ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Click, Enter or Space on an event.", types: &["(event) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onEventChange", text: "An event was moved or resized. Update events to keep it.", types: &["(event, change) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onSlotClick", text: "Click on an empty slot.", types: &["(start, resourceId) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onCreate", text: "A drag over empty slots ended.", types: &["(start, end, resourceId) => void"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name of the grid.", types: &["string"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of dates and times.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resources", text: "One column per resource. Without it, one column.", types: &["ScheduleResource[]"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleEvent",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Key of the event.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "What the event is called.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "start", text: "A Date or a local 'YYYY-MM-DDTHH:mm'.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("start"), is_required: false, name: "end", text: "Local end. For an all-day event, its last day.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "allDay", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "neutral is confirmed, warning is pending, danger is cancelled.", types: &["Tone"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "location", text: "Shown under the title in tall events and in Agenda.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resourceId", text: "Column in DayView, detail of a row in Agenda.", types: &["RowId"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleResource",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Matched with resourceId of an event.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "name", text: "Header of the column, or detail of a row.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "sub", text: "Second line in DayView, such as a specialty.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleChange",
+                note: "What onEventChange receives.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "start", text: "Local 'YYYY-MM-DDTHH:mm'.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "end", text: "Local 'YYYY-MM-DDTHH:mm'.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resourceId", text: "The column it was moved to, in DayView.", types: &["RowId"] },
+                ],
+            },
+        ],
+        page: "day_view",
     },
     ReactApi {
         anatomy: Some("<Dialog>\n  <Dialog.Trigger />\n  <Dialog.Header>\n    <Dialog.Title />\n  </Dialog.Header>\n  <Dialog.Content>\n    <Dialog.Description />\n  </Dialog.Content>\n  <Dialog.Footer />\n</Dialog>"),
@@ -144,6 +502,72 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "FlowGraph",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "actions", text: "Content at the end of the header, such as a view switch.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Goes to the outer section.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "columns", text: "Columns from left to right.", types: &["FlowColumn[]"] },
+                    ApiRow { default: Some("null"), is_required: false, name: "defaultSelected", text: "First selected card, when the graph keeps it.", types: &["string | null"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "Line under the title.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: true, name: "edges", text: "Lines between cards. They cannot be edited by the user.", types: &["FlowEdge[]"] },
+                    ApiRow { default: Some("'Flow graph'"), is_required: false, name: "label", text: "Names the graph when there is no title.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "legend", text: "Key under the graph that explains the lines.", types: &["FlowLegendItem[]"] },
+                    ApiRow { default: None, is_required: true, name: "nodes", text: "The cards, in the order they stack.", types: &["FlowNode[]"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs with the id of the card to select, or null to clear.", types: &["(id: string | null) => void"] },
+                    ApiRow { default: None, is_required: false, name: "selected", text: "Controls the selected card.", types: &["string | null"] },
+                    ApiRow { default: None, is_required: false, name: "title", text: "Heading of the graph, which also names it.", types: &["ReactNode"] },
+                ],
+            },
+            ApiPart {
+                name: "FlowColumn",
+                note: "",
+                rows: &[
+                    ApiRow { default: Some("'center'"), is_required: false, name: "align", text: "Where the cards of the column sit.", types: &["'center'", "'start'"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the label.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: true, name: "id", text: "Nodes point to it.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Heading and name of the column.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "FlowNode",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "column", text: "Id of its column.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the title.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: true, name: "id", text: "Edges and selected point to it.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "subtitle", text: "Short mono status, such as Master 100%.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "Name of the card. Long titles are cut.", types: &["string"] },
+                    ApiRow { default: Some("'ink'"), is_required: false, name: "tone", text: "muted fades the title. success, warning and danger colour the subtitle, only for a real state.", types: &["'ink'", "'quiet'", "'muted'", "'success'", "'warning'", "'danger'"] },
+                ],
+            },
+            ApiPart {
+                name: "FlowEdge",
+                note: "",
+                rows: &[
+                    ApiRow { default: Some("false"), is_required: false, name: "animated", text: "Moves a soft dash along a solid line, unless motion is reduced.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: true, name: "from", text: "Id of the source card.", types: &["string"] },
+                    ApiRow { default: Some("'solid'"), is_required: false, name: "style", text: "Tells groups of lines apart.", types: &["'solid'", "'dashed'", "'dotted'", "'dashdot'"] },
+                    ApiRow { default: None, is_required: true, name: "to", text: "Id of the target card.", types: &["string"] },
+                    ApiRow { default: Some("'ink'"), is_required: false, name: "tone", text: "quiet for a second group, muted for off, a state tone for a real state.", types: &["'ink'", "'quiet'", "'muted'", "'success'", "'warning'", "'danger'"] },
+                ],
+            },
+            ApiPart {
+                name: "FlowLegendItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "What the line means.", types: &["string"] },
+                    ApiRow { default: Some("'solid'"), is_required: false, name: "style", text: "Style of the sample line.", types: &["'solid'", "'dashed'", "'dotted'", "'dashdot'"] },
+                    ApiRow { default: Some("'ink'"), is_required: false, name: "tone", text: "Tone of the sample line.", types: &["'ink'", "'quiet'", "'muted'", "'success'", "'warning'", "'danger'"] },
+                ],
+            },
+        ],
+        page: "flow_graph",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Group",
                 note: "",
                 rows: &[
@@ -201,6 +625,61 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Kanban",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "columns", text: "The columns, when the app owns them.", types: &["KanbanColumn<Item>[]"] },
+                    ApiRow { default: None, is_required: false, name: "defaultColumns", text: "The first columns, when the component owns them.", types: &["KanbanColumn<Item>[]"] },
+                    ApiRow { default: None, is_required: false, name: "onColumnsChange", text: "Gets the new columns and the move when a card is dropped elsewhere.", types: &["(columns, move: KanbanMove) => void"] },
+                    ApiRow { default: None, is_required: false, name: "renderCard", text: "Draws the content of a card.", types: &["(item: Item) => ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "cardLabel", text: "Names a card for screen readers. Default: its title, label or id.", types: &["(item: Item) => string"] },
+                    ApiRow { default: None, is_required: false, name: "footer", text: "Content under the cards of a column.", types: &["(column) => ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "handle", text: "Drags only by a grip on the left.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Turns dragging off.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "KanbanColumn",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Unique on the board.", types: &["string | number"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "Heading and accessible name of the column.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "items", text: "The cards, top to bottom.", types: &["Item[]"] },
+                    ApiRow { default: None, is_required: false, name: "limit", text: "Shows count / limit, as a warning past it. It does not block drops.", types: &["number"] },
+                ],
+            },
+            ApiPart {
+                name: "KanbanItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Unique on the board. Add your own fields next to it.", types: &["string | number"] },
+                ],
+            },
+            ApiPart {
+                name: "KanbanMove",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "itemId", text: "The card that moved.", types: &["string | number"] },
+                    ApiRow { default: None, is_required: true, name: "from", text: "Where it was.", types: &["KanbanPosition"] },
+                    ApiRow { default: None, is_required: true, name: "to", text: "Where it is now.", types: &["KanbanPosition"] },
+                ],
+            },
+            ApiPart {
+                name: "KanbanPosition",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "column", text: "Id of the column.", types: &["string | number"] },
+                    ApiRow { default: None, is_required: true, name: "index", text: "Position in the column, from 0.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "kanban",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Knob",
                 note: "",
                 rows: &[
@@ -224,6 +703,145 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "knob",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "LineChart",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "axisFormat", text: "Shortens the ticks of the value axis.", types: &["(value: number) => string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("toLocaleString"), is_required: false, name: "format", text: "Writes values in the popover and the screen reader table.", types: &["(value: number) => string"] },
+                    ApiRow { default: Some("240"), is_required: false, name: "height", text: "Height in px. The width follows the container.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the chart for screen readers. Always set it.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "locale", text: "BCP 47 tag. Defaults to the GridProvider locale.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "series", text: "The lines.", types: &["LineSeries[]"] },
+                    ApiRow { default: None, is_required: false, name: "thresholds", text: "Dashed lines for a goal or a limit.", types: &["ChartThreshold[]"] },
+                    ApiRow { default: None, is_required: false, name: "xFormat", text: "Writes x values. full is true in the popover and the labels.", types: &["(x: number, full?: boolean) => string"] },
+                    ApiRow { default: None, is_required: false, name: "yMax", text: "Widens the range of the value axis.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "yMin", text: "Widens the range of the value axis.", types: &["number"] },
+                ],
+            },
+            ApiPart {
+                name: "LineSeries",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "data", text: "The points.", types: &["LinePoint[]"] },
+                    ApiRow { default: None, is_required: true, name: "name", text: "Shown in the legend and the popover.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "LinePoint",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "x", text: "A number, or an ISO date such as 2026-11-05.", types: &["number", "string"] },
+                    ApiRow { default: None, is_required: true, name: "y", text: "The value.", types: &["number"] },
+                ],
+            },
+            ApiPart {
+                name: "ChartThreshold",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "label", text: "Written next to the line. Defaults to the value.", types: &["string"] },
+                    ApiRow { default: Some("'danger'"), is_required: false, name: "tone", text: "The colour of the line.", types: &["'danger'", "'warning'", "'success'"] },
+                    ApiRow { default: None, is_required: true, name: "value", text: "Where the line is drawn.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "line_chart",
+    },
+    ReactApi {
+        anatomy: Some("<List>\n  <List.Row>\n    <List.Leading />\n    <List.Trailing />\n    <List.Actions />\n  </List.Row>\n</List>"),
+        api: &[
+            ApiPart {
+                name: "List",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "List.Row elements, drawn after the items.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "items", text: "Rows from data.", types: &["ListItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the list for screen readers.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "wrap", text: "Descriptions wrap instead of ending with an ellipsis.", types: &["boolean"] },
+                ],
+            },
+            ApiPart {
+                name: "ListItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "title", text: "The first line of the row.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "A second line in muted ink.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Leading icon in muted ink, by name or your own (16px).", types: &["IconName", "ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "chevron", text: "Trailing chevron, for rows that open something.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "Danger is for rows that destroy data.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "muted", text: "Subtle ink, for an unavailable row. It does not disable it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Makes the row a link. It uses the linkComponent of GridProvider.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Makes the row a button.", types: &["(event: MouseEvent) => void"] },
+                    ApiRow { default: None, is_required: false, name: "leading", text: "Content before the text. It wins over icon.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "trailing", text: "Content after the text. No buttons on a clickable row.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "id", text: "Key of the row.", types: &["RowId"] },
+                ],
+            },
+            ApiPart {
+                name: "List.Row",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "title", text: "The first line of the row.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "A second line in muted ink.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Leading icon in muted ink, by name or your own (16px).", types: &["IconName", "ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "chevron", text: "Trailing chevron, for rows that open something.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "Danger is for rows that destroy data.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "muted", text: "Subtle ink, for an unavailable row. It does not disable it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Makes the row a link. It uses the linkComponent of GridProvider.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Makes the row a button.", types: &["(event: MouseEvent) => void"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "List.Leading, List.Trailing and List.Actions.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the row.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "List.Leading, List.Trailing and List.Actions",
+                note: "Every part also has a flat export, such as ListRow, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Actions are buttons next to the row, never inside it.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "list",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "LogView",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "entries", text: "The lines, oldest first.", types: &["LogEntry[]"] },
+                    ApiRow { default: Some("320"), is_required: false, name: "height", text: "Height of the whole view.", types: &["number", "string"] },
+                    ApiRow { default: Some("true"), is_required: false, name: "follow", text: "Stays on the newest line unless the reader scrolled up.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "showFilter", text: "Shows the level filter.", types: &["boolean"] },
+                    ApiRow { default: Some("any time set"), is_required: false, name: "showTime", text: "Shows the time column.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "filter", text: "Controlled filter.", types: &["'all'", "'warning'", "'danger'"] },
+                    ApiRow { default: Some("'all'"), is_required: false, name: "defaultFilter", text: "Filter at the start.", types: &["'all'", "'warning'", "'danger'"] },
+                    ApiRow { default: None, is_required: false, name: "onFilterChange", text: "The filter was changed.", types: &["(filter) => void"] },
+                    ApiRow { default: Some("'Log'"), is_required: false, name: "label", text: "Accessible name.", types: &["string"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Digits of number and Date times.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "LogEntry",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Key of the line, and how new lines are counted.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "text", text: "Monospace text that wraps.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "time", text: "A string as written. A number or Date as HH:MM:SS.", types: &["string", "number", "Date"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "warning and danger also tint the row.", types: &["Tone"] },
+                    ApiRow { default: Some("from tone"), is_required: false, name: "level", text: "Label of the level column.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "log_view",
     },
     ReactApi {
         anatomy: Some("<Menu>\n  <Menu.Trigger />\n  <Menu.Content />\n</Menu>"),
@@ -314,6 +932,43 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "MonthView",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "events", text: "Timed events show their start. Multi-day events show on every day.", types: &["ScheduleEvent[]"] },
+                    ApiRow { default: Some("today"), is_required: false, name: "date", text: "Any day of the month shown.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("the clock"), is_required: false, name: "now", text: "The day that counts as today.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("3"), is_required: false, name: "maxEvents", text: "Events per day before \"+N more\".", types: &["number"] },
+                    ApiRow { default: Some("0"), is_required: false, name: "weekStart", text: "First column, 0 is Sunday.", types: &["0 to 6"] },
+                    ApiRow { default: None, is_required: false, name: "onDayClick", text: "Click on a day number, with its ISO date.", types: &["(date: string) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Click on an event, in the cell or in the popover.", types: &["(event) => void"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name of the grid.", types: &["string"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of weekdays and times.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleEvent",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Key of the event.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "What the event is called.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "start", text: "A Date or a local 'YYYY-MM-DDTHH:mm'.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("start"), is_required: false, name: "end", text: "Local end. For an all-day event, its last day.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "allDay", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "neutral is confirmed, warning is pending, danger is cancelled.", types: &["Tone"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "location", text: "Shown under the title in tall events and in Agenda.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resourceId", text: "Column in DayView, detail of a row in Agenda.", types: &["RowId"] },
+                ],
+            },
+        ],
+        page: "month_view",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Pad",
                 note: "Also takes the native button props.",
                 rows: &[
@@ -341,6 +996,28 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "pad",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "ScheduleToolbar",
+                note: "",
+                rows: &[
+                    ApiRow { default: Some("'week'"), is_required: false, name: "view", text: "The view shown. Keep it in your state.", types: &["'day'", "'week'", "'month'", "'agenda'"] },
+                    ApiRow { default: Some("all four"), is_required: false, name: "views", text: "The views in the switch.", types: &["ScheduleViewName[]"] },
+                    ApiRow { default: Some("today"), is_required: false, name: "date", text: "Any day in the range shown. For agenda, its first day.", types: &["ScheduleDate"] },
+                    ApiRow { default: None, is_required: false, name: "onDateChange", text: "Today, previous and next, with an ISO date.", types: &["(date: string) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onViewChange", text: "The switch was used.", types: &["(view) => void"] },
+                    ApiRow { default: Some("the clock"), is_required: false, name: "now", text: "What Today goes to.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("0"), is_required: false, name: "weekStart", text: "First day of the week title.", types: &["0 to 6"] },
+                    ApiRow { default: Some("14"), is_required: false, name: "agendaDays", text: "Days of an agenda page, for its title and previous and next.", types: &["number"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of the title.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "schedule_toolbar",
     },
     ReactApi {
         anatomy: None,
@@ -430,6 +1107,37 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Sortable",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "items", text: "The items, when the app owns the order.", types: &["Item[]"] },
+                    ApiRow { default: None, is_required: false, name: "defaultItems", text: "The first order, when the component owns it.", types: &["Item[]"] },
+                    ApiRow { default: None, is_required: false, name: "onItemsChange", text: "Gets the new order when an item is dropped elsewhere.", types: &["(items: Item[]) => void"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the list for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "renderItem", text: "Draws the content of an item.", types: &["(item: Item) => ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "itemLabel", text: "Names an item for screen readers. Default: its label, title or id.", types: &["(item: Item) => string"] },
+                    ApiRow { default: Some("'vertical'"), is_required: false, name: "layout", text: "Also sets the arrow keys that move an item.", types: &["'vertical'", "'horizontal'", "'grid'"] },
+                    ApiRow { default: Some("160"), is_required: false, name: "minWidth", text: "Least width of a cell in the grid layout, in px.", types: &["number"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "handle", text: "Drags only by a grip on the left.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "locked", text: "Items that cannot be moved or passed. They must be last in the list.", types: &["(item: Item) => boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Turns dragging off.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "SortableItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Unique in the list. Add your own fields next to it.", types: &["string | number"] },
+                ],
+            },
+        ],
+        page: "sortable",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Sparkline",
                 note: "",
                 rows: &[
@@ -468,6 +1176,27 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "spectrum",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Stat",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "caption", text: "Context next to the change, such as \"vs. last 30 days\".", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "delta", text: "The change, such as \"+12.4%\".", types: &["ReactNode"] },
+                    ApiRow { default: Some("'up'"), is_required: false, name: "good", text: "Which direction is good.", types: &["'up'", "'down'"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Names the metric.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "sparkline", text: "A small chart under the figures.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "tone", text: "Replaces the colour that follows trend and good.", types: &["'neutral'", "'info'", "'success'", "'warning'", "'danger'"] },
+                    ApiRow { default: Some("'flat'"), is_required: false, name: "trend", text: "Sets the arrow and the hidden word \"Up\", \"Down\" or \"No change\".", types: &["'up'", "'down'", "'flat'"] },
+                    ApiRow { default: None, is_required: true, name: "value", text: "The figure.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "stat",
     },
     ReactApi {
         anatomy: None,
@@ -565,6 +1294,36 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Timeline",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "compact", text: "Tightens the spacing.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: true, name: "items", text: "The history, newest first.", types: &["TimelineItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the list for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "maxItems", text: "Shows this many items and a \"Show more\" button.", types: &["number"] },
+                ],
+            },
+            ApiPart {
+                name: "TimelineItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "dateTime", text: "The machine readable form of time.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "More about the item.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Drawn in the marker.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "id", text: "Identifies the item. Defaults to its index.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Colours the marker. A hidden word names it.", types: &["'current'", "'success'", "'warning'", "'danger'"] },
+                    ApiRow { default: None, is_required: false, name: "time", text: "Shown in Mono, as written.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "What happened.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "timeline",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Toggle",
                 note: "Also takes every native button prop, such as disabled, onClick and aria-label.",
                 rows: &[
@@ -650,6 +1409,42 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Tree",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The top nodes.", types: &["TreeNode[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name of the tree.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "expanded", text: "Controlled open folders.", types: &["RowId[]"] },
+                    ApiRow { default: None, is_required: false, name: "defaultExpanded", text: "Folders open at the start.", types: &["RowId[]"] },
+                    ApiRow { default: None, is_required: false, name: "onExpandedChange", text: "A folder was opened or closed.", types: &["(expanded: RowId[]) => void"] },
+                    ApiRow { default: None, is_required: false, name: "selected", text: "Controlled selected node.", types: &["RowId", "null"] },
+                    ApiRow { default: None, is_required: false, name: "defaultSelected", text: "Selected node at the start.", types: &["RowId", "null"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "A node was selected.", types: &["(id, node) => void"] },
+                    ApiRow { default: Some("'folder'"), is_required: false, name: "folderIcon", text: "Icon of closed folders, and of open ones without openIcon.", types: &["IconName"] },
+                    ApiRow { default: Some("'folder_open'"), is_required: false, name: "openIcon", text: "Icon of open folders.", types: &["IconName"] },
+                    ApiRow { default: Some("'description'"), is_required: false, name: "fileIcon", text: "Icon of files.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "renderLabel", text: "Draws the text of a row.", types: &["(node) => ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "TreeNode",
+                note: "A node with a children array is a folder, also when the array is empty.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Stable and unique, such as the file path.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "The text of the row, used by type to find.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Makes the node a folder.", types: &["TreeNode[]"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Replaces the icon of its kind.", types: &["IconName"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Cannot be selected. The caret and the arrow keys still open and close a disabled folder.", types: &["boolean"] },
+                ],
+            },
+        ],
+        page: "tree",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Waveform",
                 note: "",
                 rows: &[
@@ -682,6 +1477,63 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "waveform",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "WeekView",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "events", text: "What the grid shows.", types: &["ScheduleEvent[]"] },
+                    ApiRow { default: Some("today"), is_required: false, name: "date", text: "Any day of the week or day shown.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("the clock"), is_required: false, name: "now", text: "The time of the now line and of today.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("8"), is_required: false, name: "startHour", text: "First visible hour.", types: &["number"] },
+                    ApiRow { default: Some("18"), is_required: false, name: "endHour", text: "Hour where the grid ends, up to 24.", types: &["number"] },
+                    ApiRow { default: Some("30"), is_required: false, name: "slot", text: "Minutes per slot. Events snap to it.", types: &["15", "30", "60"] },
+                    ApiRow { default: None, is_required: false, name: "height", text: "The most the grid is tall, in px. It scrolls and keeps the header.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "workStart", text: "Hours before it are shaded.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "workEnd", text: "Hours after it are shaded.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "workDays", text: "Working weekdays, 0 is Sunday. The others are shaded.", types: &["number[]"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "allDayRow", text: "Always shows the all-day row. It also shows when an event needs it.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "readOnly", text: "Turns dragging, resizing and slot clicks off.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "renderEvent", text: "Replaces the content of an event block.", types: &["(event) => ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Click, Enter or Space on an event.", types: &["(event) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onEventChange", text: "An event was moved or resized. Update events to keep it.", types: &["(event, change) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onSlotClick", text: "Click on an empty slot.", types: &["(start, resourceId) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onCreate", text: "A drag over empty slots ended.", types: &["(start, end, resourceId) => void"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name of the grid.", types: &["string"] },
+                    ApiRow { default: Some("GridProvider"), is_required: false, name: "locale", text: "Language of dates and times.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
+                    ApiRow { default: Some("0"), is_required: false, name: "weekStart", text: "First column, 0 is Sunday.", types: &["0 to 6"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleEvent",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Key of the event.", types: &["RowId"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "What the event is called.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "start", text: "A Date or a local 'YYYY-MM-DDTHH:mm'.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("start"), is_required: false, name: "end", text: "Local end. For an all-day event, its last day.", types: &["ScheduleDate"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "allDay", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "neutral is confirmed, warning is pending, danger is cancelled.", types: &["Tone"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "location", text: "Shown under the title in tall events and in Agenda.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resourceId", text: "Column in DayView, detail of a row in Agenda.", types: &["RowId"] },
+                ],
+            },
+            ApiPart {
+                name: "ScheduleChange",
+                note: "What onEventChange receives.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "start", text: "Local 'YYYY-MM-DDTHH:mm'.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "end", text: "Local 'YYYY-MM-DDTHH:mm'.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "resourceId", text: "The column it was moved to, in DayView.", types: &["RowId"] },
+                ],
+            },
+        ],
+        page: "week_view",
     },
     ReactApi {
         anatomy: None,

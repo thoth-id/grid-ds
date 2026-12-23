@@ -4,6 +4,87 @@ import type { PackageApi } from './page'
 
 /** The API of the GPUI components, by React name. */
 export const GPUI_API: Record<string, PackageApi | undefined> = {
+  Agenda: {
+    api: [
+      {
+        name: "Agenda",
+        note: "Made with Agenda::new(id). It has no now: it does not mark today.",
+        rows: [
+          { name: "date", text: "Only lists events from this day on.", types: ["Date"] },
+          { name: "days", text: "With date, only lists this many days.", types: ["u32"] },
+          { name: "events", text: "What the list shows, grouped by day.", types: ["impl IntoIterator<Item = ScheduleEvent>"] },
+          { def: "\"Agenda\"", name: "label", text: "Accessible name of the list.", types: ["impl Into<SharedString>"] },
+          { def: "the app language", name: "locale", text: "Language of dates and times.", types: ["Language"] },
+          { name: "on_load_more", text: "Runs on Load more, to load more from a server.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_select", text: "Turns the rows into buttons.", types: ["Fn(&ScheduleEvent, &mut Window, &mut App)"] },
+          { def: "8", name: "page_size", text: "Events shown first and added by each Load more.", types: ["usize"] },
+          { name: "resources", text: "Names for resource_id, shown under the title.", types: ["impl IntoIterator<Item = ScheduleResource>"] },
+        ]
+      },
+      {
+        name: "ScheduleEvent",
+        note: "Made with ScheduleEvent::new(id, title, start).",
+        rows: [
+          { def: "false", name: "all_day", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: ["bool"] },
+          { def: "start", name: "end", text: "Local end. For an all-day event, its last day.", types: ["DateTime"] },
+          { name: "location", text: "Shown under the title in tall events and in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "resource_id", text: "Column in DayView, detail of a row in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "Neutral is confirmed, warning is pending, danger is cancelled.", types: ["Tone"] },
+        ]
+      },
+      {
+        name: "ScheduleResource",
+        note: "Made with ScheduleResource::new(id, name). Agenda shows the name only.",
+        rows: [
+          { name: "sub", text: "Used by DayView, not by Agenda.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Avatar: {
+    api: [
+      {
+        name: "Avatar",
+        note: "Made with Avatar::new().",
+        rows: [
+          { name: "name", text: "Gives the initials and the accessible name, \"Avatar\" when missing.", types: ["impl Into<SharedString>"] },
+          { def: "Size::Md", name: "size", text: "24, 32 or 40px.", types: ["Size"] },
+          { name: "src", text: "The picture. It falls back to the initials if it fails.", types: ["impl Into<ImageSource>"] },
+        ]
+      },
+    ]
+  },
+  BarChart: {
+    api: [
+      {
+        name: "BarChart",
+        note: "Made with BarChart::new(id).",
+        rows: [
+          { name: "axis_format", text: "Shortens the ticks of the value axis.", types: ["Fn(f64) -> SharedString"] },
+          { name: "categories", text: "One label per group of bars.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+          { name: "data", text: "The values of a single series.", types: ["impl IntoIterator<Item = f64>"] },
+          { name: "format", text: "Writes values in the popover and the screen reader readout. Default: grouped by language.", types: ["Fn(f64) -> SharedString"] },
+          { def: "240.0", name: "height", text: "Height in px. The width follows the container.", types: ["f32"] },
+          { name: "label", text: "Names the chart for screen readers. Always set it.", types: ["impl Into<SharedString>"] },
+          { name: "language", text: "Language of grouped numbers. Default: the one of the built-in texts.", types: ["Language"] },
+          { name: "name", text: "Names the single series. Default \"Value\".", types: ["impl Into<SharedString>"] },
+          { name: "on_active_change", text: "Runs when the popover opens on another category or closes. GPUI only.", types: ["Fn(Option<usize>, &mut Window, &mut App)"] },
+          { def: "Orientation::Vertical", name: "orientation", text: "Use horizontal for long category names.", types: ["Orientation"] },
+          { name: "series", text: "Several series, drawn as grouped bars. It replaces data.", types: ["impl IntoIterator<Item = BarSeries>"] },
+          { name: "thresholds", text: "Dashed lines for a goal or a limit.", types: ["impl IntoIterator<Item = ChartThreshold>"] },
+        ]
+      },
+      {
+        name: "ChartThreshold",
+        note: "Made with ChartThreshold::new(value). BarSeries is made with BarSeries::new(name, data).",
+        rows: [
+          { name: "label", text: "Written next to the line. Default: the value.", types: ["impl Into<SharedString>"] },
+          { def: "ThresholdTone::Danger", name: "tone", text: "The colour of the line.", types: ["ThresholdTone"] },
+        ]
+      },
+    ]
+  },
   Button: {
     api: [
       {
@@ -43,6 +124,208 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "160.0", name: "length", text: "Length of the fader in px.", types: ["f32"] },
           { def: "false", name: "disabled", text: "Turns off every control.", types: ["bool"] },
           { def: "false", name: "joined", text: "Shares its left border with the strip before it. React does it by itself.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  ChatComposer: {
+    api: [
+      {
+        name: "ChatComposer",
+        note: "Made with ChatComposer::new(id, &state), over an InputState::multi_line. The app owns the text.",
+        rows: [
+          { name: "action", text: "Replaces the send button.", types: ["FnOnce(ChatComposerContext, &mut Window, &mut App) -> impl IntoElement"] },
+          { def: "false", name: "disabled", text: "Turns off the box, attach and send. Disable your own buttons yourself.", types: ["bool"] },
+          { def: "\"Message\"", name: "label", text: "Accessible name of the text box.", types: ["impl Into<SharedString>"] },
+          { name: "leading", text: "A control before the text box. Call it once per control.", types: ["impl IntoElement"] },
+          { def: "6", name: "max_rows", text: "Lines it grows to before it scrolls.", types: ["usize"] },
+          { name: "on_attach", text: "Adds an attach button first. Prefer leading for anything new.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_send", text: "Gets the trimmed text, after the box was cleared. Without it nothing can send.", types: ["Fn(SharedString, &mut Window, &mut App)"] },
+          { def: "\"Write a message\"", name: "placeholder", text: "Text of the empty box.", types: ["impl Into<SharedString>"] },
+          { name: "trailing", text: "A control after the text box. Call it once per control.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "ChatComposerContext",
+        note: "What the action function receives.",
+        rows: [
+          { name: "disabled", text: "The composer is disabled.", types: ["bool"] },
+          { name: "empty", text: "The text is blank.", types: ["bool"] },
+          { name: "value", text: "The text as typed.", types: ["SharedString"] },
+          { name: "send", text: "Sends the trimmed text and clears the box.", types: ["&mut Window, &mut App"] },
+        ]
+      },
+    ]
+  },
+  ChatMessage: {
+    api: [
+      {
+        name: "ChatMessage",
+        note: "Made with ChatMessage::new(id). Children are the content of the bubble.",
+        rows: [
+          { name: "actions", text: "Buttons under the bubble, always visible.", types: ["impl IntoIterator<Item = impl IntoElement>"] },
+          { name: "attachments", text: "File rows under the text.", types: ["impl IntoIterator<Item = ChatAttachment>"] },
+          { name: "author", text: "Name in the header. Not shown on your own messages.", types: ["impl Into<SharedString>"] },
+          { name: "child", text: "Content of the bubble.", types: ["impl IntoElement"] },
+          { def: "false", name: "grouped", text: "Hides the header.", types: ["bool"] },
+          { def: "false", name: "own", text: "Aligns the message to the right.", types: ["bool"] },
+          { name: "status", text: "Icon of your own message.", types: ["ChatStatus"] },
+          { name: "time", text: "Time as written.", types: ["impl Into<SharedString>"] },
+          { name: "time_at", text: "Time from Unix seconds and the zone offset in minutes, in the app language.", types: ["i64", "i32", "&App"] },
+        ]
+      },
+      {
+        name: "ChatAttachment",
+        note: "Made with ChatAttachment::new(name).",
+        rows: [
+          { name: "href", text: "Makes the row a link that opens in the browser.", types: ["impl Into<SharedString>"] },
+          { name: "size", text: "Size as written.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  ChatThread: {
+    api: [
+      {
+        name: "ChatThread",
+        note: "Made with ChatThread::new(id). Only the messages in view are built.",
+        rows: [
+          { name: "announce", text: "What a screen reader hears for a new message of someone else.", types: ["Fn(&ChatEntry) -> Option<Announcement>"] },
+          { name: "child", text: "Adds a part.", types: ["ChatThreadFooter", "ChatThreadEmpty"] },
+          { def: "360px", name: "height", text: "Height of the scrolling area.", types: ["Pixels"] },
+          { def: "\"Messages\"", name: "label", text: "Accessible name of the thread.", types: ["impl Into<SharedString>"] },
+          { name: "max_width", text: "Widest the centred column gets.", types: ["Pixels"] },
+          { name: "messages", text: "The conversation, oldest first.", types: ["impl Into<Rc<[ChatEntry]>>"] },
+          { def: "system clock", name: "now", text: "Current Unix time, for Today and Yesterday.", types: ["i64"] },
+          { name: "render_message", text: "Draws each row yourself.", types: ["Fn(&ChatEntry, &ChatRow, &mut Window, &mut App) -> AnyElement"] },
+          { def: "0", name: "utc_offset", text: "Time zone offset from UTC in minutes.", types: ["i32"] },
+        ]
+      },
+      {
+        name: "ChatEntry",
+        note: "Made with ChatEntry::new(id, unix_seconds). Only its id can be read back, so render_message keeps its own data.",
+        rows: [
+          { name: "attachments", text: "File rows.", types: ["impl IntoIterator<Item = ChatAttachment>"] },
+          { name: "author", text: "Name in the header.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "own", text: "Your own message.", types: ["bool"] },
+          { name: "status", text: "Icon of your own message.", types: ["ChatStatus"] },
+          { name: "text", text: "The message. Optional with render_message.", types: ["impl Into<SharedString>"] },
+          { name: "id", text: "Reads the id.", types: ["&self -> &SharedString"] },
+        ]
+      },
+      {
+        name: "ChatThreadFooter and ChatThreadEmpty",
+        note: "ChatThreadFooter::new takes a function that draws the row. ChatThreadEmpty takes children.",
+        rows: [
+          { name: "child", text: "Content of ChatThreadEmpty.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "Announcement",
+        note: "What the announce function returns.",
+        rows: [
+          { name: "polite", text: "Read when the screen reader is free.", types: ["impl Into<SharedString>"] },
+          { name: "assertive", text: "Interrupts what is being read.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "ChatRow",
+        note: "What render_message receives. Read its fields.",
+        rows: [
+          { name: "grouped", text: "Follows a message of the same author within 5 minutes.", types: ["bool"] },
+          { name: "index", text: "Position in messages.", types: ["usize"] },
+          { name: "new_day", text: "A day separator was drawn above it.", types: ["bool"] },
+          { name: "time", text: "The time, written in the app language.", types: ["SharedString"] },
+        ]
+      },
+    ]
+  },
+  CodeBlock: {
+    api: [
+      {
+        name: "CodeBlock",
+        note: "Made with CodeBlock::new(id, code).",
+        rows: [
+          { def: "true", name: "copy", text: "Shows the Copy button.", types: ["bool"] },
+          { def: "false", name: "line_numbers", text: "Numbers the lines.", types: ["bool"] },
+          { name: "max_height", text: "Height past which the code scrolls.", types: ["Pixels"] },
+          { name: "title", text: "The file name. It also names the code for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "wrap", text: "Wraps long lines instead of scrolling sideways.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  DataList: {
+    api: [
+      {
+        name: "DataList",
+        note: "Made with DataList::new().",
+        rows: [
+          { name: "item", text: "Adds a row with a label and a value.", types: ["impl Into<SharedString>", "impl IntoElement"] },
+        ]
+      },
+    ]
+  },
+  DayView: {
+    api: [
+      {
+        name: "DayView",
+        note: "Made with DayView::new(id).",
+        rows: [
+          { name: "resources", text: "One column per resource. Without it, one column.", types: ["impl IntoIterator<Item = ScheduleResource>"] },
+        ]
+      },
+      {
+        name: "Time grid",
+        note: "The methods DayView shares with WeekView.",
+        rows: [
+          { def: "false", name: "all_day_row", text: "Always shows the all-day row. It also shows when an event needs it.", types: ["bool"] },
+          { def: "the day of now", name: "date", text: "Any day of the week or day shown.", types: ["Date"] },
+          { def: "18", name: "end_hour", text: "Hour where the grid ends, up to 24.", types: ["u32"] },
+          { name: "events", text: "What the grid shows.", types: ["impl IntoIterator<Item = ScheduleEvent>"] },
+          { name: "height", text: "The most the grid is tall. It scrolls and keeps the header.", types: ["Pixels"] },
+          { name: "label", text: "Accessible name of the grid.", types: ["impl Into<SharedString>"] },
+          { def: "the app language", name: "locale", text: "Language of weekday names and times.", types: ["Language"] },
+          { def: "UTC time", name: "now", text: "The time of the now line and of today. Pass it again as time passes.", types: ["DateTime"] },
+          { name: "on_create", text: "A drag over empty slots ended.", types: ["Fn(&ScheduleChange, &mut Window, &mut App)"] },
+          { name: "on_event_change", text: "An event was moved or resized. Update events to keep it.", types: ["Fn(&ScheduleEvent, &ScheduleChange, &mut Window, &mut App)"] },
+          { name: "on_select", text: "Click, Enter or Space on an event.", types: ["Fn(&ScheduleEvent, &mut Window, &mut App)"] },
+          { name: "on_slot_click", text: "Click on an empty slot, with the resource of its column.", types: ["Fn(&DateTime, Option<&SharedString>, &mut Window, &mut App)"] },
+          { def: "false", name: "read_only", text: "Turns dragging, resizing and slot clicks off.", types: ["bool"] },
+          { name: "render_event", text: "Replaces the content of an event block.", types: ["Fn(&ScheduleEvent, &mut Window, &mut App) -> AnyElement"] },
+          { def: "ScheduleSlot::Half", name: "slot", text: "Minutes per slot. Events snap to it.", types: ["ScheduleSlot"] },
+          { def: "8", name: "start_hour", text: "First visible hour.", types: ["u32"] },
+          { name: "work_days", text: "Working weekdays. The others are shaded.", types: ["impl IntoIterator<Item = Weekday>"] },
+          { name: "work_end", text: "Hours after it are shaded.", types: ["u32"] },
+          { name: "work_start", text: "Hours before it are shaded.", types: ["u32"] },
+        ]
+      },
+      {
+        name: "ScheduleEvent",
+        note: "Made with ScheduleEvent::new(id, title, start).",
+        rows: [
+          { def: "false", name: "all_day", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: ["bool"] },
+          { def: "start", name: "end", text: "Local end. For an all-day event, its last day.", types: ["DateTime"] },
+          { name: "location", text: "Shown under the title in tall events and in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "resource_id", text: "Column in DayView, detail of a row in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "Neutral is confirmed, warning is pending, danger is cancelled.", types: ["Tone"] },
+        ]
+      },
+      {
+        name: "ScheduleResource",
+        note: "Made with ScheduleResource::new(id, name).",
+        rows: [
+          { name: "sub", text: "Second line in DayView, such as a specialty.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "ScheduleChange",
+        note: "What on_event_change and on_create receive.",
+        rows: [
+          { name: "start", text: "The new start.", types: ["DateTime"] },
+          { name: "end", text: "The new end.", types: ["DateTime"] },
+          { name: "resource_id", text: "The column it was moved to, in DayView.", types: ["Option<SharedString>"] },
         ]
       },
     ]
@@ -126,6 +409,61 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  FlowGraph: {
+    api: [
+      {
+        name: "FlowGraph",
+        note: "Made with FlowGraph::new(id). The app owns the selected card.",
+        rows: [
+          { name: "actions", text: "Content at the end of the header, such as a view switch.", types: ["impl IntoElement"] },
+          { name: "columns", text: "Columns from left to right.", types: ["impl IntoIterator<Item = FlowColumn>"] },
+          { name: "description", text: "Line under the title.", types: ["impl Into<SharedString>"] },
+          { name: "edges", text: "Lines between cards. They cannot be edited by the user.", types: ["impl IntoIterator<Item = FlowEdge>"] },
+          { def: "Flow graph", name: "label", text: "Names the graph when there is no title.", types: ["impl Into<SharedString>"] },
+          { name: "legend", text: "Key under the graph that explains the lines.", types: ["impl IntoIterator<Item = FlowLegendItem>"] },
+          { name: "nodes", text: "The cards, in the order they stack.", types: ["impl IntoIterator<Item = FlowNode>"] },
+          { name: "on_select", text: "Runs with the id of the card to select, or None to clear.", types: ["Fn(Option<&str>, &mut Window, &mut App)"] },
+          { name: "selected", text: "Id of the selected card.", types: ["Option<impl Into<SharedString>>"] },
+          { def: "false", name: "still", text: "Freezes the moving dashes of animated lines.", types: ["bool"] },
+          { name: "title", text: "Heading of the graph, which also names it.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "FlowColumn",
+        note: "Made with FlowColumn::new(id, label).",
+        rows: [
+          { def: "Center", name: "align", text: "Where the cards of the column sit: Center or Start.", types: ["FlowAlign"] },
+          { name: "icon", text: "Icon before the label.", types: ["IconName"] },
+        ]
+      },
+      {
+        name: "FlowNode",
+        note: "Made with FlowNode::new(id, column, title). Long titles are cut.",
+        rows: [
+          { name: "icon", text: "Icon before the title.", types: ["IconName"] },
+          { name: "subtitle", text: "Short mono status, such as Master 100%.", types: ["impl Into<SharedString>"] },
+          { def: "Ink", name: "tone", text: "Muted fades the title. Success, Warning and Danger colour the subtitle, only for a real state.", types: ["FlowTone"] },
+        ]
+      },
+      {
+        name: "FlowEdge",
+        note: "Made with FlowEdge::new(from, to), the ids of two cards.",
+        rows: [
+          { def: "false", name: "animated", text: "Moves a soft dash along a solid line, unless motion is reduced.", types: ["bool"] },
+          { def: "Solid", name: "style", text: "Tells groups of lines apart.", types: ["FlowEdgeStyle"] },
+          { def: "Ink", name: "tone", text: "Quiet for a second group, Muted for off, a state tone for a real state.", types: ["FlowTone"] },
+        ]
+      },
+      {
+        name: "FlowLegendItem",
+        note: "Made with FlowLegendItem::new(label).",
+        rows: [
+          { def: "Solid", name: "style", text: "Style of the sample line.", types: ["FlowEdgeStyle"] },
+          { def: "Ink", name: "tone", text: "Tone of the sample line.", types: ["FlowTone"] },
+        ]
+      },
+    ]
+  },
   Group: {
     api: [
       {
@@ -176,6 +514,49 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Kanban: {
+    api: [
+      {
+        name: "Kanban",
+        note: "Made with Kanban::new(id, item_id). The app owns the columns. There is no live region, so the new position goes into the name of the card.",
+        rows: [
+          { name: "columns", text: "The columns, left to right.", types: ["impl Into<Rc<[KanbanColumn<T>]>>"] },
+          { name: "on_columns_change", text: "Gets the new columns and the move when a card is dropped elsewhere.", types: ["Fn(Vec<KanbanColumn<T>>, KanbanMove, &mut Window, &mut App)"] },
+          { name: "render_card", text: "Draws the content of a card.", types: ["Fn(&T, &mut Window, &mut App) -> AnyElement"] },
+          { name: "card_label", text: "Names a card for screen readers. Default: its id.", types: ["Fn(&T) -> SharedString"] },
+          { name: "footer", text: "Content under the cards of a column.", types: ["Fn(&KanbanColumn<T>, &mut Window, &mut App) -> AnyElement"] },
+          { def: "false", name: "handle", text: "Drags only by a grip on the left.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Turns dragging off.", types: ["bool"] },
+          { name: "max_height", text: "Limits the height of the board, which then scrolls.", types: ["Pixels"] },
+        ]
+      },
+      {
+        name: "KanbanColumn",
+        note: "Made with KanbanColumn::new(id, title).",
+        rows: [
+          { name: "items", text: "The cards, top to bottom.", types: ["impl IntoIterator<Item = T>"] },
+          { name: "limit", text: "Shows count / limit, as a warning past it. It does not block drops.", types: ["usize"] },
+        ]
+      },
+      {
+        name: "KanbanMove",
+        note: "What on_columns_change gets next to the new columns.",
+        rows: [
+          { name: "item_id", text: "The card that moved.", types: ["SharedString"] },
+          { name: "from", text: "Where it was.", types: ["KanbanPosition"] },
+          { name: "to", text: "Where it is now.", types: ["KanbanPosition"] },
+        ]
+      },
+      {
+        name: "KanbanPosition",
+        note: "A place on the board.",
+        rows: [
+          { name: "column", text: "Id of the column.", types: ["SharedString"] },
+          { name: "index", text: "Position in the column, from 0.", types: ["usize"] },
+        ]
+      },
+    ]
+  },
   Knob: {
     api: [
       {
@@ -196,6 +577,110 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "KnobSize::Md", name: "size", text: "Sm, Md or Lg.", types: ["KnobSize"] },
           { def: "KnobLayout::Stack", name: "layout", text: "Stack or Inline.", types: ["KnobLayout"] },
           { def: "false", name: "disabled", text: "Turns the knob off.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  LineChart: {
+    api: [
+      {
+        name: "LineChart",
+        note: "Made with LineChart::new(id).",
+        rows: [
+          { name: "axis_format", text: "Shortens the ticks of the value axis.", types: ["Fn(f64) -> SharedString"] },
+          { name: "format", text: "Writes values. Default: grouped by language.", types: ["Fn(f64) -> SharedString"] },
+          { def: "240.0", name: "height", text: "Height in px. The width follows the container.", types: ["f32"] },
+          { name: "label", text: "Names the chart for screen readers. Always set it.", types: ["impl Into<SharedString>"] },
+          { name: "language", text: "Language of numbers and dates. Default: the one of the built-in texts.", types: ["Language"] },
+          { name: "on_active_change", text: "Runs when the popover opens on another point or closes. GPUI only.", types: ["Fn(Option<usize>, &mut Window, &mut App)"] },
+          { name: "series", text: "The lines.", types: ["impl IntoIterator<Item = LineSeries>"] },
+          { name: "thresholds", text: "Dashed lines for a goal or a limit.", types: ["impl IntoIterator<Item = ChartThreshold>"] },
+          { name: "x_format", text: "Writes x values. The flag is true in the popover and the readout.", types: ["Fn(f64, bool) -> SharedString"] },
+          { name: "y_max", text: "Widens the range of the value axis.", types: ["f64"] },
+          { name: "y_min", text: "Widens the range of the value axis.", types: ["f64"] },
+        ]
+      },
+      {
+        name: "LineSeries and LinePoint",
+        note: "Made with LineSeries::new(name, points).",
+        rows: [
+          { name: "new", text: "LinePoint::new(x, y): a point on a number.", types: ["f64, f64"] },
+          { name: "on", text: "LinePoint::on(date, y): a point on an ISO date.", types: ["&str, f64"] },
+        ]
+      },
+      {
+        name: "ChartThreshold",
+        note: "Made with ChartThreshold::new(value).",
+        rows: [
+          { name: "label", text: "Written next to the line. Default: the value.", types: ["impl Into<SharedString>"] },
+          { def: "ThresholdTone::Danger", name: "tone", text: "The colour of the line.", types: ["ThresholdTone"] },
+        ]
+      },
+    ]
+  },
+  List: {
+    anatomy: "List::new(id).child(\n    ListRow::new(id, title)\n        .child(ListLeading::new().child(avatar))\n        .child(ListTrailing::new().child(badge))\n        .child(ListActions::new().child(button)),\n)",
+    api: [
+      {
+        name: "List",
+        note: "Made with List::new(id). Rows are ListRow values: there is no items list as in React.",
+        rows: [
+          { name: "child", text: "Adds a row.", types: ["ListRow"] },
+          { name: "children", text: "Adds rows, in order.", types: ["impl IntoIterator<Item = ListRow>"] },
+          { def: "px(400.0)", name: "height", text: "Height of a list made with rows, which scrolls.", types: ["Pixels"] },
+          { name: "label", text: "Names the list for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "rows", text: "Builds only the rows in view, for thousands of rows. GPUI only.", types: ["usize", "Fn(usize, &mut Window, &mut App) -> ListRow"] },
+          { def: "false", name: "wrap", text: "Descriptions wrap instead of ending with an ellipsis.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "ListRow",
+        note: "Made with ListRow::new(id, title).",
+        rows: [
+          { def: "false", name: "chevron", text: "Trailing chevron, for rows that open something.", types: ["bool"] },
+          { name: "child", text: "Sets a part.", types: ["ListLeading", "ListTrailing", "ListActions"] },
+          { name: "description", text: "A second line in muted ink.", types: ["impl Into<SharedString>"] },
+          { name: "href", text: "Makes the row a link that opens in the browser.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Leading icon in muted ink. A ListLeading wins over it.", types: ["IconName", "IconSource"] },
+          { def: "false", name: "muted", text: "Subtle ink, for an unavailable row. It does not disable it.", types: ["bool"] },
+          { name: "on_click", text: "Makes the row a button.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "Danger is for rows that destroy data.", types: ["ActionTone"] },
+        ]
+      },
+      {
+        name: "ListLeading, ListTrailing and ListActions",
+        note: "Made with new(). Actions are buttons next to the row, never inside it.",
+        rows: [
+          { name: "child", text: "Adds content.", types: ["impl IntoElement"] },
+        ]
+      },
+    ]
+  },
+  LogView: {
+    api: [
+      {
+        name: "LogView",
+        note: "Made with LogView::new(id). Only the lines in view are drawn.",
+        rows: [
+          { name: "entries", text: "The lines, oldest first.", types: ["impl Into<Rc<[LogEntry]>>"] },
+          { name: "filter", text: "Sets the filter, when the app owns it.", types: ["LogFilter"] },
+          { def: "true", name: "follow", text: "Stays on the newest line unless the reader scrolled up.", types: ["bool"] },
+          { def: "320px", name: "height", text: "Height of the whole view.", types: ["Pixels"] },
+          { def: "\"Log\"", name: "label", text: "Accessible name.", types: ["impl Into<SharedString>"] },
+          { name: "on_filter_change", text: "The filter was changed.", types: ["Fn(LogFilter, &mut Window, &mut App)"] },
+          { name: "on_follow_change", text: "The view stopped or resumed following.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { def: "false", name: "show_filter", text: "Shows the level filter.", types: ["bool"] },
+          { def: "any time set", name: "show_time", text: "Shows the time column.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "LogEntry",
+        note: "Made with LogEntry::new(id, text).",
+        rows: [
+          { name: "clock", text: "Time as HH:MM:SS, from seconds since midnight.", types: ["u32"] },
+          { def: "from tone", name: "level", text: "Label of the level column.", types: ["impl Into<SharedString>"] },
+          { name: "time", text: "Time as written.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "Warning and Danger also tint the row.", types: ["Tone"] },
         ]
       },
     ]
@@ -279,6 +764,37 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  MonthView: {
+    api: [
+      {
+        name: "MonthView",
+        note: "Made with MonthView::new(id).",
+        rows: [
+          { def: "the day of now", name: "date", text: "Any day of the month shown.", types: ["Date"] },
+          { name: "events", text: "Timed events show their start. Multi-day events show on every day.", types: ["impl IntoIterator<Item = ScheduleEvent>"] },
+          { name: "label", text: "Accessible name of the grid.", types: ["impl Into<SharedString>"] },
+          { def: "the app language", name: "locale", text: "Language of weekdays and times.", types: ["Language"] },
+          { def: "3", name: "max_events", text: "Events per day before \"+N more\".", types: ["usize"] },
+          { def: "UTC time", name: "now", text: "The day that counts as today.", types: ["DateTime"] },
+          { name: "on_day_click", text: "Click on a day number.", types: ["Fn(&Date, &mut Window, &mut App)"] },
+          { name: "on_select", text: "Click on an event, in the cell or in the popover.", types: ["Fn(&ScheduleEvent, &mut Window, &mut App)"] },
+          { def: "Weekday::Sunday", name: "week_start", text: "First column.", types: ["Weekday"] },
+        ]
+      },
+      {
+        name: "ScheduleEvent",
+        note: "Made with ScheduleEvent::new(id, title, start).",
+        rows: [
+          { def: "false", name: "all_day", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: ["bool"] },
+          { def: "start", name: "end", text: "Local end. For an all-day event, its last day.", types: ["DateTime"] },
+          { name: "location", text: "Shown under the title in tall events and in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "resource_id", text: "Column in DayView, detail of a row in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "Neutral is confirmed, warning is pending, danger is cancelled.", types: ["Tone"] },
+        ]
+      },
+    ]
+  },
   Pad: {
     api: [
       {
@@ -302,6 +818,25 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         rows: [
           { name: "pads", text: "The pads, in order.", types: ["impl IntoIterator<Item = Pad>"] },
           { def: "190.0", name: "min_width", text: "Least width of a cell, in px.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  ScheduleToolbar: {
+    api: [
+      {
+        name: "ScheduleToolbar",
+        note: "Made with ScheduleToolbar::new(id). It holds no state.",
+        rows: [
+          { def: "14", name: "agenda_days", text: "Days of an agenda page, for its title and previous and next.", types: ["u32"] },
+          { def: "the day of now", name: "date", text: "Any day in the range shown. For agenda, its first day.", types: ["Date"] },
+          { def: "the app language", name: "locale", text: "Language of the title.", types: ["Language"] },
+          { def: "UTC time", name: "now", text: "What Today goes to.", types: ["DateTime"] },
+          { name: "on_date_change", text: "Today, previous and next.", types: ["Fn(&Date, &mut Window, &mut App)"] },
+          { name: "on_view_change", text: "The switch was used.", types: ["Fn(&ScheduleView, &mut Window, &mut App)"] },
+          { def: "ScheduleView::Week", name: "view", text: "The view shown.", types: ["ScheduleView"] },
+          { def: "all four", name: "views", text: "The views in the switch.", types: ["impl IntoIterator<Item = ScheduleView>"] },
+          { def: "Weekday::Sunday", name: "week_start", text: "First day of the week title.", types: ["Weekday"] },
         ]
       },
     ]
@@ -383,6 +918,28 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Sortable: {
+    api: [
+      {
+        name: "Sortable",
+        note: "Made with Sortable::new(id, item_id). The app owns the items. There is no live region, so the new position goes into the name of the item.",
+        rows: [
+          { name: "items", text: "The items, in order.", types: ["impl Into<Rc<[T]>>"] },
+          { name: "on_items_change", text: "Gets the new order when an item is dropped elsewhere.", types: ["Fn(Vec<T>, &mut Window, &mut App)"] },
+          { name: "label", text: "Names the list for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "render_item", text: "Draws the content of an item.", types: ["Fn(&T, &mut Window, &mut App) -> AnyElement"] },
+          { name: "item_label", text: "Names an item for screen readers. Default: its id.", types: ["Fn(&T) -> SharedString"] },
+          { def: "SortableLayout::Vertical", name: "layout", text: "Vertical, Horizontal or Grid. Also sets the arrow keys that move an item.", types: ["SortableLayout"] },
+          { def: "px(160.0)", name: "min_width", text: "Least width of a cell in the grid layout.", types: ["Pixels"] },
+          { def: "false", name: "handle", text: "Drags only by a grip on the left.", types: ["bool"] },
+          { name: "locked", text: "Items that cannot be moved or passed. They must be last in the list.", types: ["Fn(&T) -> bool"] },
+          { def: "false", name: "disabled", text: "Turns dragging off.", types: ["bool"] },
+          { name: "max_height", text: "Limits the height of the list, which then scrolls.", types: ["Pixels"] },
+          { name: "scroll_with", text: "The scrollable area around the list, so a drag near its edges scrolls it.", types: ["&ScrollHandle"] },
+        ]
+      },
+    ]
+  },
   Sparkline: {
     api: [
       {
@@ -416,6 +973,22 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "20000.0", name: "f_max", text: "Highest frequency in Hz.", types: ["f32"] },
           { def: "160.0", name: "height", text: "Height of the plot in px.", types: ["f32"] },
           { def: "\"Spectrum\"", name: "label", text: "Names the chart. It is read with the loudest frequency.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Stat: {
+    api: [
+      {
+        name: "Stat",
+        note: "Made with Stat::new(label, value). Give each one in a view its own label.",
+        rows: [
+          { name: "caption", text: "Context next to the change, such as \"vs. last 30 days\".", types: ["impl Into<SharedString>"] },
+          { name: "delta", text: "The change, such as \"+12.4%\".", types: ["impl Into<SharedString>"] },
+          { def: "StatGood::Up", name: "good", text: "Which direction is good.", types: ["StatGood"] },
+          { name: "sparkline", text: "A small chart under the figures.", types: ["impl IntoElement"] },
+          { name: "tone", text: "Replaces the colour that follows trend and good.", types: ["Tone"] },
+          { def: "StatTrend::Flat", name: "trend", text: "Sets the arrow and the word read before the change.", types: ["StatTrend"] },
         ]
       },
     ]
@@ -487,6 +1060,30 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "image", text: "A picture that covers the area.", types: ["impl Into<ImageSource>"] },
           { name: "preview", text: "Any element, drawn in the picture area.", types: ["impl IntoElement"] },
           { def: "false", name: "disabled", text: "The tile cannot be picked.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Timeline: {
+    api: [
+      {
+        name: "Timeline",
+        note: "Made with Timeline::new(id).",
+        rows: [
+          { def: "false", name: "compact", text: "Tightens the spacing.", types: ["bool"] },
+          { name: "items", text: "The history, newest first.", types: ["impl IntoIterator<Item = TimelineItem>"] },
+          { name: "label", text: "Names the list for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "max_items", text: "Shows this many items and a \"Show more\" button.", types: ["usize"] },
+        ]
+      },
+      {
+        name: "TimelineItem",
+        note: "Made with TimelineItem::new(title).",
+        rows: [
+          { name: "description", text: "More about the item.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Drawn in the marker.", types: ["IconName"] },
+          { name: "status", text: "Colours the marker. A word names it for screen readers.", types: ["TimelineStatus"] },
+          { name: "time", text: "Shown in Mono, as written.", types: ["impl Into<SharedString>"] },
         ]
       },
     ]
@@ -572,6 +1169,38 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Tree: {
+    api: [
+      {
+        name: "Tree",
+        note: "Made with Tree::new(id). Only the rows in view are drawn. It has no border.",
+        rows: [
+          { name: "default_expanded", text: "Folders open at the start.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+          { name: "default_selected", text: "Selected node at the start.", types: ["impl Into<SharedString>"] },
+          { name: "expanded", text: "Sets the open folders, when the app owns them.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+          { def: "IconName::Description", name: "file_icon", text: "Icon of files.", types: ["IconName"] },
+          { def: "IconName::Folder", name: "folder_icon", text: "Icon of closed folders, and of open ones. Call open_icon after it to change those.", types: ["IconName"] },
+          { name: "items", text: "The top nodes.", types: ["impl Into<Rc<[TreeNode]>>"] },
+          { name: "label", text: "Accessible name of the tree.", types: ["impl Into<SharedString>"] },
+          { name: "max_height", text: "Scrolls inside this height.", types: ["Pixels"] },
+          { name: "on_expanded_change", text: "A folder was opened or closed.", types: ["Fn(&[SharedString], &mut Window, &mut App)"] },
+          { name: "on_select", text: "A node was selected.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { def: "IconName::FolderOpen", name: "open_icon", text: "Icon of open folders.", types: ["IconName"] },
+          { name: "render_label", text: "Draws the text of a row. A TreeNode cannot be read yet.", types: ["Fn(&TreeNode, &mut Window, &mut App) -> AnyElement"] },
+          { name: "selected", text: "Sets the selected node, when the app owns it.", types: ["Option<impl Into<SharedString>>"] },
+        ]
+      },
+      {
+        name: "TreeNode",
+        note: "Made with TreeNode::new(id, label).",
+        rows: [
+          { name: "children", text: "Makes the node a folder, also with none.", types: ["impl IntoIterator<Item = TreeNode>"] },
+          { def: "false", name: "disabled", text: "Cannot be selected. The caret and the arrow keys still open and close a disabled folder.", types: ["bool"] },
+          { name: "icon", text: "Replaces the icon of its kind.", types: ["IconName"] },
+        ]
+      },
+    ]
+  },
   Waveform: {
     api: [
       {
@@ -598,6 +1227,63 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         rows: [
           { name: "start", text: "Start in seconds.", types: ["f32"] },
           { name: "end", text: "End in seconds.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  WeekView: {
+    api: [
+      {
+        name: "WeekView",
+        note: "Made with WeekView::new(id).",
+        rows: [
+          { def: "Weekday::Sunday", name: "week_start", text: "First column.", types: ["Weekday"] },
+        ]
+      },
+      {
+        name: "Time grid",
+        note: "The methods WeekView shares with DayView.",
+        rows: [
+          { def: "false", name: "all_day_row", text: "Always shows the all-day row. It also shows when an event needs it.", types: ["bool"] },
+          { def: "the day of now", name: "date", text: "Any day of the week or day shown.", types: ["Date"] },
+          { def: "18", name: "end_hour", text: "Hour where the grid ends, up to 24.", types: ["u32"] },
+          { name: "events", text: "What the grid shows.", types: ["impl IntoIterator<Item = ScheduleEvent>"] },
+          { name: "height", text: "The most the grid is tall. It scrolls and keeps the header.", types: ["Pixels"] },
+          { name: "label", text: "Accessible name of the grid.", types: ["impl Into<SharedString>"] },
+          { def: "the app language", name: "locale", text: "Language of weekday names and times.", types: ["Language"] },
+          { def: "UTC time", name: "now", text: "The time of the now line and of today. Pass it again as time passes.", types: ["DateTime"] },
+          { name: "on_create", text: "A drag over empty slots ended.", types: ["Fn(&ScheduleChange, &mut Window, &mut App)"] },
+          { name: "on_event_change", text: "An event was moved or resized. Update events to keep it.", types: ["Fn(&ScheduleEvent, &ScheduleChange, &mut Window, &mut App)"] },
+          { name: "on_select", text: "Click, Enter or Space on an event.", types: ["Fn(&ScheduleEvent, &mut Window, &mut App)"] },
+          { name: "on_slot_click", text: "Click on an empty slot, with the resource of its column.", types: ["Fn(&DateTime, Option<&SharedString>, &mut Window, &mut App)"] },
+          { def: "false", name: "read_only", text: "Turns dragging, resizing and slot clicks off.", types: ["bool"] },
+          { name: "render_event", text: "Replaces the content of an event block.", types: ["Fn(&ScheduleEvent, &mut Window, &mut App) -> AnyElement"] },
+          { def: "ScheduleSlot::Half", name: "slot", text: "Minutes per slot. Events snap to it.", types: ["ScheduleSlot"] },
+          { def: "8", name: "start_hour", text: "First visible hour.", types: ["u32"] },
+          { name: "work_days", text: "Working weekdays. The others are shaded.", types: ["impl IntoIterator<Item = Weekday>"] },
+          { name: "work_end", text: "Hours after it are shaded.", types: ["u32"] },
+          { name: "work_start", text: "Hours before it are shaded.", types: ["u32"] },
+        ]
+      },
+      {
+        name: "ScheduleEvent",
+        note: "Made with ScheduleEvent::new(id, title, start).",
+        rows: [
+          { def: "false", name: "all_day", text: "Takes the whole day. DayView and WeekView put it in the all-day row.", types: ["bool"] },
+          { def: "start", name: "end", text: "Local end. For an all-day event, its last day.", types: ["DateTime"] },
+          { name: "location", text: "Shown under the title in tall events and in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "resource_id", text: "Column in DayView, detail of a row in Agenda.", types: ["impl Into<SharedString>"] },
+          { name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "Neutral is confirmed, warning is pending, danger is cancelled.", types: ["Tone"] },
+        ]
+      },
+      {
+        name: "ScheduleChange",
+        note: "What on_event_change and on_create receive.",
+        rows: [
+          { name: "start", text: "The new start.", types: ["DateTime"] },
+          { name: "end", text: "The new end.", types: ["DateTime"] },
+          { name: "resource_id", text: "The column it was moved to, in DayView.", types: ["Option<SharedString>"] },
         ]
       },
     ]

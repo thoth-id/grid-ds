@@ -1,53 +1,95 @@
+import agenda from '../docs/Agenda'
+import avatar from '../docs/Avatar'
+import barChart from '../docs/BarChart'
 import button from '../docs/Button'
 import channelStrip from '../docs/ChannelStrip'
+import chatComposer from '../docs/ChatComposer'
+import chatMessage from '../docs/ChatMessage'
+import chatThread from '../docs/ChatThread'
+import codeBlock from '../docs/CodeBlock'
+import dataList from '../docs/DataList'
+import dayView from '../docs/DayView'
 import dialog from '../docs/Dialog'
 import downloadButton from '../docs/DownloadButton'
 import fader from '../docs/Fader'
+import flowGraph from '../docs/FlowGraph'
 import group from '../docs/Group'
 import holdButton from '../docs/HoldButton'
 import iconButton from '../docs/IconButton'
+import kanban from '../docs/Kanban'
 import knob from '../docs/Knob'
+import lineChart from '../docs/LineChart'
+import list from '../docs/List'
+import logView from '../docs/LogView'
 import menu from '../docs/Menu'
 import meter from '../docs/Meter'
+import monthView from '../docs/MonthView'
 import pad from '../docs/Pad'
+import scheduleToolbar from '../docs/ScheduleToolbar'
 import segmentedControl from '../docs/SegmentedControl'
 import sendMatrix from '../docs/SendMatrix'
+import sortable from '../docs/Sortable'
 import sparkline from '../docs/Sparkline'
 import spectrum from '../docs/Spectrum'
+import stat from '../docs/Stat'
 import table from '../docs/Table'
 import tilePicker from '../docs/TilePicker'
+import timeline from '../docs/Timeline'
 import toggle from '../docs/Toggle'
 import toggleGroup from '../docs/ToggleGroup'
 import toolbar from '../docs/Toolbar'
 import transport from '../docs/Transport'
+import tree from '../docs/Tree'
 import waveform from '../docs/Waveform'
+import weekView from '../docs/WeekView'
 import xyPad from '../docs/XYPad'
 import type { PageDoc } from './page'
 
 /** The components with a full page. The others show their preview and specimen tabs. */
 export const PAGES: Record<string, PageDoc | undefined> = {
+  Agenda: agenda,
+  Avatar: avatar,
+  BarChart: barChart,
   Button: button,
   ChannelStrip: channelStrip,
+  ChatComposer: chatComposer,
+  ChatMessage: chatMessage,
+  ChatThread: chatThread,
+  CodeBlock: codeBlock,
+  DataList: dataList,
+  DayView: dayView,
   Dialog: dialog,
   DownloadButton: downloadButton,
   Fader: fader,
+  FlowGraph: flowGraph,
   Group: group,
   HoldButton: holdButton,
   IconButton: iconButton,
+  Kanban: kanban,
   Knob: knob,
+  LineChart: lineChart,
+  List: list,
+  LogView: logView,
   Menu: menu,
   Meter: meter,
+  MonthView: monthView,
   Pad: pad,
+  ScheduleToolbar: scheduleToolbar,
   SegmentedControl: segmentedControl,
   SendMatrix: sendMatrix,
+  Sortable: sortable,
   Sparkline: sparkline,
   Spectrum: spectrum,
+  Stat: stat,
   Table: table,
   TilePicker: tilePicker,
+  Timeline: timeline,
   Toggle: toggle,
   ToggleGroup: toggleGroup,
   Toolbar: toolbar,
   Transport: transport,
+  Tree: tree,
   Waveform: waveform,
+  WeekView: weekView,
   XYPad: xyPad
 }

@@ -1,28 +1,50 @@
 //! The full pages: what a page is made of, and one module per component that has one.
 
+mod agenda;
+mod avatar;
+mod bar_chart;
 mod button;
 mod channel_strip;
+mod chat_composer;
+mod chat_message;
+mod chat_thread;
+mod code_block;
+mod data_list;
+mod day_view;
 mod dialog;
 mod download_button;
 mod fader;
+mod flow_graph;
 mod group;
 mod hold_button;
 mod icon_button;
+mod kanban;
 mod knob;
+mod line_chart;
+mod list;
+mod log_view;
 mod menu;
 mod meter;
+mod month_view;
 mod pad;
+mod schedule_rows;
+mod schedule_toolbar;
 mod segmented_control;
 mod send_matrix;
+mod sortable;
 mod sparkline;
 mod spectrum;
+mod stat;
 mod table;
 mod tile_picker;
+mod timeline;
 mod toggle;
 mod toggle_group;
 mod toolbar;
 mod transport;
+mod tree;
 mod waveform;
+mod week_view;
 mod xy_pad;
 
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window};
@@ -121,29 +143,50 @@ const fn mouse(
 }
 
 pub const DOCS: &[Doc] = &[
+    agenda::DOC,
+    avatar::DOC,
+    bar_chart::DOC,
     button::DOC,
     channel_strip::DOC,
+    chat_composer::DOC,
+    chat_message::DOC,
+    chat_thread::DOC,
+    code_block::DOC,
+    data_list::DOC,
+    day_view::DOC,
     dialog::DOC,
     download_button::DOC,
     fader::DOC,
+    flow_graph::DOC,
     group::DOC,
     hold_button::DOC,
     icon_button::DOC,
+    kanban::DOC,
     knob::DOC,
+    line_chart::DOC,
+    list::DOC,
+    log_view::DOC,
     menu::DOC,
     meter::DOC,
+    month_view::DOC,
     pad::DOC,
+    schedule_toolbar::DOC,
     segmented_control::DOC,
     send_matrix::DOC,
+    sortable::DOC,
     sparkline::DOC,
     spectrum::DOC,
+    stat::DOC,
     table::DOC,
     tile_picker::DOC,
+    timeline::DOC,
     toggle::DOC,
     toggle_group::DOC,
     toolbar::DOC,
     transport::DOC,
+    tree::DOC,
     waveform::DOC,
+    week_view::DOC,
     xy_pad::DOC,
 ];
 

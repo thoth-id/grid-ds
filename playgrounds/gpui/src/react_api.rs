@@ -367,6 +367,31 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Breadcrumb",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The path. The last item is the current page.", types: &["BreadcrumbItem[]"] },
+                    ApiRow { default: Some("'Breadcrumb'"), is_required: false, name: "label", text: "Names the navigation for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the nav.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "BreadcrumbItem",
+                note: "An item with href uses the linkComponent of GridProvider, for the links of your router.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "What the item shows.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Address of the link. Without it the link is not reached by Tab.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the label, by name or your own (16px).", types: &["IconName", "ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Runs on click. The last item ignores it, and href.", types: &["(event: MouseEvent) => void"] },
+                ],
+            },
+        ],
+        page: "breadcrumb",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Button",
                 note: "Also takes every native button prop, such as disabled, onClick, type and aria-label.",
                 rows: &[
@@ -712,6 +737,74 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "code_editor",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Command",
+                note: "ref takes an OpenHandle for the modal.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "groups", text: "The items, in groups.", types: &["CommandGroup[]"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Command.Trigger and Command.Empty.", types: &["ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "inline", text: "Shows it in the page instead of a modal.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "hotkey", text: "'k' opens it with Cmd or Ctrl and K. A full key string also works.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs with the chosen item, after its own onSelect.", types: &["(item: CommandItem) => void"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state of the modal.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "The user asks to open it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "The user asks to close it, or presses Esc when inline.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "placeholder", text: "Text of the empty search box.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the search box, the list and the modal.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "defaultQuery", text: "First text of the search box.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "autoFocus", text: "Focuses the search box on mount, when inline.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the palette.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ref",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "open", text: "Opens the modal.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "close", text: "Closes the modal.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "CommandGroup",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The items of the group.", types: &["CommandItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Muted title over the group.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "CommandItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text of the item, which the search reads.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "keywords", text: "Extra words the search matches.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the label.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "shortcut", text: "Keys shown at the end. It does not bind them.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Shown, but it does not run.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs when the item is chosen.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "Command.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens the modal.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "Command.Empty",
+                note: "Command.Trigger and Command.Empty also have the flat exports CommandTrigger and CommandEmpty.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Shown when nothing matches.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "command",
     },
     ReactApi {
         anatomy: Some("<Confirm title={title} description={description}>\n  <Confirm.Trigger />\n</Confirm>"),
@@ -2319,6 +2412,60 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Menubar",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "menus", text: "The menus, left to right.", types: &["MenubarMenu[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the bar for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Value of the open menu, or null.", types: &["string | null"] },
+                    ApiRow { default: Some("null"), is_required: false, name: "defaultValue", text: "Value of the menu that starts open.", types: &["string | null"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "The user opens, switches or closes a menu.", types: &["(value: string | null) => void"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the bar.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "MenubarMenu",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Name in the bar.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "items", text: "The rows of the menu.", types: &["MenuItem[]"] },
+                    ApiRow { default: Some("the index"), is_required: false, name: "value", text: "Stable id of the menu.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "MenuItem: an action",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text of the row.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs when the row is chosen.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the label.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "shortcut", text: "Keys shown at the end. It does not bind them.", types: &["string"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "danger is for actions that cannot be undone.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Shown, but skipped.", types: &["boolean"] },
+                ],
+            },
+            ApiPart {
+                name: "MenuItem: a separator",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "type", text: "A line between groups.", types: &["'separator'"] },
+                ],
+            },
+            ApiPart {
+                name: "MenuItem: a label",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "type", text: "A muted title over a group.", types: &["'label'"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text of the title.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "menubar",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Meter",
                 note: "",
                 rows: &[
@@ -2382,6 +2529,50 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "month_view",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "NavigationMenu",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The items of the bar.", types: &["NavigationItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the navigation.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Value of the item whose panel is open, or null.", types: &["string | null"] },
+                    ApiRow { default: Some("null"), is_required: false, name: "defaultValue", text: "Panel that starts open.", types: &["string | null"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "The user opens, switches or closes a panel.", types: &["(value: string | null) => void"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the nav.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "NavigationItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text in the bar.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "links", text: "With links the item opens a panel.", types: &["NavigationLink[]"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Address of a plain link.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Click on a plain link.", types: &["MouseEventHandler<HTMLAnchorElement>"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "active", text: "Marks a plain link as the current page.", types: &["boolean"] },
+                    ApiRow { default: Some("2 for more than 3 links"), is_required: false, name: "columns", text: "Columns of the panel.", types: &["1", "2"] },
+                    ApiRow { default: Some("'start'"), is_required: false, name: "align", text: "Side of the item the panel lines up with.", types: &["'start'", "'end'"] },
+                    ApiRow { default: Some("the index"), is_required: false, name: "value", text: "Stable id of the item.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "NavigationLink",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Title of the link.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "Muted line under the title.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Address. Without it the link cannot take the focus.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the text.", types: &["IconName"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "active", text: "Marks the current page.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Click on the link.", types: &["MouseEventHandler<HTMLAnchorElement>"] },
+                ],
+            },
+        ],
+        page: "navigation_menu",
     },
     ReactApi {
         anatomy: None,
@@ -2504,6 +2695,26 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "page_header",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Pagination",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("1"), is_required: false, name: "defaultPage", text: "The page at first, counted from 1.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the navigation. Defaults to the built-in text.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "nextLabel", text: "Name of the next button for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "page", text: "Controlled page.", types: &["number"] },
+                    ApiRow { default: None, is_required: true, name: "pageCount", text: "How many pages there are.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "previousLabel", text: "Name of the previous button for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onPageChange", text: "Runs when the user picks another page.", types: &["(page: number) => void"] },
+                ],
+            },
+        ],
+        page: "pagination",
     },
     ReactApi {
         anatomy: None,
@@ -2690,6 +2901,54 @@ pub const REACT_API: &[ReactApi] = &[
         page: "separator",
     },
     ReactApi {
+        anatomy: Some("<Sidebar sections={sections}>\n  <Sidebar.Header />\n  <Sidebar.Footer />\n</Sidebar>"),
+        api: &[
+            ApiPart {
+                name: "Sidebar",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "sections", text: "The groups of items.", types: &["SidebarSection[]"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Sidebar.Header and Sidebar.Footer. Other children are ignored.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'Main'"), is_required: false, name: "label", text: "Names the navigation for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "collapsed", text: "Controls the rail of icons. Your app saves it.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultCollapsed", text: "Starts as a rail of icons.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onCollapsedChange", text: "The button asks to collapse or expand.", types: &["(collapsed: boolean) => void"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "showCollapseToggle", text: "Draws the button that collapses and expands it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the nav.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "SidebarSection",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The items of the group.", types: &["SidebarItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Muted title over the group.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "SidebarItem",
+                note: "An item with href uses the linkComponent of GridProvider, for the links of your router.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "What the item shows.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "active", text: "Marks the current page. Your app keeps it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "badge", text: "A count or short word at the end.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Makes the item a link. Without it, a button.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Icon before the label, by name or your own (16px).", types: &["IconName", "ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Runs on click.", types: &["(event: MouseEvent) => void"] },
+                    ApiRow { default: None, is_required: false, name: "shortcut", text: "Keys such as G D, shown as key caps. You bind them.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "Sidebar.Header and Sidebar.Footer",
+                note: "Every part also has a flat export, such as SidebarHeader, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the part shows, above or below the sections.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "sidebar",
+    },
+    ReactApi {
         anatomy: None,
         api: &[
             ApiPart {
@@ -2818,6 +3077,33 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Stepper",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "steps", text: "The steps, in order.", types: &["StepperStep[]"] },
+                    ApiRow { default: None, is_required: true, name: "current", text: "Index of the current step. Earlier steps are complete.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "onStepClick", text: "Makes completed steps buttons and gets the index.", types: &["(index: number) => void"] },
+                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "orientation", text: "Direction of the steps.", types: &["'horizontal'", "'vertical'"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the list for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the list.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "StepperStep",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Name of the step.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "A short line under the name.", types: &["ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "error", text: "Marks the step as failed.", types: &["boolean"] },
+                ],
+            },
+        ],
+        page: "stepper",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "TabBar",
                 note: "",
                 rows: &[
@@ -2912,6 +3198,35 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "table",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Tabs",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "defaultValue", text: "The tab chosen at first. Defaults to the first item.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "items", text: "The tabs, in order.", types: &["TabItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the tab list for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Controlled chosen tab.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "Runs when the user chooses a tab.", types: &["(value: string) => void"] },
+                ],
+            },
+            ApiPart {
+                name: "TabItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "content", text: "The panel under the tabs. Leave it out to draw it yourself.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "count", text: "A number after the label, such as open tasks.", types: &["number"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims the tab and skips it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "The text of the tab.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: true, name: "value", text: "Identifies the tab.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "tabs",
     },
     ReactApi {
         anatomy: None,

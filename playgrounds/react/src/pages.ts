@@ -9,6 +9,7 @@ import badge from '../docs/Badge'
 import banner from '../docs/Banner'
 import barChart from '../docs/BarChart'
 import bottomSheet from '../docs/BottomSheet'
+import breadcrumb from '../docs/Breadcrumb'
 import button from '../docs/Button'
 import calendar from '../docs/Calendar'
 import card from '../docs/Card'
@@ -20,6 +21,7 @@ import chatMessage from '../docs/ChatMessage'
 import chatThread from '../docs/ChatThread'
 import codeBlock from '../docs/CodeBlock'
 import codeEditor from '../docs/CodeEditor'
+import command from '../docs/Command'
 import confirm from '../docs/Confirm'
 import dataList from '../docs/DataList'
 import dayView from '../docs/DayView'
@@ -58,13 +60,16 @@ import lineChart from '../docs/LineChart'
 import list from '../docs/List'
 import logView from '../docs/LogView'
 import menu from '../docs/Menu'
+import menubar from '../docs/Menubar'
 import meter from '../docs/Meter'
 import monthView from '../docs/MonthView'
+import navigationMenu from '../docs/NavigationMenu'
 import notificationBell from '../docs/NotificationBell'
 import notificationCenter from '../docs/NotificationCenter'
 import notificationPrompt from '../docs/NotificationPrompt'
 import pad from '../docs/Pad'
 import pageHeader from '../docs/PageHeader'
+import pagination from '../docs/Pagination'
 import progress from '../docs/Progress'
 import prose from '../docs/Prose'
 import resizable from '../docs/Resizable'
@@ -72,14 +77,17 @@ import scheduleToolbar from '../docs/ScheduleToolbar'
 import segmentedControl from '../docs/SegmentedControl'
 import sendMatrix from '../docs/SendMatrix'
 import separator from '../docs/Separator'
+import sidebar from '../docs/Sidebar'
 import skeleton from '../docs/Skeleton'
 import sortable from '../docs/Sortable'
 import sparkline from '../docs/Sparkline'
 import spectrum from '../docs/Spectrum'
 import spinner from '../docs/Spinner'
 import stat from '../docs/Stat'
+import stepper from '../docs/Stepper'
 import tabBar from '../docs/TabBar'
 import table from '../docs/Table'
+import tabs from '../docs/Tabs'
 import tilePicker from '../docs/TilePicker'
 import timeline from '../docs/Timeline'
 import toast from '../docs/Toast'
@@ -107,6 +115,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Banner: banner,
   BarChart: barChart,
   BottomSheet: bottomSheet,
+  Breadcrumb: breadcrumb,
   Button: button,
   Calendar: calendar,
   Card: card,
@@ -118,6 +127,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   ChatThread: chatThread,
   CodeBlock: codeBlock,
   CodeEditor: codeEditor,
+  Command: command,
   Confirm: confirm,
   DataList: dataList,
   DayView: dayView,
@@ -156,13 +166,16 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   List: list,
   LogView: logView,
   Menu: menu,
+  Menubar: menubar,
   Meter: meter,
   MonthView: monthView,
+  NavigationMenu: navigationMenu,
   NotificationBell: notificationBell,
   NotificationCenter: notificationCenter,
   NotificationPrompt: notificationPrompt,
   Pad: pad,
   PageHeader: pageHeader,
+  Pagination: pagination,
   Progress: progress,
   Prose: prose,
   Resizable: resizable,
@@ -170,14 +183,17 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   SegmentedControl: segmentedControl,
   SendMatrix: sendMatrix,
   Separator: separator,
+  Sidebar: sidebar,
   Skeleton: skeleton,
   Sortable: sortable,
   Sparkline: sparkline,
   Spectrum: spectrum,
   Spinner: spinner,
   Stat: stat,
+  Stepper: stepper,
   TabBar: tabBar,
   Table: table,
+  Tabs: tabs,
   TilePicker: tilePicker,
   Timeline: timeline,
   Toast: toast,

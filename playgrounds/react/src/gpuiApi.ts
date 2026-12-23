@@ -273,6 +273,27 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Breadcrumb: {
+    api: [
+      {
+        name: "Breadcrumb",
+        note: "Made with Breadcrumb::new(id).",
+        rows: [
+          { name: "item", text: "Adds a step. The last one is the current page.", types: ["BreadcrumbItem"] },
+          { def: "\"Breadcrumb\"", name: "label", text: "Names the navigation for screen readers.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "BreadcrumbItem",
+        note: "Made with BreadcrumbItem::new(label). Without href or on_click it is not a link.",
+        rows: [
+          { name: "href", text: "Opens the address in the browser on click.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Icon before the label. IconSource::node takes your own element.", types: ["IconName", "IconSource"] },
+          { name: "on_click", text: "Runs on click. The last item ignores it, and href.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+        ]
+      },
+    ]
+  },
   Button: {
     api: [
       {
@@ -537,6 +558,45 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "1000", name: "max_rows", text: "The field grows up to this many lines, then scrolls.", types: ["usize"] },
           { def: "false", name: "locked", text: "Readable and copyable, but not editable.", types: ["bool"] },
           { def: "false", name: "disabled", text: "Greyed, with no editing, copying or focus.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Command: {
+    api: [
+      {
+        name: "Command",
+        note: "Made with Command::new(id). It has no on_select for every item, no empty text part and no first query.",
+        rows: [
+          { def: "false", name: "default_open", text: "Starts the modal open.", types: ["bool"] },
+          { name: "groups", text: "Adds groups of items.", types: ["impl IntoIterator<Item = CommandGroup>"] },
+          { name: "handle", text: "Lets the app open and close it from code.", types: ["&OpenHandle"] },
+          { name: "hotkey", text: "\"k\" opens it with Cmd or Ctrl and K. A full key string also works.", types: ["&'static str"] },
+          { def: "false", name: "inline", text: "Shows it in the page instead of a modal.", types: ["bool"] },
+          { name: "label", text: "Names the modal and the search box.", types: ["impl Into<SharedString>"] },
+          { name: "on_close", text: "The user asks to close the modal.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "The user asks to open the modal.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state of the modal.", types: ["bool"] },
+          { name: "placeholder", text: "Text of the empty search box.", types: ["impl Into<SharedString>"] },
+          { name: "trigger", text: "The element that opens the modal.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "CommandGroup",
+        note: "Made with CommandGroup::new(label).",
+        rows: [
+          { name: "items", text: "Adds items.", types: ["impl IntoIterator<Item = CommandItem>"] },
+        ]
+      },
+      {
+        name: "CommandItem",
+        note: "Made with CommandItem::new(label).",
+        rows: [
+          { def: "false", name: "disabled", text: "Shown, but it does not run.", types: ["bool"] },
+          { name: "icon", text: "Icon before the label.", types: ["IconName"] },
+          { name: "keywords", text: "Extra words the search matches.", types: ["impl Into<SharedString>"] },
+          { name: "on_select", text: "Runs when the item is chosen.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "shortcut", text: "Keys shown at the end. It does not bind them.", types: ["impl Into<SharedString>"] },
         ]
       },
     ]
@@ -1738,6 +1798,40 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Menubar: {
+    api: [
+      {
+        name: "Menubar",
+        note: "Made with Menubar::new(id).",
+        rows: [
+          { name: "default_value", text: "Value of the menu that starts open.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Names the bar for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "menu", text: "Adds a menu.", types: ["MenubarMenu"] },
+          { name: "on_value_change", text: "The user opens, switches or closes a menu.", types: ["Fn(Option<SharedString>, &mut Window, &mut App)"] },
+          { name: "value", text: "The app keeps the open menu. None closes all.", types: ["Option<SharedString>"] },
+        ]
+      },
+      {
+        name: "MenubarMenu",
+        note: "Made with MenubarMenu::new(label).",
+        rows: [
+          { name: "items", text: "Adds the rows of the menu.", types: ["impl IntoIterator<Item = MenuItem>"] },
+          { def: "the index", name: "value", text: "Stable id of the menu.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "MenuItem",
+        note: "Made with MenuItem::new(label), MenuItem::label(text) or MenuItem::separator().",
+        rows: [
+          { def: "false", name: "disabled", text: "Shown, but skipped.", types: ["bool"] },
+          { name: "icon", text: "Icon before the label.", types: ["IconName"] },
+          { name: "on_select", text: "Runs when the row is chosen.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "shortcut", text: "Keys shown at the end. It does not bind them.", types: ["impl Into<SharedString>"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "Danger is for actions that cannot be undone.", types: ["ActionTone"] },
+        ]
+      },
+    ]
+  },
   Meter: {
     api: [
       {
@@ -1794,6 +1888,45 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "resource_id", text: "Column in DayView, detail of a row in Agenda.", types: ["impl Into<SharedString>"] },
           { name: "status", text: "Word for the state, for screen readers and the Agenda badge.", types: ["impl Into<SharedString>"] },
           { def: "Tone::Neutral", name: "tone", text: "Neutral is confirmed, warning is pending, danger is cancelled.", types: ["Tone"] },
+        ]
+      },
+    ]
+  },
+  NavigationMenu: {
+    api: [
+      {
+        name: "NavigationMenu",
+        note: "Made with NavigationMenu::new(id).",
+        rows: [
+          { name: "default_value", text: "Panel that starts open.", types: ["impl Into<SharedString>"] },
+          { name: "items", text: "Adds items to the bar.", types: ["impl IntoIterator<Item = NavigationItem>"] },
+          { name: "label", text: "Names the navigation.", types: ["impl Into<SharedString>"] },
+          { name: "on_value_change", text: "The user opens, switches or closes a panel.", types: ["Fn(Option<SharedString>, &mut Window, &mut App)"] },
+          { name: "value", text: "The app keeps the open panel. None closes all.", types: ["Option<SharedString>"] },
+        ]
+      },
+      {
+        name: "NavigationItem",
+        note: "Made with NavigationItem::new(label).",
+        rows: [
+          { def: "false", name: "active", text: "Marks a plain link as the current page.", types: ["bool"] },
+          { def: "Align::Start", name: "align", text: "Side of the item the panel lines up with.", types: ["Align"] },
+          { def: "2 for more than 3 links", name: "columns", text: "Columns of the panel, 1 or 2.", types: ["usize"] },
+          { name: "href", text: "Address a plain link opens.", types: ["impl Into<SharedString>"] },
+          { name: "links", text: "With links the item opens a panel.", types: ["impl IntoIterator<Item = NavigationLink>"] },
+          { name: "on_click", text: "Click on a plain link.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+          { def: "the index", name: "value", text: "Stable id of the item.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "NavigationLink",
+        note: "Made with NavigationLink::new(label).",
+        rows: [
+          { def: "false", name: "active", text: "Marks the current page.", types: ["bool"] },
+          { name: "description", text: "Muted line under the title.", types: ["impl Into<SharedString>"] },
+          { name: "href", text: "Address it opens.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Icon before the text.", types: ["IconName"] },
+          { name: "on_select", text: "Runs when the link is followed.", types: ["Fn(&mut Window, &mut App)"] },
         ]
       },
     ]
@@ -1899,6 +2032,22 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         note: "They take only their text. The title is a heading of level 1.",
         rows: [
           { name: "new", text: "The text of the title or of the description.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Pagination: {
+    api: [
+      {
+        name: "Pagination",
+        note: "Made with Pagination::new(id). The app owns the page: there is no default_page as in React.",
+        rows: [
+          { name: "label", text: "Names the navigation. Defaults to the built-in text.", types: ["impl Into<SharedString>"] },
+          { name: "next_label", text: "Name of the next button for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "on_page_change", text: "Runs when the user picks another page.", types: ["Fn(usize, &mut Window, &mut App)"] },
+          { def: "1", name: "page", text: "The current page, counted from 1.", types: ["usize"] },
+          { def: "1", name: "page_count", text: "How many pages there are.", types: ["usize"] },
+          { name: "previous_label", text: "Name of the previous button for screen readers.", types: ["impl Into<SharedString>"] },
         ]
       },
     ]
@@ -2093,6 +2242,53 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Sidebar: {
+    anatomy: "Sidebar::new(id)\n    .sections(sections)\n    .child(SidebarHeader::new().child(name))\n    .child(SidebarFooter::new().child(user))",
+    api: [
+      {
+        name: "Sidebar",
+        note: "Made with Sidebar::new(id). It fills the height of its parent.",
+        rows: [
+          { name: "child", text: "Sets the part above or below the sections.", types: ["SidebarHeader", "SidebarFooter"] },
+          { name: "collapsed", text: "Controls the rail of icons. Your app saves it.", types: ["bool"] },
+          { def: "false", name: "default_collapsed", text: "Starts as a rail of icons.", types: ["bool"] },
+          { def: "\"Main\"", name: "label", text: "Names the navigation for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "on_collapsed_change", text: "The button asks to collapse or expand.", types: ["Fn(&bool, &mut Window, &mut App)"] },
+          { name: "section", text: "Adds a group.", types: ["SidebarSection"] },
+          { name: "sections", text: "Adds several groups.", types: ["impl IntoIterator<Item = SidebarSection>"] },
+          { def: "false", name: "show_collapse_toggle", text: "Draws the button that collapses and expands it.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "SidebarSection",
+        note: "Made with SidebarSection::new().",
+        rows: [
+          { name: "item", text: "Adds an item.", types: ["SidebarItem"] },
+          { name: "items", text: "Adds several items.", types: ["impl IntoIterator<Item = SidebarItem>"] },
+          { name: "label", text: "Muted title over the group.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "SidebarItem",
+        note: "Made with SidebarItem::new(id, label).",
+        rows: [
+          { def: "false", name: "active", text: "Marks the current page.", types: ["bool"] },
+          { name: "badge", text: "A count or short word at the end.", types: ["impl Into<SharedString>"] },
+          { name: "href", text: "Makes the item a link that opens in the browser.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Icon before the label. IconSource::node takes your own element.", types: ["IconName", "IconSource"] },
+          { name: "on_click", text: "Runs on click, Enter or Space.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+          { name: "shortcut", text: "Keys such as G D, shown as a key cap. You bind them.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "SidebarHeader and SidebarFooter",
+        note: "Made with new().",
+        rows: [
+          { name: "child", text: "Adds content.", types: ["impl IntoElement"] },
+        ]
+      },
+    ]
+  },
   Skeleton: {
     api: [
       {
@@ -2194,6 +2390,29 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Stepper: {
+    api: [
+      {
+        name: "Stepper",
+        note: "Made with Stepper::new(id). The app owns the current step.",
+        rows: [
+          { def: "0", name: "current", text: "Index of the current step. Earlier steps are complete.", types: ["usize"] },
+          { name: "label", text: "Names the list for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "on_step_click", text: "Makes completed steps clickable and gets the index.", types: ["Fn(usize, &mut Window, &mut App)"] },
+          { def: "Axis::Horizontal", name: "orientation", text: "Direction of the steps.", types: ["Axis"] },
+          { name: "steps", text: "Adds the steps, in order.", types: ["impl IntoIterator<Item = StepperStep>"] },
+        ]
+      },
+      {
+        name: "StepperStep",
+        note: "Made with StepperStep::new(label).",
+        rows: [
+          { name: "description", text: "A short line under the name.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "error", text: "Marks the step as failed.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
   TabBar: {
     api: [
       {
@@ -2255,6 +2474,29 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "true", name: "resizable", text: "Whether a resizable table adds a handle to it.", types: ["bool"] },
           { name: "sortable", text: "Makes the header a sort button.", types: ["Fn(&T) -> impl Into<SortValue>"] },
           { name: "width", text: "Fixed width. The others share what is left.", types: ["Pixels"] },
+        ]
+      },
+    ]
+  },
+  Tabs: {
+    api: [
+      {
+        name: "Tabs",
+        note: "Made with Tabs::new(id). The app owns the value: without one no panel is shown.",
+        rows: [
+          { name: "items", text: "Adds tabs, in order.", types: ["impl IntoIterator<Item = TabItem>"] },
+          { name: "label", text: "Names the tab list for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "on_value_change", text: "Runs when the user chooses a tab.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { name: "value", text: "The chosen tab.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "TabItem",
+        note: "Made with TabItem::new(value, label).",
+        rows: [
+          { name: "content", text: "The panel under the tabs. Leave it out to draw it yourself.", types: ["impl IntoElement"] },
+          { name: "count", text: "A number after the label, such as open tasks.", types: ["usize"] },
+          { def: "false", name: "disabled", text: "Dims the tab and skips it.", types: ["bool"] },
         ]
       },
     ]

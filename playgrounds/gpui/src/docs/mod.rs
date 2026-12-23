@@ -11,6 +11,7 @@ mod badge;
 mod banner;
 mod bar_chart;
 mod bottom_sheet;
+mod breadcrumb;
 mod button;
 mod calendar;
 mod card;
@@ -22,6 +23,7 @@ mod chat_message;
 mod chat_thread;
 mod code_block;
 mod code_editor;
+mod command;
 mod confirm;
 mod data_list;
 mod day_view;
@@ -60,12 +62,15 @@ mod line_chart;
 mod list;
 mod log_view;
 mod menu;
+mod menubar;
 mod meter;
 mod month_view;
+mod navigation_menu;
 mod notification_bell;
 mod notification_center;
 mod pad;
 mod page_header;
+mod pagination;
 mod progress;
 mod prose;
 mod resizable;
@@ -74,14 +79,17 @@ mod schedule_toolbar;
 mod segmented_control;
 mod send_matrix;
 mod separator;
+mod sidebar;
 mod skeleton;
 mod sortable;
 mod sparkline;
 mod spectrum;
 mod spinner;
 mod stat;
+mod stepper;
 mod tab_bar;
 mod table;
+mod tabs;
 mod tile_picker;
 mod timeline;
 mod toast;
@@ -202,6 +210,7 @@ pub const DOCS: &[Doc] = &[
     banner::DOC,
     bar_chart::DOC,
     bottom_sheet::DOC,
+    breadcrumb::DOC,
     button::DOC,
     calendar::DOC,
     card::DOC,
@@ -213,6 +222,7 @@ pub const DOCS: &[Doc] = &[
     chat_thread::DOC,
     code_block::DOC,
     code_editor::DOC,
+    command::DOC,
     confirm::DOC,
     data_list::DOC,
     day_view::DOC,
@@ -250,12 +260,15 @@ pub const DOCS: &[Doc] = &[
     list::DOC,
     log_view::DOC,
     menu::DOC,
+    menubar::DOC,
     meter::DOC,
     month_view::DOC,
+    navigation_menu::DOC,
     notification_bell::DOC,
     notification_center::DOC,
     pad::DOC,
     page_header::DOC,
+    pagination::DOC,
     progress::DOC,
     prose::DOC,
     resizable::DOC,
@@ -263,14 +276,17 @@ pub const DOCS: &[Doc] = &[
     segmented_control::DOC,
     send_matrix::DOC,
     separator::DOC,
+    sidebar::DOC,
     skeleton::DOC,
     sortable::DOC,
     sparkline::DOC,
     spectrum::DOC,
     spinner::DOC,
     stat::DOC,
+    stepper::DOC,
     tab_bar::DOC,
     table::DOC,
+    tabs::DOC,
     tile_picker::DOC,
     timeline::DOC,
     toast::DOC,

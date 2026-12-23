@@ -10,7 +10,7 @@ Needs Rust 1.100 or newer and GPUI 0.3.
 
 ```toml
 [dependencies]
-grid-gpui = { git = "https://github.com/thoth-id/grid-ds", tag = "gpui-v0.1.0" }
+grid-gpui = { git = "https://github.com/thoth-id/grid-ds", tag = "v0.5.0" }
 gpui = "0.3.0"
 gpui-base = "1.0.0"
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }

@@ -1,12 +1,16 @@
 # Changelog
 
-Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep a Changelog](https://keepachangelog.com) and [semantic versioning](https://semver.org). Releases are tagged `react-v<version>` from 0.4.0 on and `v<version>` before that. Install a release as shown in `packages/react/dist/README.md`.
+Changes to Grid that users notice, newest first, following [Keep a Changelog](https://keepachangelog.com) and [semantic versioning](https://semver.org). `@thoth-dev/grid-ds` (React) and `grid-gpui` (Rust) share one version and one tag, `v<version>`, from 0.5.0 on; an entry that concerns only one of them says so. Before that there was only the React package, and 0.4.0 is tagged `react-v0.4.0`. Install a release as shown in `packages/react/dist/README.md` or `packages/gpui/README.md`.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-23, `v0.5.0`)
+
+All commits: https://github.com/thoth-id/grid-ds/compare/react-v0.4.0...v0.5.0
+
 ### Breaking
 
-Old usage and new usage for each change are in "Upgrading to 0.5.0" in `packages/react/dist/README.md`. There are no aliases.
+All of these are in the React package. Old usage and new usage for each change are in "Upgrading to 0.5.0" in `packages/react/dist/README.md`. There are no aliases.
 
 - `toast` and `Toaster` are replaced by `Toast.show` and `Toast.close`: `toast(options)` becomes `Toast.show(options)` and `toast.dismiss(id)` becomes `Toast.close(id)`. `GridProvider` draws the toasts, so remove `<Toaster />` and mount `GridProvider` if the app has none. The type `ToastFunction` is now `ToastNamespace`.
 - `AlertDialog` is renamed `Confirm`, and `AlertDialogProps` is `ConfirmProps`. The text keys `extras.alertDialog.cancel`, `.confirm` and `.error` become `extras.confirm.*`. It is still announced as `alertdialog`.
@@ -31,7 +35,7 @@ Old usage and new usage for each change are in "Upgrading to 0.5.0" in `packages
 - `HoldButton`: `pressedIcon` replaces `icon` while the button is pressed.
 - `Command`: `Command.Trigger` and a ref with `open()` and `close()` for the modal, and `hotkey` takes a full key string (`mod+shift+p`).
 - `Menu` and `Menubar` have typeahead: typing letters moves to the next enabled item whose label starts with them.
-- `grid-gpui`, a Rust crate for GPUI in `packages/gpui/`, with the theme, the three densities and every component except `InstallPrompt` and `NotificationPrompt`. It has its own version; `packages/gpui/README.md` lists the differences from React.
+- `grid-gpui`: first release of the Rust crate for GPUI, in `packages/gpui/`, with the theme, the three densities and every component except `InstallPrompt` and `NotificationPrompt`. It starts at 0.5.0 to match the React package; `packages/gpui/README.md` lists the differences.
 
 ### Changed
 

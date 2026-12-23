@@ -53,7 +53,7 @@ Galleries: `python3 -m http.server` from the repo root, then open `http://localh
 
 ## Using it in a project
 
-See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#react-v0.4.0&path:/packages/react/dist'`) and `packages/react/design/package-readme.md` for the plain files. For Rust, see `packages/gpui/README.md`.
+See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#v0.5.0&path:/packages/react/dist'`) and `packages/react/design/package-readme.md` for the plain files. For Rust, see `packages/gpui/README.md`.
 
 
 ## License

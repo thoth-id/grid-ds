@@ -508,7 +508,9 @@ button.gds-agenda-row{transition:none!important}
 .gds-datalist dd>*{vertical-align:top}
 /* packages/react/src/components/Dialog/Dialog.css */
 .gds-dialog:focus{outline:none}
-.gds-dialog{position:relative;box-sizing:border-box;font-size:var(--gds-fs);line-height:var(--gds-lh);width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--gds-line-strong);background:var(--gds-bg);box-shadow:var(--gds-shadow-pop);animation:gds-in var(--gds-fast) var(--gds-ease)}
+.gds-dialog{position:relative;box-sizing:border-box;font-size:var(--gds-fs);line-height:var(--gds-lh);width:min(440px,100%);
+/* A `width` prop wider than the screen. The overlay's grid track grows with it, so not `100%`. */
+max-width:calc(100vw - var(--gds-space-4) * 2);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--gds-line-strong);background:var(--gds-bg);box-shadow:var(--gds-shadow-pop);animation:gds-in var(--gds-fast) var(--gds-ease)}
 .gds-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border-bottom:1px solid var(--gds-line)}
 .gds-dialog-title{margin:0;font:600 calc(var(--gds-fs) + 2px)/calc(var(--gds-lh) + 4px) var(--gds-font-sans)}
 .gds-dialog-x+.gds-dialog-head,.gds-dialog-x+.gds-dialog-body{padding-right:calc(var(--gds-space-4) + var(--gds-h))}
@@ -523,7 +525,7 @@ button.gds-agenda-row{transition:none!important}
 .gds-overlay--right,.gds-overlay--left,.gds-overlay--bottom{display:flex;padding:0}
 .gds-overlay--right{justify-content:flex-end}
 .gds-overlay--bottom{align-items:flex-end}
-.gds-sheet{display:flex;flex-direction:column;max-height:none;border-width:0;animation:gds-sheet-x var(--gds-fast) var(--gds-ease)}
+.gds-sheet{display:flex;flex-direction:column;max-width:100%;max-height:none;border-width:0;animation:gds-sheet-x var(--gds-fast) var(--gds-ease)}
 .gds-sheet .gds-dialog-body{flex:1;overflow:auto}
 .gds-sheet--right,.gds-sheet--left{width:min(380px,calc(100vw - 48px));height:100%}
 .gds-sheet--right{border-left-width:1px}

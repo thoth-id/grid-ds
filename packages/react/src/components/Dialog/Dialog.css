@@ -8,7 +8,10 @@
   font-size: var(--gds-fs);
   line-height: var(--gds-lh);
   width: min(440px, 100%);
+  /* A `width` prop wider than the screen. The overlay's grid track grows with it, so not `100%`. */
+  max-width: calc(100vw - var(--gds-space-4) * 2);
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   overflow: auto;
   border: 1px solid var(--gds-line-strong);
   background: var(--gds-bg);
@@ -90,6 +93,7 @@
 .gds-sheet {
   display: flex;
   flex-direction: column;
+  max-width: 100%;
   max-height: none;
   border-width: 0;
   animation: gds-sheet-x var(--gds-fast) var(--gds-ease);

@@ -3995,3 +3995,47 @@ window.__tests['panelEscapesClipping'] = async function () {
 
   return out
 }
+
+window.__tests['dialogWideOnPhone'] = async function () {
+  const win = frame('Dialog')
+  const { React, ReactDOM, Grid: G } = win
+  const h = React.createElement
+  const host = win.document.createElement('div')
+  const failed = []
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 600)
+    })
+  }
+
+  win.frameElement.style.width = '390px'
+  win.document.body.appendChild(host)
+
+  const root = ReactDOM.createRoot(host)
+
+  root.render(h(G.Dialog, { defaultOpen: true, label: 'Wide', width: 480 },
+    h(G.Dialog.Content, null, Array.from({ length: 60 }, (_, index) => h('p', { key: index }, 'Line ' + index))),
+    h(G.Dialog.Footer, null, h(G.Button, null, 'Save'))))
+  await wait()
+
+  const dialog = host.querySelector('.gds-dialog')
+
+  dialog.scrollTop = dialog.scrollHeight
+  await wait()
+
+  const rect = dialog.getBoundingClientRect()
+  const button = host.querySelector('.gds-dialog-foot button').getBoundingClientRect()
+  const view = { width: win.innerWidth, height: win.innerHeight }
+  const box = [rect.left, rect.right, rect.top, rect.bottom, button.right, button.bottom].map(Math.round)
+
+  if (rect.left < 0 || rect.right > view.width || rect.bottom > view.height || button.right > view.width) {
+    failed.push('box ' + box.join(',') + ' in ' + view.width + 'x' + view.height)
+  }
+
+  root.unmount()
+  host.remove()
+  win.frameElement.style.width = '100%'
+
+  return { box, failed }
+}

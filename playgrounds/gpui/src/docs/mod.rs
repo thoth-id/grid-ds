@@ -1,20 +1,29 @@
 //! The full pages: what a page is made of, and one module per component that has one.
 
 mod button;
+mod channel_strip;
 mod dialog;
 mod download_button;
+mod fader;
 mod group;
 mod hold_button;
 mod icon_button;
+mod knob;
 mod menu;
+mod meter;
 mod pad;
 mod segmented_control;
+mod send_matrix;
 mod sparkline;
+mod spectrum;
 mod table;
 mod tile_picker;
 mod toggle;
 mod toggle_group;
 mod toolbar;
+mod transport;
+mod waveform;
+mod xy_pad;
 
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window};
 
@@ -113,20 +122,29 @@ const fn mouse(
 
 pub const DOCS: &[Doc] = &[
     button::DOC,
+    channel_strip::DOC,
     dialog::DOC,
     download_button::DOC,
+    fader::DOC,
     group::DOC,
     hold_button::DOC,
     icon_button::DOC,
+    knob::DOC,
     menu::DOC,
+    meter::DOC,
     pad::DOC,
     segmented_control::DOC,
+    send_matrix::DOC,
     sparkline::DOC,
+    spectrum::DOC,
     table::DOC,
     tile_picker::DOC,
     toggle::DOC,
     toggle_group::DOC,
     toolbar::DOC,
+    transport::DOC,
+    waveform::DOC,
+    xy_pad::DOC,
 ];
 
 pub fn find(name: &str) -> Option<&'static Doc> {

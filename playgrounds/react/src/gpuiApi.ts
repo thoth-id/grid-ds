@@ -25,6 +25,28 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  ChannelStrip: {
+    api: [
+      {
+        name: "ChannelStrip",
+        note: "Made with ChannelStrip::new(id, label). The app owns every value.",
+        rows: [
+          { name: "level", text: "Level of the meter beside the fader, in dB.", types: ["impl Into<MeterValue>"] },
+          { def: "0.0", name: "volume", text: "Fader value in dB.", types: ["f32"] },
+          { name: "on_volume_change", text: "Gets the new fader value.", types: ["Fn(f32, &mut Window, &mut App)"] },
+          { def: "0.0", name: "pan", text: "Pan from -100 to 100.", types: ["f32"] },
+          { name: "on_pan_change", text: "Gets the new pan.", types: ["Fn(f32, &mut Window, &mut App)"] },
+          { def: "false", name: "muted", text: "Presses Mute and dims the fader.", types: ["bool"] },
+          { name: "on_muted_change", text: "Runs when Mute is pressed.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { def: "false", name: "solo", text: "Presses Solo.", types: ["bool"] },
+          { name: "on_solo_change", text: "Runs when Solo is pressed.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { def: "160.0", name: "length", text: "Length of the fader in px.", types: ["f32"] },
+          { def: "false", name: "disabled", text: "Turns off every control.", types: ["bool"] },
+          { def: "false", name: "joined", text: "Shares its left border with the strip before it. React does it by itself.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
   Dialog: {
     anatomy: "Dialog::new(id)\n    .trigger(trigger)\n    .child(DialogHeader::new().child(DialogTitle::new(title)))\n    .child(DialogContent::new().child(DialogDescription::new(description)))\n    .child(DialogFooter::new().child(action))",
     api: [
@@ -72,6 +94,34 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "ActionTone::Neutral", name: "tone", text: "As on Button.", types: ["ActionTone"] },
           { def: "Size::Md", name: "size", text: "As on Button.", types: ["Size"] },
           { def: "false", name: "disabled", text: "Dims it and ignores clicks.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Fader: {
+    api: [
+      {
+        name: "Fader",
+        note: "Made with Fader::new(id). The app owns the value.",
+        rows: [
+          { def: "default_value", name: "value", text: "Current value.", types: ["f32"] },
+          { def: "0.0, or min", name: "default_value", text: "Value a double click returns to.", types: ["f32"] },
+          { name: "on_value_change", text: "Gets the new value.", types: ["Fn(f32, &mut Window, &mut App)"] },
+          { def: "\"Volume\"", name: "label", text: "Names the slider for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "FaderUnit::Db", name: "unit", text: "Db or Percent.", types: ["FaderUnit"] },
+          { def: "-60.0, or 0.0", name: "min", text: "Lowest value.", types: ["f32"] },
+          { def: "6.0, or 100.0", name: "max", text: "Highest value.", types: ["f32"] },
+          { def: "0.5, or 1.0", name: "step", text: "Size of one step.", types: ["f32"] },
+          { name: "ticks", text: "Marks between the ends, evenly spaced.", types: ["impl IntoIterator<Item = f32>"] },
+          { def: "Orientation::Vertical", name: "orientation", text: "Direction of the track.", types: ["Orientation"] },
+          { def: "200.0, or 240.0", name: "length", text: "Length of the track in px.", types: ["f32"] },
+          { name: "meter", text: "Level of a Meter beside the track, in dB.", types: ["impl Into<MeterValue>"] },
+          { name: "meter_options", text: "Changes that meter. React: meterProps.", types: ["Fn(Meter) -> Meter"] },
+          { name: "format", text: "Writes the readout.", types: ["Fn(f32) -> SharedString"] },
+          { def: "true", name: "show_value", text: "Shows the readout.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Turns the slider off.", types: ["bool"] },
+          { def: "false", name: "compact", text: "Horizontal only, for a table cell: no scale. Not in React.", types: ["bool"] },
+          { def: "false", name: "dimmed", text: "Fades it for a muted channel. Not in React.", types: ["bool"] },
         ]
       },
     ]
@@ -126,6 +176,30 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Knob: {
+    api: [
+      {
+        name: "Knob",
+        note: "Made with Knob::new(id). The app owns the value.",
+        rows: [
+          { def: "0.0", name: "value", text: "Current value.", types: ["f32"] },
+          { def: "min, or 0 when bipolar", name: "default_value", text: "Value a double click returns to.", types: ["f32"] },
+          { name: "on_value_change", text: "Gets the new value.", types: ["Fn(f32, &mut Window, &mut App)"] },
+          { name: "label", text: "Text under the knob. It also names it.", types: ["impl Into<SharedString>"] },
+          { name: "aria_label", text: "Names the knob only when there is no label. In React it replaces the label.", types: ["impl Into<SharedString>"] },
+          { def: "0.0", name: "min", text: "Lowest value.", types: ["f32"] },
+          { def: "100.0", name: "max", text: "Highest value.", types: ["f32"] },
+          { def: "1.0", name: "step", text: "Size of one step.", types: ["f32"] },
+          { def: "false", name: "bipolar", text: "Fills from the centre. Needs min below 0 and max above 0.", types: ["bool"] },
+          { name: "format", text: "Writes the value.", types: ["Fn(f32) -> SharedString"] },
+          { def: "true", name: "show_value", text: "Shows the value.", types: ["bool"] },
+          { def: "KnobSize::Md", name: "size", text: "Sm, Md or Lg.", types: ["KnobSize"] },
+          { def: "KnobLayout::Stack", name: "layout", text: "Stack or Inline.", types: ["KnobLayout"] },
+          { def: "false", name: "disabled", text: "Turns the knob off.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
   Menu: {
     anatomy: "Menu::new(id)\n    .trigger(trigger)\n    .items([MenuItem::label(text), MenuItem::new(text), MenuItem::separator()])",
     api: [
@@ -172,6 +246,35 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         note: "A trait on elements.",
         rows: [
           { name: "menu_context", text: "On any element that takes focus: a right-click or Shift+F10 opens the menu.", types: ["&MenuHandle"] },
+        ]
+      },
+    ]
+  },
+  Meter: {
+    api: [
+      {
+        name: "Meter",
+        note: "Made with Meter::new(id).",
+        rows: [
+          { def: "MeterValue::Mono(f32::NEG_INFINITY)", name: "value", text: "Level, or [left, right].", types: ["impl Into<MeterValue>"] },
+          { name: "source", text: "Reads the level on every frame, in place of value. Not in React.", types: ["Fn() -> MeterValue"] },
+          { def: "\"Level\"", name: "label", text: "Names the meter for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "MeterUnit::Db", name: "unit", text: "Db or Linear.", types: ["MeterUnit"] },
+          { def: "-60.0, or 0.0", name: "min", text: "Bottom of the range.", types: ["f32"] },
+          { def: "0.0, or 1.0", name: "max", text: "Top of the range.", types: ["f32"] },
+          { def: "-12.0, or 0.7", name: "warn_at", text: "Cells above it are warning.", types: ["f32"] },
+          { def: "-3.0, or 0.92", name: "clip_at", text: "Cells above it are danger.", types: ["f32"] },
+          { def: "Orientation::Vertical", name: "orientation", text: "Direction of the cells.", types: ["Orientation"] },
+          { def: "24, or 32", name: "segments", text: "Number of cells.", types: ["usize"] },
+          { def: "160.0, or 200.0", name: "length", text: "Length in px.", types: ["f32"] },
+          { def: "10.0", name: "thickness", text: "Width of a channel in px.", types: ["f32"] },
+          { def: "false", name: "labels", text: "Shows L and R beside a stereo meter.", types: ["bool"] },
+          { def: "true", name: "peak", text: "Holds a marker at the highest level.", types: ["bool"] },
+          { def: "PeakStyle::Cell", name: "peak_style", text: "Cell or Tick.", types: ["PeakStyle"] },
+          { def: "1200.0, or 1500.0", name: "peak_hold", text: "How long the peak holds, in ms.", types: ["f32"] },
+          { def: "0.5", name: "peak_decay", text: "Fall of the peak, in ranges per second.", types: ["f32"] },
+          { def: "false", name: "clip", text: "Adds the clip lamp.", types: ["bool"] },
+          { name: "on_clip_reset", text: "Runs when the lamp is clicked.", types: ["Fn(&mut Window, &mut App)"] },
         ]
       },
     ]
@@ -224,6 +327,62 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  SendMatrix: {
+    api: [
+      {
+        name: "SendMatrix",
+        note: "Made with SendMatrix::new(id, label), which names the table. The app owns every value.",
+        rows: [
+          { name: "rows", text: "The sources.", types: ["impl IntoIterator<Item = SendRow>"] },
+          { name: "columns", text: "The mixes.", types: ["impl IntoIterator<Item = SendColumn>"] },
+          { name: "value", text: "Sends by row id and column id.", types: ["SendValues"] },
+          { name: "on_cell_change", text: "Gets the row, the column and the new send. React: onValueChange gets all of them.", types: ["Fn(&str, &str, SendCell, &mut Window, &mut App)"] },
+          { def: "SendControl::Fader", name: "control", text: "Fader or Knob.", types: ["SendControl"] },
+          { def: "SendUnit::Percent", name: "unit", text: "Percent or Db.", types: ["SendUnit"] },
+          { name: "master", text: "One level per column, in a last row.", types: ["impl IntoIterator<Item = (&str, f32)>"] },
+          { name: "on_master_change", text: "Gets the column and its new level.", types: ["Fn(&str, f32, &mut Window, &mut App)"] },
+          { def: "\"Master\"", name: "master_label", text: "Name of that row.", types: ["impl Into<SharedString>"] },
+          { name: "row_actions", text: "Content at the end of a row header. Gets the row id.", types: ["Fn(&str, &mut Window, &mut App) -> AnyElement"] },
+          { name: "on_hidden_change", text: "Runs when the eye of a column is pressed.", types: ["Fn(&str, bool, &mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "SendRow",
+        note: "Made with SendRow::new(id, label).",
+        rows: [
+          { name: "description", text: "A line under the name.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Icon before the name.", types: ["IconName"] },
+          { name: "level", text: "Level of the source in dB. Adds the meters.", types: ["impl Into<MeterValue>"] },
+          { def: "false", name: "muted", text: "Turns off the sends of the row.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "SendColumn",
+        note: "Made with SendColumn::new(id, label).",
+        rows: [
+          { name: "description", text: "A line under the name.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Icon before the name.", types: ["IconName"] },
+          { def: "false", name: "hidden", text: "Collapses the column. The app owns it.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "SendCell",
+        note: "A struct with two public fields.",
+        rows: [
+          { def: "0.0", name: "level", text: "Level in the unit of the matrix.", types: ["f32"] },
+          { def: "false", name: "on", text: "Whether the send is on.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "SendValues",
+        note: "Made with SendValues::new(). A send that is not set is off at 0.",
+        rows: [
+          { name: "get", text: "Returns the send of a row and a column.", types: ["&str", "&str"] },
+          { name: "set", text: "Sets the send of a row and a column.", types: ["impl Into<SharedString>", "impl Into<SharedString>", "SendCell"] },
+        ]
+      },
+    ]
+  },
   Sparkline: {
     api: [
       {
@@ -236,6 +395,27 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "label", text: "Names the line for screen readers.", types: ["impl Into<SharedString>"] },
           { name: "language", text: "Language of grouped numbers. Defaults to the built-in texts.", types: ["Language"] },
           { def: "false", name: "show_last", text: "Adds a dot on the last point and prints its value.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Spectrum: {
+    api: [
+      {
+        name: "Spectrum",
+        note: "Made with Spectrum::new(id). It takes no AnalyserNode: use source.",
+        rows: [
+          { name: "bins", text: "Levels in dB, spread linearly up to half the sample rate.", types: ["impl IntoIterator<Item = f32>"] },
+          { name: "source", text: "Reads the bins on every frame, in place of bins.", types: ["Fn() -> Vec<f32>"] },
+          { def: "48000.0", name: "sample_rate", text: "Sample rate of the bins.", types: ["f32"] },
+          { def: "SpectrumMode::Bars", name: "mode", text: "Bars or Line.", types: ["SpectrumMode"] },
+          { def: "48, or 120 for a line", name: "bands", text: "Number of bands.", types: ["usize"] },
+          { def: "-80.0", name: "min", text: "Bottom of the level axis, in dB.", types: ["f32"] },
+          { def: "0.0", name: "max", text: "Top of the level axis, in dB.", types: ["f32"] },
+          { def: "20.0", name: "f_min", text: "Lowest frequency in Hz.", types: ["f32"] },
+          { def: "20000.0", name: "f_max", text: "Highest frequency in Hz.", types: ["f32"] },
+          { def: "160.0", name: "height", text: "Height of the plot in px.", types: ["f32"] },
+          { def: "\"Spectrum\"", name: "label", text: "Names the chart. It is read with the loudest frequency.", types: ["impl Into<SharedString>"] },
         ]
       },
     ]
@@ -363,6 +543,96 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "separator", text: "A thin line between two groups of controls.", types: [] },
           { name: "label", text: "Accessible name.", types: ["impl Into<SharedString>"] },
           { def: "Axis::Horizontal", name: "orientation", text: "Direction of the controls and of the arrow keys.", types: ["Axis"] },
+        ]
+      },
+    ]
+  },
+  Transport: {
+    api: [
+      {
+        name: "Transport",
+        note: "Made with Transport::new(id). The app owns playing, recording and looping.",
+        rows: [
+          { def: "false", name: "playing", text: "Shows Pause in place of Play.", types: ["bool"] },
+          { name: "on_playing_change", text: "Gets true on Play, and false on Pause or Stop.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { name: "on_stop", text: "Runs when Stop is pressed.", types: ["Fn(&mut Window, &mut App)"] },
+          { def: "false", name: "recording", text: "Presses Record.", types: ["bool"] },
+          { name: "on_recording_change", text: "Gets the state of Record. Stop sends false.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { def: "false", name: "looping", text: "Presses Loop. React: loop.", types: ["bool"] },
+          { name: "on_loop_change", text: "Gets the state of Loop.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { name: "on_back", text: "Runs when Back is pressed.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_forward", text: "Runs when Forward is pressed.", types: ["Fn(&mut Window, &mut App)"] },
+          { def: "all", name: "controls", text: "Back, Record, Forward and Loop.", types: ["impl IntoIterator<Item = TransportControl>"] },
+          { name: "time", text: "Position in seconds. Shows the readout.", types: ["f32"] },
+          { name: "duration", text: "Length in seconds, so a long take shows hours.", types: ["f32"] },
+          { def: "Size::Md", name: "size", text: "Height of the buttons.", types: ["Size"] },
+          { def: "false", name: "disabled", text: "Turns off every button.", types: ["bool"] },
+          { def: "\"Transport\"", name: "label", text: "Names the group.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Waveform: {
+    api: [
+      {
+        name: "Waveform",
+        note: "Made with Waveform::new(id, duration). The app owns the playhead and the region.",
+        rows: [
+          { name: "peaks", text: "One value per point from 0 to 1, or pairs from -1 to 1.", types: ["impl IntoIterator<Item = f32>"] },
+          { def: "WaveformFormat::Abs", name: "format", text: "Abs or Pairs.", types: ["WaveformFormat"] },
+          { def: "0.0", name: "value", text: "Playhead in seconds.", types: ["f32"] },
+          { name: "on_value_change", text: "Gets the new playhead.", types: ["Fn(f32, &mut Window, &mut App)"] },
+          { def: "false", name: "selectable", text: "Lets a drag select a region.", types: ["bool"] },
+          { def: "None", name: "selection", text: "Selected region.", types: ["Option<WaveformSelection>"] },
+          { name: "on_selection_change", text: "Gets the new region, or None.", types: ["Fn(Option<WaveformSelection>, &mut Window, &mut App)"] },
+          { def: "1.0", name: "step", text: "Seconds an arrow key seeks.", types: ["f32"] },
+          { def: "96.0", name: "height", text: "Height of the plot in px.", types: ["f32"] },
+          { def: "true", name: "show_time", text: "Shows the time and the region under the track.", types: ["bool"] },
+          { def: "\"Playhead\"", name: "label", text: "Names the slider.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Turns interaction off.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "WaveformSelection",
+        note: "A struct with two public fields.",
+        rows: [
+          { name: "start", text: "Start in seconds.", types: ["f32"] },
+          { name: "end", text: "End in seconds.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  XYPad: {
+    api: [
+      {
+        name: "XyPad",
+        note: "Made with XyPad::new(id). The app owns the value.",
+        rows: [
+          { def: "default_value", name: "value", text: "Current point.", types: ["XyValue"] },
+          { def: "0 (kept inside the x range), y_min", name: "default_value", text: "Where a reset goes.", types: ["XyValue"] },
+          { name: "on_value_change", text: "Gets the new point.", types: ["Fn(XyValue, &mut Window, &mut App)"] },
+          { def: "-100.0", name: "x_min", text: "Left end.", types: ["f32"] },
+          { def: "100.0", name: "x_max", text: "Right end.", types: ["f32"] },
+          { def: "0.0", name: "y_min", text: "Bottom end.", types: ["f32"] },
+          { def: "100.0", name: "y_max", text: "Top end.", types: ["f32"] },
+          { def: "1.0", name: "step", text: "One step, on both axes.", types: ["f32"] },
+          { def: "10 steps", name: "big_step", text: "Step with Shift.", types: ["f32"] },
+          { def: "\"Pan\"", name: "x_label", text: "Name of x.", types: ["impl Into<SharedString>"] },
+          { def: "\"Send\"", name: "y_label", text: "Name of y.", types: ["impl Into<SharedString>"] },
+          { name: "format_x", text: "Writes x. A range of -100 to 100 reads L30, C, R25.", types: ["Fn(f32) -> SharedString"] },
+          { def: "percent", name: "format_y", text: "Writes y.", types: ["Fn(f32) -> SharedString"] },
+          { def: "200.0", name: "size", text: "Side of the pad in px.", types: ["f32"] },
+          { def: "true", name: "show_value", text: "Shows both values under the pad.", types: ["bool"] },
+          { name: "label", text: "Names the control.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Turns it off.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "XyValue",
+        note: "A struct with two public fields.",
+        rows: [
+          { name: "x", text: "Value across.", types: ["f32"] },
+          { name: "y", text: "Value up.", types: ["f32"] },
         ]
       },
     ]

@@ -430,7 +430,7 @@ pub(crate) fn list_hotkey(id: String, keys: &str, label: SharedString, cx: &mut 
     }
 }
 
-/// The `hotkey` of a [`CommandDialog`](crate::CommandDialog): "k" means `mod+k`, a string with `+`
+/// The `hotkey` of a [`Command`](crate::Command): "k" means `mod+k`, a string with `+`
 /// is taken as written.
 pub(crate) fn command_hotkey(hotkey: &str) -> String {
     if hotkey.contains('+') {

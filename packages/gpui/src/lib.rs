@@ -65,7 +65,7 @@ pub use components::chat_thread::{
 };
 pub use components::code_block::CodeBlock;
 pub use components::code_editor::{CodeEditor, CodeEditorState, CodeTone};
-pub use components::command::{Command, CommandDialog, CommandGroup, CommandItem};
+pub use components::command::{Command, CommandGroup, CommandItem};
 pub use components::data_list::DataList;
 pub use components::day_view::DayView;
 pub use components::dialog::{

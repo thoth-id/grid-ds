@@ -826,14 +826,6 @@ pub const GROUPS: &[Group] = &[
                 gpui_note: "",
             },
             Entry {
-                label: "CommandDialog",
-                page: Some("command_dialog"),
-                react: Support::Full,
-                gpui: Support::Full,
-                react_note: "",
-                gpui_note: "",
-            },
-            Entry {
                 label: "Menubar",
                 page: Some("menubar"),
                 react: Support::Full,

@@ -24,7 +24,7 @@ Everything of a component lives in `packages/react/src/components/<Name>/`:
 - `preview.html` and `README.md`. Preview line 1 is `<!-- @dsCard group="<Group>" height=<px> -->`, then the same skeleton as `packages/react/src/components/Button/preview.html`. The height must fit the content with nothing clipped, including open popovers. Use realistic content in English (a Brazilian product is fine: R$ amounts, Portuguese names).
 - A test in a suite of `packages/react/tests/` (below).
 
-A small companion that has no page of its own (like `CommandDialog` next to `Command`) can live in the folder of the component whose README documents it.
+A small companion that has no page of its own can live in the folder of the component whose README documents it.
 
 ## Input variations
 A variation of `Input` (`InputEmail`, `InputSelect`...) is its own folder and export, built with the helpers and types of `packages/react/src/shared/input.ts`. Its file ends with `Input.Email = InputEmail;`, and `InputNamespace` in `Input.ts` lists the member (`Email: typeof InputEmail`, with an `import type`).

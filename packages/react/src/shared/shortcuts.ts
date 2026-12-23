@@ -115,7 +115,7 @@ export interface HotkeyOptions {
   run: () => void
 }
 
-/** Registers one binding that is not in a catalog, for the `hotkey` of `CommandDialog` and `KeyboardShortcuts`. */
+/** Registers one binding that is not in a catalog, for the `hotkey` of `Command` and `KeyboardShortcuts`. */
 function useHotkey(options: HotkeyOptions): void {
   const latest = useRef(options)
   const { keys, label } = options

@@ -56,7 +56,7 @@ export { ChatMessage } from './components/ChatMessage/ChatMessage'
 export { ChatThread, ChatThreadEmpty, ChatThreadFooter } from './components/ChatThread/ChatThread'
 export { CodeBlock } from './components/CodeBlock/CodeBlock'
 export { CodeEditor } from './components/CodeEditor/CodeEditor'
-export { Command, CommandDialog, CommandEmpty } from './components/Command/Command'
+export { Command, CommandEmpty, CommandTrigger } from './components/Command/Command'
 export { Confirm, ConfirmTrigger } from './components/Confirm/Confirm'
 export { DataList } from './components/DataList/DataList'
 export { DayView } from './components/DayView/DayView'
@@ -282,11 +282,11 @@ export type { CodeBlockProps } from './components/CodeBlock/CodeBlock'
 export type { CodeEditorOwnProps, CodeEditorProps } from './components/CodeEditor/CodeEditor'
 export type {
   CommandComponent,
-  CommandDialogProps,
   CommandEmptyProps,
   CommandGroup,
   CommandItem,
-  CommandProps
+  CommandProps,
+  CommandTriggerProps
 } from './components/Command/Command'
 export type { ConfirmComponent, ConfirmProps, ConfirmTriggerProps } from './components/Confirm/Confirm'
 export type { DataListItem, DataListProps } from './components/DataList/DataList'

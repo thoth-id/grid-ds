@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=440 -->
+<!-- @dsCard group="Navigation" height=500 -->
 <!doctype html>
 <html lang="en">
 
@@ -47,7 +47,9 @@
   <script>
     const G = window.Grid
     const h = React.createElement
-    // The app declares its shortcuts once. useShortcuts binds them, skips the single keys while the user types or works in a form.
+    const MAC = /Mac|iPhone|iPad/.test(navigator.platform)
+    // The app declares its shortcuts once. useShortcuts binds them, skips the single keys while the user types, works in
+    // a form or a modal is open, and the hotkey of Command joins the same registry.
     const shortcuts = G.defineShortcuts({
       'go.dashboard': {
         keys: 'g d',
@@ -68,7 +70,7 @@
     }
 
     function Demo() {
-      const s = React.useState('Pick a command with Enter, Tab or a click, or use a shortcut.')
+      const s = React.useState('Press ' + (MAC ? '\u2318' : 'Ctrl') + ' K, or pick a command.')
       const last = s[0]
       const setLast = s[1]
 
@@ -101,28 +103,38 @@
         }
       })
 
-      return h('div', { className: 'col' },
-        h('p', { className: 'code', id: 'last' }, last),
-        h(G.Command, {
-          defaultQuery: '',
-          groups: [
-            {
-              label: 'Pages',
-              items: [
-                item('Dashboard', 'home', { shortcut: keys('go.dashboard') }),
-                item('Projects', 'folder', { shortcut: keys('go.projects') }),
-                item('Reports', 'chart')
-              ]
-            },
-            {
-              label: 'Actions',
-              items: [
-                item('New project', 'plus', { shortcut: keys('project.new') }),
-                item('Invite member', 'user'),
-                item('Settings', 'settings', { keywords: 'preferences' })
-              ]
-            }
+      const groups = [
+        {
+          label: 'Pages',
+          items: [
+            item('Dashboard', 'home', { shortcut: keys('go.dashboard') }),
+            item('Projects', 'folder', { shortcut: keys('go.projects') }),
+            item('Reports', 'chart')
           ]
+        },
+        {
+          label: 'Actions',
+          items: [
+            item('New project', 'plus', { shortcut: keys('project.new') }),
+            item('Invite member', 'user'),
+            item('Settings', 'settings', { keywords: 'preferences' })
+          ]
+        }
+      ]
+
+      return h('div', { className: 'col' },
+        h('p', { className: 'code', id: 'last', role: 'status' }, last),
+        h('div', { className: 'row' },
+          h(G.Command, {
+            groups: groups,
+            hotkey: 'k'
+          },
+            h(G.Command.Trigger, null, h(G.Button, null, 'Open command menu'))
+          )
+        ),
+        h(G.Command, {
+          groups: groups,
+          inline: true
         }),
         h('p', { className: 'code' },
           'Click outside the search field, then press G then D or P, or N. Typing in the field only searches.'

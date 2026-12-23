@@ -31,7 +31,7 @@ export interface KeyboardShortcutsProps {
   defaultOpen?: boolean
   /**
    * A static list. Without it the dialog lists the shortcuts that are active now (`useShortcuts` and the `hotkey`
-   * of `CommandDialog` and this dialog), grouped by their `group`.
+   * of `Command` and this dialog), grouped by their `group`.
    */
   groups?: KeyboardShortcutsGroup[]
   /** The key that opens it from anywhere, `?` by default. `false` or `null` turns it off. */

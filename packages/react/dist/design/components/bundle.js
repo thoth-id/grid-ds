@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandEmpty"},{"name":"CommandTrigger"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -3929,7 +3929,7 @@
 			return registerShortcuts(registrations, isDev() ? reportShortcutIssue : void 0);
 		}, [signature]);
 	}
-	/** Registers one binding that is not in a catalog, for the `hotkey` of `CommandDialog` and `KeyboardShortcuts`. */
+	/** Registers one binding that is not in a catalog, for the `hotkey` of `Command` and `KeyboardShortcuts`. */
 	function useHotkey(options) {
 		const latest = useRef(options);
 		const { keys, label } = options;
@@ -9453,6 +9453,7 @@
 	const CodeEditor = inputField(CodeEditorField, { empty: "" });
 	// packages/react/src/components/Command/Command.ts
 	const CommandEmpty = createPart("CommandEmpty");
+	const CommandTrigger = createOverlayTrigger("CommandTrigger");
 	function getCommandMatches(groups, query) {
 		const search = norm(query.trim());
 		const flat = [];
@@ -9479,7 +9480,7 @@
 			sections
 		};
 	}
-	function Command(props) {
+	function CommandPanel(props) {
 		const { autoFocus, children, className, defaultQuery: defaultQueryProp, groups: groupsProp, label, placeholder, onClose, onSelect } = props;
 		const defaultQuery = defaultQueryProp || "";
 		const groups = groupsProp || [];
@@ -9597,17 +9598,18 @@
 		if (!hotkey) return "";
 		return hotkey.includes("+") ? hotkey : `mod+${hotkey}`;
 	}
-	function CommandDialogField(props, ref) {
-		const { defaultOpen, hotkey, label, open, onClose: onCloseProp, onOpen, onSelect } = props;
+	function CommandModal(props) {
+		const { handleRef, ...commandProps } = props;
+		const { children, defaultOpen, hotkey, label, open, onClose: onCloseProp, onOpen: onOpenProp, onSelect } = commandProps;
 		const t = useT();
 		const panelRef = useRef(null);
 		const [isOpen, setOpen] = useOpen({
 			defaultOpen,
 			open,
 			onClose: onCloseProp,
-			onOpen
+			onOpen: onOpenProp
 		});
-		useOpenHandle(ref, setOpen);
+		useOpenHandle(handleRef, setOpen);
 		useHotkey({
 			keys: commandHotkey(hotkey),
 			label: label || t("command.dialog"),
@@ -9616,9 +9618,27 @@
 				setOpen(!isOpen);
 			}
 		});
-		if (!isOpen) return null;
+		useEffect(() => {
+			var _panel$querySelector;
+			const panel = panelRef.current;
+			if (!isOpen || !panel) return;
+			const active = document.activeElement;
+			const canReturn = active instanceof HTMLElement || active instanceof SVGElement;
+			const release = overlayInert(panel.parentNode);
+			(_panel$querySelector = panel.querySelector("input")) === null || _panel$querySelector === void 0 || _panel$querySelector.focus({ preventScroll: true });
+			return () => {
+				release();
+				if (canReturn) active.focus();
+			};
+		}, [isOpen]);
 		function onPointerDown(event) {
 			if (event.target === event.currentTarget) setOpen(false);
+		}
+		function onKeyDown(event) {
+			if (event.key === "Escape") event.stopPropagation();
+		}
+		function onOpen() {
+			setOpen(true);
 		}
 		function onClose() {
 			setOpen(false);
@@ -9627,8 +9647,9 @@
 			setOpen(false);
 			onSelect === null || onSelect === void 0 || onSelect(item);
 		}
-		return h("div", {
+		return h(react.Fragment, null, renderOverlayTrigger(children, CommandTrigger, onOpen), isOpen && h("div", {
 			className: "gds-overlay gds-overlay--top",
+			onKeyDown,
 			onPointerDown
 		}, h("div", {
 			ref: panelRef,
@@ -9636,15 +9657,25 @@
 			"aria-modal": true,
 			className: "gds-dialog gds-command-dialog",
 			role: "dialog"
-		}, h(Command, {
-			...props,
-			autoFocus: true,
+		}, h(CommandPanel, {
+			...commandProps,
+			autoFocus: false,
 			onClose,
 			onSelect: onItemSelect
-		})));
+		}))));
 	}
-	const CommandDialog = react.forwardRef(CommandDialogField);
-	const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
+	function CommandField(props, ref) {
+		if (props.inline) return h(CommandPanel, props);
+		return h(CommandModal, {
+			...props,
+			handleRef: ref
+		});
+	}
+	const CommandBase = react.forwardRef(CommandField);
+	const Command = Object.assign(CommandBase, {
+		Empty: CommandEmpty,
+		Trigger: CommandTrigger
+	});
 	// packages/react/src/components/Confirm/Confirm.ts
 	function ConfirmField(props, ref) {
 		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
@@ -20721,9 +20752,9 @@
 		ChatThreadFooter: () => ChatThreadFooter,
 		CodeBlock: () => CodeBlock,
 		CodeEditor: () => CodeEditor,
-		Command: () => CommandExport,
-		CommandDialog: () => CommandDialog,
+		Command: () => Command,
 		CommandEmpty: () => CommandEmpty,
+		CommandTrigger: () => CommandTrigger,
 		Confirm: () => Confirm,
 		ConfirmTrigger: () => DialogTrigger,
 		DataList: () => DataList,

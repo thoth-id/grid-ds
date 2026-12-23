@@ -316,6 +316,8 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
 | `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `Confirm` |
 | `AlertDialog` | the name | `Confirm`, with the same props (`ConfirmTrigger`, `ConfirmProps`...); its text keys are `extras.confirm.cancel`, `.confirm` and `.error` |
+| `CommandDialog` | the name | `Command`, with the same props; it also takes `Command.Trigger` (`CommandTrigger`) |
+| `Command` | always visible in the page | `<Command inline>`; without `inline` it is a modal |
 | `Input.Choice` | one choice | `<Input.Radio layout="cells">`, with the same `options` (`description` works in both layouts) and `minWidth` |
 | `Input.Choice` | `multiple`, `value` an array | `<Input.Checkbox options layout="cells">`, `value` and `onValueChange` an array of strings |
 | `TilePicker` | `type="radio"` or `type="checkbox"` | `multiple` (a boolean); the prop types are `TilePickerSingleProps` and `TilePickerMultipleProps` |

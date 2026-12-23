@@ -584,13 +584,6 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Navigation',
-    name: 'CommandDialog',
-    page: true,
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Navigation',
     name: 'Menubar',
     react: 'full'
   },

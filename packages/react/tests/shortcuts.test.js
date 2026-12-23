@@ -1211,7 +1211,7 @@ window.__tests['shortcutsHotkeys'] = async function () {
     h('input', {
       id: 'hk-field'
     }),
-    h(G.CommandDialog, {
+    h(G.Command, {
       hotkey: 'j',
       groups: groups
     })
@@ -1257,7 +1257,7 @@ window.__tests['shortcutsHotkeys'] = async function () {
         'h.palette'() { }
       }
     }),
-    h(G.CommandDialog, {
+    h(G.Command, {
       hotkey: 'j',
       groups: groups
     })
@@ -1288,7 +1288,7 @@ window.__tests['shortcutsHotkeys'] = async function () {
         'h.new'() { }
       }
     }),
-    h(G.CommandDialog, {
+    h(G.Command, {
       hotkey: 'j',
       groups: groups
     }),

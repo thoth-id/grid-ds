@@ -553,6 +553,7 @@ window.__tests['commandEmpty'] = async function () {
   const root = win.ReactDOM.createRoot(host)
 
   root.render(h(G.Command, {
+    inline: true,
     groups: groups,
     defaultQuery: 'zzz',
     label: 'Default empty'
@@ -567,6 +568,7 @@ window.__tests['commandEmpty'] = async function () {
   root.render(h(
     G.Command,
     {
+      inline: true,
       groups: groups,
       defaultQuery: 'zzz',
       label: 'Custom empty'
@@ -629,6 +631,7 @@ window.__tests['shortcutKeys'] = async function () {
   const root = win.ReactDOM.createRoot(host)
 
   root.render(h(G.Command, {
+    inline: true,
     groups: groups,
     label: 'Shortcuts'
   }))
@@ -711,6 +714,7 @@ window.__tests['commandKeys'] = async function () {
   const root = win.ReactDOM.createRoot(host)
 
   root.render(h(G.Command, {
+    inline: true,
     groups: groups,
     autoFocus: true,
     label: 'Keys'
@@ -853,6 +857,101 @@ window.__tests['sidebarReveal'] = async function () {
   expect('revealsWhenTheListChanges', isShown())
   root.unmount()
   host.remove()
+
+  return out
+}
+
+window.__tests['commandModal'] = async function () {
+  const win = frame('Command')
+  const doc = win.document
+  const G = win.Grid
+  const h = win.React.createElement
+  const out = {}
+  const picked = []
+  const ref = { current: null }
+
+  function expect(name, ok) {
+    out[name] = !!ok
+
+    if (!ok) {
+      throw new Error('commandModal: ' + name)
+    }
+  }
+
+  function wait() {
+    return new Promise((resolve) => {
+      setTimeout(resolve, 100)
+    })
+  }
+
+  function modal() {
+    return doc.querySelector('#cmd-app [role=dialog]')
+  }
+
+  function press(key) {
+    doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true }))
+  }
+
+  const outside = doc.createElement('button')
+  const host = doc.createElement('div')
+
+  host.id = 'cmd-app'
+  doc.body.append(outside, host)
+  const root = win.ReactDOM.createRoot(host)
+
+  root.render(h(G.Dialog, { defaultOpen: true, label: 'Around' },
+    h(G.Dialog.Content, null,
+      h(G.Command, {
+        ref: ref,
+        label: 'Palette',
+        groups: [{ items: [{ label: 'Open file' }] }],
+        onSelect: function (item) {
+          picked.push(item.label)
+        }
+      },
+        h(G.Command.Trigger, null, h('button', { id: 'cmd-trg', type: 'button' }, 'Open')),
+        h(G.Command.Empty, null, 'Nothing here')
+      )
+    )
+  ))
+  await wait()
+
+  function palette() {
+    return doc.querySelector('#cmd-app .gds-command-dialog')
+  }
+
+  const trigger = doc.getElementById('cmd-trg')
+
+  expect('startsClosed', !palette())
+  expect('triggerHasPopup', trigger.getAttribute('aria-haspopup') === 'dialog')
+  trigger.focus()
+  trigger.click()
+  await wait()
+  expect('triggerOpens', palette() && palette().getAttribute('aria-label') === 'Palette')
+  expect('focusInSearch', doc.activeElement === palette().querySelector('input'))
+  expect('pageIsInert', outside.inert && trigger.inert)
+  press('Escape')
+  await wait()
+  expect('escCloses', !palette())
+  expect('escKeepsTheDialogAround', modal())
+  expect('inertReleased', !trigger.inert)
+  expect('focusBack', doc.activeElement === trigger)
+  ref.current.open()
+  await wait()
+  expect('refOpens', palette())
+  press('Enter')
+  await wait()
+  expect('choiceRuns', picked.join() === 'Open file')
+  expect('choiceCloses', !palette())
+  ref.current.open()
+  await wait()
+  palette().parentNode.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true }))
+  await wait()
+  expect('pressOutsideCloses', !palette())
+  root.unmount()
+  outside.remove()
+  host.remove()
+  expect('noCommandDialog', G.CommandDialog === undefined)
 
   return out
 }

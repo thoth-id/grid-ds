@@ -1,20 +1,25 @@
 import type { IconName } from '../../../../web/src/icons'
+import { overlayInert } from '../../../../web/src/focus'
 import { cx, norm } from '../../../../web/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { renderShortcut } from '../../shared/menu'
+import { createOverlayTrigger, renderOverlayTrigger } from '../../shared/overlays'
+import type { OverlayTriggerProps } from '../../shared/overlays'
 import { createPart, findPart } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import { useHotkey } from '../../shared/shortcuts'
 import type { OpenHandle } from '../../shared/types'
 import type {
   ChangeEvent,
+  ForwardRefExoticComponent,
   ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
-  ReactNode
+  ReactNode,
+  RefAttributes
 } from 'react'
 
 export interface CommandItem {
@@ -32,41 +37,43 @@ export interface CommandGroup {
 }
 
 export interface CommandProps {
+  /** Focuses the search box on mount, with `inline`. The modal always focuses it. */
   autoFocus?: boolean
-  /** `Command.Empty` replaces the text shown when nothing matches. */
+  /** `Command.Trigger` opens it and `Command.Empty` replaces the text shown when nothing matches. */
   children?: ReactNode
   className?: string
+  defaultOpen?: boolean
   defaultQuery?: string
   groups: CommandGroup[]
+  /** `k` opens it with Cmd or Ctrl and K. A full key string such as `mod+shift+p` also works. */
+  hotkey?: string
+  /**
+   * Shows it in the page instead of in a modal. `defaultOpen`, `hotkey`, `open`, `onOpen`, the ref and
+   * `Command.Trigger` do nothing then, and `onClose` runs on Esc.
+   */
+  inline?: boolean
   label?: string
+  /** Controlled state. The modal asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   placeholder?: string
+  onClose?: () => void
+  onOpen?: () => void
   onSelect?: (item: CommandItem) => void
 }
 
-export interface CommandDialogProps extends CommandProps {
-  defaultOpen?: boolean
-  /** `k` opens it with Cmd or Ctrl and K. A full key string such as `mod+shift+p` also works. */
-  hotkey?: string
-  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
-  open?: boolean
-  onClose?: () => void
-  onOpen?: () => void
-}
-
-interface CommandContentProps extends CommandProps {
-  onClose?: () => void
-}
+export type CommandTriggerProps = OverlayTriggerProps
 
 export interface CommandEmptyProps {
   children?: ReactNode
 }
 
-export interface CommandComponent {
-  (props: CommandContentProps): ReactElement
+export interface CommandComponent extends ForwardRefExoticComponent<CommandProps & RefAttributes<OpenHandle>> {
   Empty: (props: CommandEmptyProps) => ReactElement
+  Trigger: (props: CommandTriggerProps) => ReactElement
 }
 
 const CommandEmpty = createPart('CommandEmpty')
+const CommandTrigger = createOverlayTrigger('CommandTrigger')
 
 interface CommandEntry {
   index: number
@@ -121,7 +128,7 @@ function getCommandMatches(
   }
 }
 
-function Command(props: CommandContentProps): ReactElement {
+function CommandPanel(props: CommandProps): ReactElement {
   const {
     autoFocus,
     children,
@@ -312,26 +319,35 @@ function commandHotkey(hotkey: string | undefined): string {
   return hotkey.includes('+') ? hotkey : `mod+${hotkey}`
 }
 
-function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHandle>): ReactElement | null {
+interface CommandModalProps extends CommandProps {
+  handleRef: ForwardedRef<OpenHandle>
+}
+
+function CommandModal(props: CommandModalProps): ReactElement {
   const {
+    handleRef,
+    ...commandProps
+  } = props
+  const {
+    children,
     defaultOpen,
     hotkey,
     label,
     open,
     onClose: onCloseProp,
-    onOpen,
+    onOpen: onOpenProp,
     onSelect
-  } = props
+  } = commandProps
   const t = useT()
   const panelRef = useRef<HTMLDivElement>(null)
   const [isOpen, setOpen] = useOpen({
     defaultOpen,
     open,
     onClose: onCloseProp,
-    onOpen
+    onOpen: onOpenProp
   })
 
-  useOpenHandle(ref, setOpen)
+  useOpenHandle(handleRef, setOpen)
 
   useHotkey({
     keys: commandHotkey(hotkey),
@@ -342,14 +358,42 @@ function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHan
     }
   })
 
-  if (!isOpen) {
-    return null
-  }
+  useEffect(() => {
+    const panel = panelRef.current
+
+    if (!isOpen || !panel) {
+      return
+    }
+
+    const active = document.activeElement
+    const canReturn = active instanceof HTMLElement || active instanceof SVGElement
+    const release = overlayInert(panel.parentNode)
+
+    panel.querySelector('input')?.focus({ preventScroll: true })
+
+    return () => {
+      release()
+
+      if (canReturn) {
+        active.focus()
+      }
+    }
+  }, [isOpen])
 
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     if (event.target === event.currentTarget) {
       setOpen(false)
     }
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+    }
+  }
+
+  function onOpen(): void {
+    setOpen(true)
   }
 
   function onClose(): void {
@@ -361,29 +405,47 @@ function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHan
     onSelect?.(item)
   }
 
-  return h('div', {
-    className: 'gds-overlay gds-overlay--top',
-    onPointerDown
-  },
-    h('div', {
-      ref: panelRef,
-      'aria-label': label || t('command.dialog'),
-      'aria-modal': true,
-      className: 'gds-dialog gds-command-dialog',
-      role: 'dialog'
+  return h(React.Fragment, null,
+    renderOverlayTrigger(children, CommandTrigger, onOpen),
+    isOpen && h('div', {
+      className: 'gds-overlay gds-overlay--top',
+      onKeyDown,
+      onPointerDown
     },
-      h(Command, {
-        ...props,
-        autoFocus: true,
-        onClose,
-        onSelect: onItemSelect
-      })
+      h('div', {
+        ref: panelRef,
+        'aria-label': label || t('command.dialog'),
+        'aria-modal': true,
+        className: 'gds-dialog gds-command-dialog',
+        role: 'dialog'
+      },
+        h(CommandPanel, {
+          ...commandProps,
+          autoFocus: false,
+          onClose,
+          onSelect: onItemSelect
+        })
+      )
     )
   )
 }
 
-const CommandDialog = React.forwardRef<OpenHandle, CommandDialogProps>(CommandDialogField)
+function CommandField(props: CommandProps, ref: ForwardedRef<OpenHandle>): ReactElement {
+  if (props.inline) {
+    return h(CommandPanel, props)
+  }
 
-const CommandExport: CommandComponent = Object.assign(Command, { Empty: CommandEmpty })
+  return h(CommandModal, {
+    ...props,
+    handleRef: ref
+  })
+}
 
-export { CommandExport as Command, CommandDialog, CommandEmpty }
+const CommandBase = React.forwardRef<OpenHandle, CommandProps>(CommandField)
+
+const Command: CommandComponent = Object.assign(CommandBase, {
+  Empty: CommandEmpty,
+  Trigger: CommandTrigger
+})
+
+export { Command, CommandEmpty, CommandTrigger }

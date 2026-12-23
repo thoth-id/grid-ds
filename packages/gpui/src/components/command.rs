@@ -121,41 +121,34 @@ struct Nav {
     query: SharedString,
 }
 
-/// A search field over a list of commands. Type to filter, Up and Down (or Shift+Tab and Tab) to
-/// move, Enter to run the highlighted one. The search ignores case and accents, and also reads
-/// `keywords`.
+/// A search field over a list of commands, in a modal near the top of the window or, with
+/// `inline`, in the page. Type to filter, Up and Down (or Shift+Tab and Tab) to move, Enter to run
+/// the highlighted one. The search ignores case and accents, and also reads `keywords`. Esc closes
+/// the modal, and so does running a command.
 #[derive(IntoElement)]
 pub struct Command {
     id: ElementId,
-    after_select: Option<Select>,
-    bordered: bool,
     groups: Vec<CommandGroup>,
-    input: Option<Entity<InputState>>,
+    hotkey: Option<&'static str>,
+    inline: bool,
     label: Option<SharedString>,
+    open: OpenProps,
     placeholder: Option<SharedString>,
+    trigger: Option<AnyElement>,
 }
 
 impl Command {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            after_select: None,
-            bordered: true,
             groups: Vec::new(),
-            input: None,
+            hotkey: None,
+            inline: false,
             label: None,
+            open: OpenProps::default(),
             placeholder: None,
+            trigger: None,
         }
-    }
-
-    pub(crate) fn after_select(mut self, handler: Select) -> Self {
-        self.after_select = Some(handler);
-        self
-    }
-
-    pub(crate) fn bordered(mut self, bordered: bool) -> Self {
-        self.bordered = bordered;
-        self
     }
 
     pub fn groups(mut self, groups: impl IntoIterator<Item = CommandGroup>) -> Self {
@@ -163,7 +156,21 @@ impl Command {
         self
     }
 
-    /// Names the search field and the list for screen readers.
+    /// A key such as "k" that opens it together with Cmd on macOS or Ctrl elsewhere (`mod+k`). A
+    /// string with `+` is taken as written (`mod+shift+p`). A held key toggles it once.
+    pub fn hotkey(mut self, hotkey: &'static str) -> Self {
+        self.hotkey = Some(hotkey);
+        self
+    }
+
+    /// Shows it in the page instead of in a modal. The trigger, the hotkey, the handle and the
+    /// open state do nothing then.
+    pub fn inline(mut self, inline: bool) -> Self {
+        self.inline = inline;
+        self
+    }
+
+    /// Names the modal and the search field for screen readers.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self
@@ -174,23 +181,24 @@ impl Command {
         self
     }
 
-    /// The search field made by an outer element, because the one made here would be another when
-    /// this is drawn inside a window layer.
-    pub(crate) fn with_input(mut self, input: Entity<InputState>) -> Self {
-        self.input = Some(input);
+    /// An element that opens it on a click.
+    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
+        self.trigger = Some(trigger.into_any_element());
         self
     }
 
-    pub(crate) fn input(&self, window: &mut Window, cx: &mut App) -> Entity<InputState> {
-        let placeholder = self
-            .placeholder
-            .clone()
-            .unwrap_or_else(|| cx.text(Text::CommandPlaceholder));
+    open_api!(open);
+}
 
-        window.use_keyed_state((self.id.clone(), "input"), cx, move |window, cx| {
-            InputState::new(window, cx).placeholder(placeholder)
-        })
-    }
+/// The search field and the list. The field is made by [`Command`], because one made here would be
+/// another when this is drawn inside a window layer.
+#[derive(IntoElement)]
+struct CommandPanel {
+    id: ElementId,
+    after_select: Option<Select>,
+    groups: Vec<CommandGroup>,
+    input: Entity<InputState>,
+    label: Option<SharedString>,
 }
 
 struct Row {
@@ -200,12 +208,9 @@ struct Row {
     group: usize,
 }
 
-impl RenderOnce for Command {
+impl RenderOnce for CommandPanel {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let input = match &self.input {
-            Some(input) => input.clone(),
-            None => self.input(window, cx),
-        };
+        let input = self.input;
         let label = self.label.unwrap_or_else(|| cx.text(Text::CommandSearch));
         let list_label = cx.text(Text::CommandList);
         let empty_text = cx.text(Text::CommandEmpty);
@@ -285,6 +290,7 @@ impl RenderOnce for Command {
         let density = cx.theme().density;
         let groups = Rc::new(self.groups);
         let after_select = self.after_select;
+        let is_inline = after_select.is_none();
         let activate = {
             let groups = groups.clone();
             let matches = matches.clone();
@@ -474,7 +480,7 @@ impl RenderOnce for Command {
             .bg(colors.bg)
             .text_color(colors.ink)
             .font_family(tokens::FONT_SANS)
-            .when(self.bordered, |command| {
+            .when(is_inline, |command| {
                 command.border_1().border_color(colors.line_strong)
             })
             .capture_key_down(move |event, window, cx| {
@@ -531,60 +537,31 @@ impl RenderOnce for Command {
     }
 }
 
-/// A [`Command`] in a window over a scrim, near the top. Esc closes it, and so does running a
-/// command. `hotkey` opens it from anywhere in the window.
-#[derive(IntoElement)]
-pub struct CommandDialog {
-    id: ElementId,
-    command: Command,
-    hotkey: Option<&'static str>,
-    label: Option<SharedString>,
-    open: OpenProps,
-    trigger: Option<AnyElement>,
-}
-
-impl CommandDialog {
-    pub fn new(id: impl Into<ElementId>, command: Command) -> Self {
-        Self {
-            id: id.into(),
-            command,
-            hotkey: None,
-            label: None,
-            open: OpenProps::default(),
-            trigger: None,
-        }
-    }
-
-    /// A key such as "k" that opens it together with Cmd on macOS or Ctrl elsewhere (`mod+k`). A
-    /// string with `+` is taken as written (`mod+shift+p`). A held key toggles it once.
-    pub fn hotkey(mut self, hotkey: &'static str) -> Self {
-        self.hotkey = Some(hotkey);
-        self
-    }
-
-    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
-        self.label = Some(label.into());
-        self
-    }
-
-    /// An element that opens it on a click.
-    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
-        self.trigger = Some(trigger.into_any_element());
-        self
-    }
-
-    open_api!(open);
-}
-
-impl RenderOnce for CommandDialog {
+impl RenderOnce for Command {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let placeholder = self
+            .placeholder
+            .unwrap_or_else(|| cx.text(Text::CommandPlaceholder));
+        let input = window.use_keyed_state((self.id.clone(), "input"), cx, move |window, cx| {
+            InputState::new(window, cx).placeholder(placeholder)
+        });
+
+        if self.inline {
+            return CommandPanel {
+                id: self.id,
+                after_select: None,
+                groups: self.groups,
+                input,
+                label: self.label,
+            }
+            .into_any_element();
+        }
+
         let layer = self.open.bind(&self.id, window, cx);
         let focus = window
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let label = self.label.unwrap_or_else(|| cx.text(Text::CommandDialog));
-        let input = self.command.input(window, cx);
         let input_focus = input.focus_handle(cx);
 
         if !layer.is_open(cx) && !input.read(cx).value().is_empty() {
@@ -592,11 +569,14 @@ impl RenderOnce for CommandDialog {
         }
 
         let close = layer.clone();
-        let command = self
-            .command
-            .bordered(false)
-            .with_input(input)
-            .after_select(Rc::new(move |window, cx| close.set(false, window, cx)));
+        let command = CommandPanel {
+            id: (self.id.clone(), "command").into(),
+            after_select: Some(Rc::new(move |window, cx| close.set(false, window, cx))),
+            groups: self.groups,
+            input,
+            label: self.label.clone(),
+        };
+        let label = self.label.unwrap_or_else(|| cx.text(Text::CommandDialog));
         let viewport = window.viewport_size();
         let panel = floating(cx)
             .id((self.id.clone(), "panel"))
@@ -634,11 +614,14 @@ impl RenderOnce for CommandDialog {
             .trigger
             .map(|trigger| modal::trigger((self.id.clone(), "trigger").into(), &layer, trigger));
 
-        div().children(trigger).child(
-            Modal::new((self.id, "modal"), &layer, &focus, panel)
-                .initial_focus(Some(input_focus))
-                .label(Some(label))
-                .placement(Placement::Top),
-        )
+        div()
+            .children(trigger)
+            .child(
+                Modal::new((self.id, "modal"), &layer, &focus, panel)
+                    .initial_focus(Some(input_focus))
+                    .label(Some(label))
+                    .placement(Placement::Top),
+            )
+            .into_any_element()
     }
 }

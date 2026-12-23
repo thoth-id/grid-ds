@@ -4,7 +4,7 @@ use gpui::{
 };
 use gpui_base::Root;
 use grid_gpui::{
-    Appearance, Command, CommandDialog, CommandGroup, CommandItem, Density, OpenHandle, Theme,
+    Appearance, Command, CommandGroup, CommandItem, Density, OpenHandle, Theme,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -38,7 +38,7 @@ struct Inline {
 
 impl Render for Inline {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().child(command(&self.log))
+        div().size_full().child(command(&self.log).inline(true))
     }
 }
 
@@ -50,7 +50,7 @@ struct Palette {
 impl Render for Palette {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div().size_full().child(
-            CommandDialog::new("palette", command(&self.log))
+            command(&self.log)
                 .handle(&self.handle)
                 .hotkey("k"),
         )
@@ -176,7 +176,7 @@ fn no_match_leaves_enter_with_nothing_to_run(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_dialog_opens_with_the_hotkey_focuses_the_search_and_closes_on_run(cx: &mut TestAppContext) {
+fn the_modal_opens_with_the_hotkey_focuses_the_search_and_closes_on_run(cx: &mut TestAppContext) {
     let log = Log::default();
     let handle = cx.update(OpenHandle::new);
     let cx = start(cx, {
@@ -196,7 +196,7 @@ fn the_dialog_opens_with_the_hotkey_focuses_the_search_and_closes_on_run(cx: &mu
 }
 
 #[gpui::test]
-fn escape_closes_the_dialog(cx: &mut TestAppContext) {
+fn escape_closes_the_modal(cx: &mut TestAppContext) {
     let log = Log::default();
     let handle = cx.update(OpenHandle::new);
     let cx = start(cx, {
@@ -213,7 +213,7 @@ fn escape_closes_the_dialog(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_dialog_starts_with_an_empty_search_every_time(cx: &mut TestAppContext) {
+fn the_modal_starts_with_an_empty_search_every_time(cx: &mut TestAppContext) {
     let log = Log::default();
     let handle = cx.update(OpenHandle::new);
     let cx = start(cx, {

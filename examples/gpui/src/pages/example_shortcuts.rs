@@ -5,7 +5,6 @@ use gpui::App;
 use grid_gpui::{ShortcutCatalog, ShortcutDef};
 
 pub const COMMAND: &str = "CommandPage";
-pub const COMMAND_DIALOG: &str = "CommandDialogPage";
 pub const INVOICES: &str = "InvoicesList";
 pub const KEYBOARD_SHORTCUTS: &str = "KeyboardShortcutsPage";
 pub const PAD: &str = "PadPage";
@@ -32,7 +31,6 @@ fn catalog() -> ShortcutCatalog {
     };
 
     ShortcutCatalog::new(go(COMMAND, "command"))
-        .extend(ShortcutCatalog::new(go(COMMAND_DIALOG, "palette")))
         .extend(ShortcutCatalog::new([
             ShortcutDef::new("shortcuts.dashboard", "g d", "Go to dashboard")
                 .group("Navigation")

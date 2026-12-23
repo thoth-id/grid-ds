@@ -1294,11 +1294,15 @@
         "autoFocus",
         "children",
         "className",
+        "defaultOpen",
         "defaultQuery",
         "groups",
+        "hotkey",
+        "inline",
         "label",
+        "open",
         "placeholder",
-        "onSelect"
+        "onClose"
       ],
       "doc": "docs/components/Command.md"
     },

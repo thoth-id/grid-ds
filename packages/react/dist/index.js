@@ -3896,7 +3896,7 @@ function useShortcuts(handlers, options = {}) {
 		return registerShortcuts(registrations, isDev() ? reportShortcutIssue : void 0);
 	}, [signature]);
 }
-/** Registers one binding that is not in a catalog, for the `hotkey` of `CommandDialog` and `KeyboardShortcuts`. */
+/** Registers one binding that is not in a catalog, for the `hotkey` of `Command` and `KeyboardShortcuts`. */
 function useHotkey(options) {
 	const latest = useRef(options);
 	const { keys, label } = options;
@@ -9420,6 +9420,7 @@ function CodeEditorField(props, ref) {
 const CodeEditor = inputField(CodeEditorField, { empty: "" });
 // packages/react/src/components/Command/Command.ts
 const CommandEmpty = createPart("CommandEmpty");
+const CommandTrigger = createOverlayTrigger("CommandTrigger");
 function getCommandMatches(groups, query) {
 	const search = norm(query.trim());
 	const flat = [];
@@ -9446,7 +9447,7 @@ function getCommandMatches(groups, query) {
 		sections
 	};
 }
-function Command(props) {
+function CommandPanel(props) {
 	const { autoFocus, children, className, defaultQuery: defaultQueryProp, groups: groupsProp, label, placeholder, onClose, onSelect } = props;
 	const defaultQuery = defaultQueryProp || "";
 	const groups = groupsProp || [];
@@ -9564,17 +9565,18 @@ function commandHotkey(hotkey) {
 	if (!hotkey) return "";
 	return hotkey.includes("+") ? hotkey : `mod+${hotkey}`;
 }
-function CommandDialogField(props, ref) {
-	const { defaultOpen, hotkey, label, open, onClose: onCloseProp, onOpen, onSelect } = props;
+function CommandModal(props) {
+	const { handleRef, ...commandProps } = props;
+	const { children, defaultOpen, hotkey, label, open, onClose: onCloseProp, onOpen: onOpenProp, onSelect } = commandProps;
 	const t = useT();
 	const panelRef = useRef(null);
 	const [isOpen, setOpen] = useOpen({
 		defaultOpen,
 		open,
 		onClose: onCloseProp,
-		onOpen
+		onOpen: onOpenProp
 	});
-	useOpenHandle(ref, setOpen);
+	useOpenHandle(handleRef, setOpen);
 	useHotkey({
 		keys: commandHotkey(hotkey),
 		label: label || t("command.dialog"),
@@ -9583,9 +9585,27 @@ function CommandDialogField(props, ref) {
 			setOpen(!isOpen);
 		}
 	});
-	if (!isOpen) return null;
+	useEffect(() => {
+		var _panel$querySelector;
+		const panel = panelRef.current;
+		if (!isOpen || !panel) return;
+		const active = document.activeElement;
+		const canReturn = active instanceof HTMLElement || active instanceof SVGElement;
+		const release = overlayInert(panel.parentNode);
+		(_panel$querySelector = panel.querySelector("input")) === null || _panel$querySelector === void 0 || _panel$querySelector.focus({ preventScroll: true });
+		return () => {
+			release();
+			if (canReturn) active.focus();
+		};
+	}, [isOpen]);
 	function onPointerDown(event) {
 		if (event.target === event.currentTarget) setOpen(false);
+	}
+	function onKeyDown(event) {
+		if (event.key === "Escape") event.stopPropagation();
+	}
+	function onOpen() {
+		setOpen(true);
 	}
 	function onClose() {
 		setOpen(false);
@@ -9594,8 +9614,9 @@ function CommandDialogField(props, ref) {
 		setOpen(false);
 		onSelect === null || onSelect === void 0 || onSelect(item);
 	}
-	return h("div", {
+	return h(React.Fragment, null, renderOverlayTrigger(children, CommandTrigger, onOpen), isOpen && h("div", {
 		className: "gds-overlay gds-overlay--top",
+		onKeyDown,
 		onPointerDown
 	}, h("div", {
 		ref: panelRef,
@@ -9603,15 +9624,25 @@ function CommandDialogField(props, ref) {
 		"aria-modal": true,
 		className: "gds-dialog gds-command-dialog",
 		role: "dialog"
-	}, h(Command, {
-		...props,
-		autoFocus: true,
+	}, h(CommandPanel, {
+		...commandProps,
+		autoFocus: false,
 		onClose,
 		onSelect: onItemSelect
-	})));
+	}))));
 }
-const CommandDialog = React.forwardRef(CommandDialogField);
-const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
+function CommandField(props, ref) {
+	if (props.inline) return h(CommandPanel, props);
+	return h(CommandModal, {
+		...props,
+		handleRef: ref
+	});
+}
+const CommandBase = React.forwardRef(CommandField);
+const Command = Object.assign(CommandBase, {
+	Empty: CommandEmpty,
+	Trigger: CommandTrigger
+});
 // packages/react/src/components/Confirm/Confirm.ts
 function ConfirmField(props, ref) {
 	const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
@@ -20633,4 +20664,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, Confirm, DialogTrigger as ConfirmTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };
+export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, Command, CommandEmpty, CommandTrigger, Confirm, DialogTrigger as ConfirmTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };

@@ -36,7 +36,7 @@ HIDDEN = {'GridProvider': 'draws nothing; the translation tests use its preview'
 SPELLING = {'InputOTP': 'input_otp', 'XYPad': 'xy_pad'}
 # GPUI pages that show a part of a component with no preview of its own. Each has a React page in examples/react/pages/<Name>/,
 # which gives its group in the `@dsCard` tag.
-PAGE_ONLY = ['command_dialog', 'field', 'icon', 'input_switch']
+PAGE_ONLY = ['field', 'icon', 'input_switch']
 
 
 def snake(name):

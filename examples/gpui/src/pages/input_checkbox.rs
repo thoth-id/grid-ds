@@ -1,4 +1,4 @@
-use super::{column, row};
+use super::{block, column, matrix, row, spaced, still};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
@@ -6,6 +6,38 @@ use gpui::{
 use grid_gpui::{
     CheckLayout, Field, InputCheckbox, InputCheckboxOption, InputSwitch,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+    super::Tab { label: "Cells", view: cells },
+    super::Tab { label: "Options", view: options },
+];
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["unchecked", "checked", "indeterminate"],
+                &["default", "locked", "disabled", "error"],
+                cx,
+                |row, col| {
+                    let checkbox = InputCheckbox::new(("state", row * 3 + col))
+                        .label("Option")
+                        .checked(col == 1)
+                        .indeterminate(col == 2);
+
+                    match row {
+                        1 => checkbox.locked(true).into_any_element(),
+                        2 => checkbox.disabled(true).into_any_element(),
+                        3 => Field::new().error("Required.").child(checkbox).into_any_element(),
+                        _ => checkbox.into_any_element(),
+                    }
+                },
+            )
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -210,4 +242,91 @@ impl Render for Page {
                     ),
             )
     }
+}
+
+fn cells(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["empty", "checked"], &["default", "locked", "disabled", "error"], cx, |state, column| {
+                let group = InputCheckbox::new(("cells", state * 2 + column))
+                    .label("Billing")
+                    .layout(CheckLayout::Cells)
+                    .min_width(px(120.0))
+                    .options([
+                        InputCheckboxOption::new("monthly", "Monthly"),
+                        InputCheckboxOption::new("yearly", "Yearly"),
+                    ])
+                    .locked(state == 1)
+                    .disabled(state == 2)
+                    .when(column == 1, |group| group.value(["monthly"]));
+                let field = Field::new()
+                    .label("Billing")
+                    .when(state == 3, |field| field.error("Choose a plan."));
+
+                field.child(spaced(group)).into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn options(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let group = |id: &'static str, label: &'static str, width: f32| {
+                InputCheckbox::new(id)
+                    .label(label)
+                    .layout(CheckLayout::Cells)
+                    .min_width(px(width))
+            };
+
+            row()
+                .items_start()
+                .child(block(
+                    "Descriptions",
+                    Field::new().label("Extras").child(spaced(
+                        group("extras", "Extras", 160.0)
+                            .options([
+                                InputCheckboxOption::new("backups", "Backups")
+                                    .description("Daily, kept 30 days"),
+                                InputCheckboxOption::new("sso", "Single sign-on")
+                                    .description("SAML and OIDC"),
+                                InputCheckboxOption::new("audit", "Audit log")
+                                    .description("Kept 1 year"),
+                            ])
+                            .value(["backups"]),
+                    )),
+                    cx,
+                ))
+                .child(block(
+                    "Disabled option",
+                    Field::new().label("Notify me by").child(spaced(
+                        group("notify", "Notify me by", 120.0)
+                            .options([
+                                InputCheckboxOption::new("email", "Email"),
+                                InputCheckboxOption::new("sms", "SMS"),
+                                InputCheckboxOption::new("push", "Push").disabled(true),
+                            ])
+                            .value(["email"]),
+                    )),
+                    cx,
+                ))
+                .child(block(
+                    "Many options",
+                    Field::new().label("Days").child(spaced(
+                        group("days", "Days", 100.0)
+                            .options([
+                                InputCheckboxOption::new("mon", "Mon"),
+                                InputCheckboxOption::new("tue", "Tue"),
+                                InputCheckboxOption::new("wed", "Wed"),
+                                InputCheckboxOption::new("thu", "Thu"),
+                                InputCheckboxOption::new("fri", "Fri"),
+                            ])
+                            .value(["mon", "wed"]),
+                    )),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

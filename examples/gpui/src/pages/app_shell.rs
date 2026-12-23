@@ -8,6 +8,84 @@ use grid_gpui::{
     CardContent, IconName, InputSearch, InputState, SidebarItem, SidebarSection, TabBar, TabBarItem, StyledExt, tokens,
 };
 
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+];
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            let line = cx.theme().colors.line;
+
+            super::matrix(&["preview"], &["desktop", "with aside"], cx, |layout, _| {
+                div()
+                    .w(px(900.0))
+                    .border_1()
+                    .border_color(line)
+                    .child(shell(layout, layout == 1))
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn shell(index: usize, aside: bool) -> AppShell {
+    let item = |label: &'static str, icon: IconName| {
+        SidebarItem::new(label.to_lowercase(), label)
+            .icon(icon)
+            .active(label == "Dashboard")
+    };
+    let shell = AppShell::new(("layouts", index))
+        .height(px(280.0))
+        .aside_breakpoint(px(700.0))
+        .sections([SidebarSection::new().items([
+            item("Dashboard", IconName::Home),
+            item("Orders", IconName::Inbox),
+            item("Customers", IconName::Person),
+        ])])
+        .breadcrumb([
+            BreadcrumbItem::new("Acme").on_click(|_, _, _| {}),
+            BreadcrumbItem::new("Dashboard"),
+        ])
+        .child(AppShellHeader::new().child(div().font_weight(FontWeight::SEMIBOLD).child("Acme")))
+        .child(
+            AppShellActions::new().child(
+                Button::new("new-order", "New order")
+                    .variant(ButtonVariant::Primary)
+                    .icon(IconName::Add),
+            ),
+        )
+        .child(
+            AppShellContent::new().child(
+                div()
+                    .p(tokens::SPACE_6)
+                    .child(div().text_style(tokens::TEXT_H1).child("Dashboard"))
+                    .child(
+                        div()
+                            .mt(tokens::SPACE_1)
+                            .child("Content scrolls here while the sidebar and top bar stay put."),
+                    ),
+            ),
+        );
+
+    if aside {
+        shell.child(
+            AppShellAside::new().label("Activity").child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(tokens::SPACE_6)
+                    .p(tokens::SPACE_6)
+                    .child(div().text_style(tokens::TEXT_H3).child("Activity"))
+                    .child(Card::new().child(CardContent::new().child("12 orders waiting for approval"))),
+            ),
+        )
+    } else {
+        shell
+    }
+}
+
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
         active: "Dashboard".into(),

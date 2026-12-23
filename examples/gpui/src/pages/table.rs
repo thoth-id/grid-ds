@@ -1,10 +1,11 @@
+use super::{captioned, row, still};
 use gpui::{
-    AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*,
-    px,
+    AnyElement, AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div,
+    prelude::*, px,
 };
 use grid_gpui::{
-    ActiveTheme, Badge, Button, IconName, SortDir, Table, TableAlign, TableColumn, TableEmpty, TableFilter,
-    TableSort, TableToolbar, Tone,
+    ActiveTheme, Badge, Button, IconName, SortDir, Table, TableAlign, TableColumn, TableEmpty,
+    TableFilter, TableSort, TableToolbar, Tone,
 };
 use std::rc::Rc;
 
@@ -55,6 +56,146 @@ fn money(value: f64) -> String {
     }
 
     format!("R$ {grouped}.{cents:02}")
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Columns", view: columns_tab },
+    super::Tab { label: "States", view: states_tab },
+];
+
+const TOTALS: [f64; 8] = [1240.0, 860.0, 2315.5, 410.0, 3890.0, 975.9, 1520.0, 640.0];
+
+fn invoices(count: usize) -> Rc<[Invoice]> {
+    (0..count)
+        .map(|index| Invoice {
+            id: format!("{:04}", 42 + index),
+            client: CLIENTS[index],
+            status: STATUS[index % 4].0,
+            tone: STATUS[index % 4].1,
+            amount: TOTALS[index],
+        })
+        .collect::<Vec<_>>()
+        .into()
+}
+
+fn table_columns() -> Vec<TableColumn<Invoice>> {
+    vec![
+        TableColumn::new("id", "Invoice")
+            .width(px(100.0))
+            .cell(|invoice: &Invoice, _, _| invoice.id.clone()),
+        TableColumn::new("client", "Client")
+            .sortable(|invoice: &Invoice| invoice.client)
+            .cell(|invoice: &Invoice, _, _| invoice.client),
+        TableColumn::new("status", "Status")
+            .width(px(150.0))
+            .cell(|invoice: &Invoice, _, _| Badge::new(invoice.status).tone(invoice.tone).dot(true)),
+        TableColumn::new("total", "Total")
+            .align(TableAlign::Right)
+            .numeric(true)
+            .sortable(|invoice: &Invoice| invoice.amount)
+            .cell(|invoice: &Invoice, _, _| money(invoice.amount)),
+    ]
+}
+
+fn specimen(id: &'static str, caption: &'static str, rows: Rc<[Invoice]>) -> Table<Invoice> {
+    Table::new(id)
+        .caption(caption)
+        .rows(rows)
+        .row_id(|invoice: &Invoice| invoice.id.clone().into())
+        .columns(table_columns())
+}
+
+fn framed(table: Table<Invoice>) -> AnyElement {
+    div().w(px(600.0)).child(table).into_any_element()
+}
+
+fn sorted(key: &'static str, dir: SortDir) -> Option<TableSort> {
+    Some(TableSort { key: key.into(), dir })
+}
+
+fn columns_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(captioned(
+                    "Left and right aligned",
+                    cx,
+                    [framed(specimen("plain", "Left and right aligned", invoices(4)))],
+                ))
+                .child(captioned(
+                    "Sorted by client, ascending",
+                    cx,
+                    [framed(
+                        specimen("by-client", "Sorted by client, ascending", invoices(4))
+                            .sort(sorted("client", SortDir::Asc)),
+                    )],
+                ))
+                .child(captioned(
+                    "Sorted by total, descending",
+                    cx,
+                    [framed(
+                        specimen("by-total", "Sorted by total, descending", invoices(4))
+                            .sort(sorted("total", SortDir::Desc)),
+                    )],
+                ))
+        },
+        cx,
+    )
+}
+
+fn states_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let chosen = ["0043", "0044"];
+            let toolbar = TableToolbar::new("tools")
+                .search_placeholder("Search clients")
+                .filters([
+                    TableFilter::new("Paid", "Paid"),
+                    TableFilter::new("Overdue", "Overdue"),
+                    TableFilter::new("Draft", "Draft"),
+                ])
+                .bulk_actions(Button::new("export", "Export").icon(IconName::Download));
+
+            row()
+                .child(captioned(
+                    "Selectable, two rows selected",
+                    cx,
+                    [framed(
+                        specimen("selectable", "Selectable, two rows selected", invoices(4))
+                            .selectable(true)
+                            .selected(chosen),
+                    )],
+                ))
+                .child(captioned(
+                    "Toolbar with search, filters and bulk actions",
+                    cx,
+                    [framed(
+                        specimen("toolbar", "Toolbar with search, filters and bulk actions", invoices(4))
+                            .selectable(true)
+                            .selected(chosen)
+                            .toolbar(toolbar),
+                    )],
+                ))
+                .child(captioned(
+                    "Empty",
+                    cx,
+                    [framed(
+                        specimen("empty", "Empty", invoices(0))
+                            .child(TableEmpty::new().child("No invoice matches the filters")),
+                    )],
+                ))
+                .child(captioned(
+                    "Sticky header, 8 rows in 160 px",
+                    cx,
+                    [framed(
+                        specimen("sticky", "Sticky header, 8 rows in 160 px", invoices(8))
+                            .sticky_header(true)
+                            .max_height(px(160.0)),
+                    )],
+                ))
+        },
+        cx,
+    )
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

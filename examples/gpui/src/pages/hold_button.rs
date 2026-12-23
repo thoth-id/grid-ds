@@ -1,8 +1,61 @@
-use super::bar_chart::caption;
 use super::knob::{Bench, bench};
-use super::row;
+use super::{caption, matrix, row, size, still, tone};
 use gpui::{AnyView, App, Window, div, prelude::*};
-use grid_gpui::{HoldButton, HoldHow, IconName, Size};
+use grid_gpui::{HoldButton, HoldButtonVariant, HoldHow, IconName, Size};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Variants", view: variants },
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
+
+const VARIANTS: [HoldButtonVariant; 2] = [HoldButtonVariant::Secondary, HoldButtonVariant::Ghost];
+
+fn variants(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["secondary", "ghost"], &["neutral", "danger"], cx, |row, col| {
+                HoldButton::new(("variant", row * 2 + col), "Talk")
+                    .icon(IconName::Mic)
+                    .variant(VARIANTS[col])
+                    .tone(tone(row))
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &["idle", "pressed"], cx, |row, col| {
+                HoldButton::new(("size", row * 3 + col), "Talk")
+                    .icon(IconName::Mic)
+                    .size(size(col))
+                    .pressed(row == 1)
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["idle", "pressed", "disabled"], &["secondary", "ghost"], cx, |row, col| {
+                HoldButton::new(("state", row * 3 + col), "Talk")
+                    .icon(IconName::Mic)
+                    .variant(VARIANTS[row])
+                    .pressed(col == 1)
+                    .disabled(col == 2)
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(

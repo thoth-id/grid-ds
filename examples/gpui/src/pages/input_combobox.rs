@@ -1,5 +1,38 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*, px};
-use grid_gpui::{IconName, IconSource, InputCombobox, InputOption, tokens};
+use grid_gpui::{IconName, IconSource, InputCombobox, InputOption, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["sm", "md", "lg"],
+                &["empty", "filled", "locked", "disabled", "error"],
+                cx,
+                |row, col| {
+                    let combobox = InputCombobox::new(("state", row * 3 + col), cities())
+                        .aria_label("City")
+                        .size([Size::Sm, Size::Md, Size::Lg][col])
+                        .placeholder("Search a city");
+                    let combobox = match row {
+                        1 => combobox.value(Some("rj")),
+                        2 => combobox.value(Some("rj")).locked(true),
+                        3 => combobox.value(Some("rj")).disabled(true),
+                        4 => combobox.error("Choose a city."),
+                        _ => combobox,
+                    };
+
+                    div().w(px(200.0)).child(combobox).into_any_element()
+                },
+            )
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

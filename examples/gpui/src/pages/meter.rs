@@ -1,6 +1,5 @@
-use super::bar_chart::caption;
-use super::{column, noise, row, still, tick};
-use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
+use super::{column, labelled, matrix, noise, row, still, tick};
+use gpui::{AnyView, App, IntoElement, Window, prelude::*, px};
 use grid_gpui::{Meter, MeterUnit, Orientation, PeakStyle, tokens};
 
 /// Moving levels in dBFS, the same curves as the React preview, redrawn every frame.
@@ -26,9 +25,11 @@ pub fn levels(count: usize, speed: f32, window: &mut Window) -> Vec<f32> {
         .collect()
 }
 
-fn labelled(text: &'static str, meter: impl IntoElement, cx: &App) -> Div {
-    div().child(caption(text, cx)).child(meter)
-}
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+    super::Tab { label: "Units", view: units },
+    super::Tab { label: "Levels", view: levels_tab },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(
@@ -99,6 +100,65 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                             cx,
                         )),
                 )
+        },
+        cx,
+    )
+}
+
+fn orientation(index: usize) -> Orientation {
+    if index == 0 { Orientation::Vertical } else { Orientation::Horizontal }
+}
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["mono", "stereo"], &["vertical", "horizontal"], cx, |row, channels| {
+                let meter = Meter::new(("layout", row * 2 + channels))
+                    .orientation(orientation(row))
+                    .label("Level");
+
+                if channels == 0 {
+                    meter.value(-18.0)
+                } else {
+                    meter.value([-18.0, -24.0]).labels(true)
+                }
+                .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn units(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["db", "linear"], &["vertical", "horizontal"], cx, |row, unit| {
+                let meter = Meter::new(("unit", row * 2 + unit))
+                    .orientation(orientation(row))
+                    .label("Level");
+
+                if unit == 0 {
+                    meter.value(-18.0)
+                } else {
+                    meter.unit(MeterUnit::Linear).value(0.6)
+                }
+                .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn levels_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["-30 dB", "-12 dB", "-3 dB", "0 dB"], &["clip off", "clip on"], cx, |row, level| {
+                Meter::new(("level", row * 4 + level))
+                    .value([-30.0, -12.0, -3.0, 0.0][level])
+                    .clip(row == 1)
+                    .label("Level")
+                    .into_any_element()
+            })
         },
         cx,
     )

@@ -1,3 +1,4 @@
+use super::matrix;
 use gpui::{
     AnyView, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
@@ -5,6 +6,11 @@ use gpui::{
 use grid_gpui::{
     InputMask, InputState, MaskDefinition, MaskMessage, Tokens, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Masks", view: masks },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page::new(window, cx)).into()
@@ -132,4 +138,82 @@ impl Render for Page {
                     ),
             )
     }
+}
+
+struct Specimen {
+    inputs: Vec<Entity<InputState>>,
+    draw: fn(&[Entity<InputState>], &App) -> Div,
+}
+
+impl Render for Specimen {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        (self.draw)(&self.inputs, cx)
+    }
+}
+
+const FILLED: [&str; 2] = ["empty", "filled"];
+const MASKS: [(&str, &str); 5] = [
+    ("cpf", "12345678909"),
+    ("plate", "BRA2E19"),
+    ("date", "17092024"),
+    ("card", "4111111111111111"),
+    ("protocol", "20240917"),
+];
+
+fn mask(index: usize) -> MaskDefinition {
+    match index {
+        0 => MaskDefinition::cpf(),
+        1 => MaskDefinition::new("AAA-0A00").uppercase(true),
+        2 => MaskDefinition::new("00/00/0000"),
+        3 => MaskDefinition::new("0000 0000 0000 0000"),
+        _ => MaskDefinition::new("0000.0000"),
+    }
+}
+
+fn inputs(values: Vec<&str>, window: &mut Window, cx: &mut Context<Specimen>) -> Vec<Entity<InputState>> {
+    values
+        .into_iter()
+        .map(|value| cx.new(|cx| InputState::new(window, cx).with_value(value, window, cx)))
+        .collect()
+}
+
+fn masks(window: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|cx| {
+        let values = MASKS.iter().flat_map(|(_, value)| ["", *value]).collect();
+
+        Specimen {
+            inputs: inputs(values, window, cx),
+            draw: |inputs, cx| {
+                let names: Vec<&str> = MASKS.iter().map(|(name, _)| *name).collect();
+
+                matrix(&FILLED, &names, cx, |row, col| {
+                    div()
+                        .w(px(260.0))
+                        .child(InputMask::new(("mask", row * 2 + col), &inputs[row * 2 + col], mask(row)))
+                        .into_any_element()
+                })
+            },
+        }
+    })
+    .into()
+}
+
+fn states(window: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|cx| Specimen {
+        inputs: inputs(vec!["", "12345678909"].repeat(4), window, cx),
+        draw: |inputs, cx| {
+            matrix(&FILLED, &["default", "error", "locked", "disabled"], cx, |state, fill| {
+                div()
+                    .w(px(260.0))
+                    .child(
+                        InputMask::new(("state", state * 2 + fill), &inputs[state * 2 + fill], MaskDefinition::cpf())
+                            .when(state == 1, |input| input.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3),
+                    )
+                    .into_any_element()
+            })
+        },
+    })
+    .into()
 }

@@ -15,6 +15,50 @@ const LINES: [&str; 5] = [
     "}",
 ];
 
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+];
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            let muted = cx.theme().colors.ink_muted;
+
+            super::matrix(&["preview"], &["horizontal", "vertical", "three panels"], cx, |row, _| {
+                let sizes: &[f32] = if row == 2 { &[25.0, 50.0, 25.0] } else { &[50.0, 50.0] };
+                let direction = if row == 1 {
+                    ResizableDirection::Vertical
+                } else {
+                    ResizableDirection::Horizontal
+                };
+
+                div()
+                    .w(px(480.0))
+                    .h(px(160.0))
+                    .child(sizes.iter().enumerate().fold(
+                        Resizable::new(("layouts", row)).direction(direction),
+                        |resizable, (index, size)| {
+                            resizable.panel(
+                                ResizablePanel::new()
+                                    .default_size(*size)
+                                    .min_size(15.0)
+                                    .label(format!("panel {}", index + 1))
+                                    .child(
+                                        div()
+                                            .p(px(12.0))
+                                            .text_color(muted)
+                                            .child(format!("Panel {}, {}%", index + 1, size)),
+                                    ),
+                            )
+                        },
+                    ))
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
         files: Rc::from(files()),

@@ -1,9 +1,56 @@
-use super::still;
+use super::{matrix, still};
 use gpui::{AnyView, App, FontWeight, Window, div, prelude::*, px};
 use grid_gpui::{
     ActiveTheme, Badge, Button, ButtonVariant, Card, CardContent, CardDescription, CardFooter,
     CardHeader, CardTitle, Size, StyledExt, Tone, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+];
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["preview"], &["title", "description", "actions", "footer"], cx, |layout, _| {
+                let header = CardHeader::new().child(CardTitle::new("Monthly usage"));
+                let header = if layout > 0 {
+                    header.child(CardDescription::new("1 to 31 December"))
+                } else {
+                    header
+                };
+                let header = if layout == 2 {
+                    header.actions(Badge::new("82% used").tone(Tone::Warning))
+                } else {
+                    header
+                };
+                let card = Card::new()
+                    .child(header)
+                    .child(CardContent::new().child("8.2 GB of 10 GB"));
+                let card = if layout == 3 {
+                    card.child(
+                        CardFooter::new()
+                            .child(
+                                Button::new("details", "Details")
+                                    .size(Size::Sm)
+                                    .variant(ButtonVariant::Ghost),
+                            )
+                            .child(
+                                Button::new("upgrade", "Upgrade")
+                                    .size(Size::Sm)
+                                    .variant(ButtonVariant::Primary),
+                            ),
+                    )
+                } else {
+                    card
+                };
+
+                div().w(px(320.0)).child(card).into_any_element()
+            })
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(

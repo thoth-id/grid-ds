@@ -1,6 +1,10 @@
-use super::column;
-use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*, px};
+use super::{column, matrix, still};
+use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px};
 use grid_gpui::{Field, InputSlider};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -92,4 +96,27 @@ impl Render for Page {
                 ),
             )
     }
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["0", "50", "100"], &["default", "error", "locked", "disabled"], cx, |state, column| {
+                let slider = InputSlider::new(("state", state * 3 + column))
+                    .value([0.0, 50.0, 100.0][column])
+                    .locked(state == 2)
+                    .disabled(state == 3);
+
+                div()
+                    .w(px(200.0))
+                    .child(
+                        Field::new()
+                            .when(state == 1, |field| field.error("Something is wrong."))
+                            .child(slider),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

@@ -1,11 +1,124 @@
-use super::column;
-use super::schedule_support::{at, day, opened, span, status_line, when, who};
+use super::schedule_support::{at, day, opened, pane, span, status_line, when, who};
+use super::{column, row, still};
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
+    AnyView, App, AppContext, Context, Div, IntoElement, ParentElement, Render, SharedString, Window, px,
 };
 use grid_gpui::{
     DayView, ScheduleEvent, ScheduleResource, ScheduleSlot, Tone,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Resources", view: resources_tab },
+    super::Tab { label: "Slots", view: slots_tab },
+    super::Tab { label: "Options", view: options_tab },
+];
+
+fn plain_events() -> Vec<ScheduleEvent> {
+    vec![
+        ScheduleEvent::new("p1", "Luiza Martins", at(16, 9, 0)).end(at(16, 9, 45)),
+        ScheduleEvent::new("p2", "Paulo Mendes", at(16, 10, 15)).end(at(16, 11, 0)),
+        ScheduleEvent::new("p3", "Helena Barros", at(16, 11, 30)).end(at(16, 12, 30)).tone(Tone::Danger),
+    ]
+}
+
+fn two_events() -> Vec<ScheduleEvent> {
+    events()
+        .into_iter()
+        .filter(|event| event.resource_id.as_ref().map(|id| id.as_ref()) != Some("marina"))
+        .collect()
+}
+
+fn all_day_events() -> Vec<ScheduleEvent> {
+    let mut events = two_events();
+
+    events.push(ScheduleEvent::new("tr", "Team training", at(16, 0, 0)).end(at(16, 0, 0)).all_day(true));
+    events
+}
+
+fn two_resources() -> Vec<ScheduleResource> {
+    vec![
+        ScheduleResource::new("camila", "Dr. Camila Rocha"),
+        ScheduleResource::new("andre", "Dr. André Souza"),
+    ]
+}
+
+/// A day grid of the specimen tabs, as high as its box.
+fn grid(id: &'static str, events: Vec<ScheduleEvent>) -> DayView {
+    DayView::new(id)
+        .events(events)
+        .date(day(16))
+        .now(at(16, 10, 20))
+        .height(px(318.0))
+}
+
+fn pane_of(caption: &'static str, grid: DayView, cx: &App) -> Div {
+    pane(caption, 600.0, 320.0, grid, cx)
+}
+
+fn resources_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let hours = |grid: DayView| grid.start_hour(9).end_hour(13);
+
+            row()
+                .child(pane_of("No resources", hours(grid("none", plain_events())), cx))
+                .child(pane_of(
+                    "Two resources",
+                    hours(grid("two", two_events()).resources(two_resources())),
+                    cx,
+                ))
+                .child(pane_of(
+                    "Three resources with a sub label",
+                    hours(grid("three", events()).resources([
+                        ScheduleResource::new("camila", "Dr. Camila Rocha").sub("Dermatology"),
+                        ScheduleResource::new("andre", "Dr. André Souza").sub("General practice"),
+                        ScheduleResource::new("marina", "Marina Alves").sub("Physiotherapy"),
+                    ])),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn slots_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let slot = |id: &'static str, slot: ScheduleSlot| {
+                grid(id, two_events())
+                    .resources(two_resources())
+                    .start_hour(9)
+                    .end_hour(13)
+                    .slot(slot)
+            };
+
+            row()
+                .child(pane_of("15 minutes", slot("quarter", ScheduleSlot::Quarter), cx))
+                .child(pane_of("30 minutes", slot("half", ScheduleSlot::Half), cx))
+                .child(pane_of("60 minutes", slot("hour", ScheduleSlot::Hour), cx))
+        },
+        cx,
+    )
+}
+
+fn options_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let base = |id: &'static str| {
+                grid(id, all_day_events())
+                    .resources(two_resources())
+                    .start_hour(8)
+                    .end_hour(14)
+            };
+
+            row()
+                .child(pane_of("Work hours 10 to 13", base("work").work_start(10).work_end(13), cx))
+                .child(pane_of("All-day row", base("all-day").all_day_row(true), cx))
+                .child(pane_of("Read only", base("read-only").read_only(true), cx))
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

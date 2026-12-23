@@ -1,6 +1,10 @@
-use super::row;
+use super::{matrix, row, still};
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*, px};
 use grid_gpui::InputSwitch;
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -57,4 +61,20 @@ impl Render for Page {
                     .disabled(true),
             )
     }
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["off", "on"], &["default", "locked", "disabled"], cx, |state, value| {
+                InputSwitch::new(("state", state * 2 + value))
+                    .label("Notifications")
+                    .checked(value == 1)
+                    .locked(state == 1)
+                    .disabled(state == 2)
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

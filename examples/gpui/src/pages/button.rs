@@ -1,6 +1,61 @@
-use super::{column, row, still};
-use gpui::{AnyView, App, Div, Window, prelude::*, px};
+use super::{column, matrix, row, still, variant};
+use gpui::{AnyView, App, Div, IntoElement, Window, prelude::*, px};
 use grid_gpui::{ActionTone, ActiveTheme, Button, ButtonVariant, IconName, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Variants", view: variants },
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
+
+const VARIANTS: [&str; 3] = ["primary", "secondary", "ghost"];
+
+fn variants(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&VARIANTS, &["neutral", "danger"], cx, |tone, column| {
+                Button::new(("variant", tone * 3 + column), "Button")
+                    .variant(variant(column))
+                    .tone(if tone == 0 { ActionTone::Neutral } else { ActionTone::Danger })
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &VARIANTS, cx, |row, size| {
+                Button::new(("size", row * 3 + size), "Button")
+                    .variant(variant(row))
+                    .size([Size::Sm, Size::Md, Size::Lg][size])
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "icon", "loading", "disabled"], &VARIANTS, cx, |row, state| {
+                let button = Button::new(("state", row * 4 + state), "Button").variant(variant(row));
+
+                match state {
+                    1 => button.icon(IconName::CalendarToday),
+                    2 => button.loading(true),
+                    3 => button.disabled(true),
+                    _ => button,
+                }
+                .into_any_element()
+            })
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(render, cx)

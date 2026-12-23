@@ -1,8 +1,13 @@
-use super::column;
+use super::{block, column, row, still};
 use gpui::{
     AnyView, App, AppContext, Axis, Context, IntoElement, Render, Window, div, prelude::*, px,
 };
 use grid_gpui::{ActiveTheme, Button, ButtonVariant, Stepper, StepperStep, StyledExt, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Progress", view: progress },
+    super::Tab { label: "Orientation", view: orientation },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page { current: 1 }).into()
@@ -106,4 +111,74 @@ impl Render for Page {
                 ),
             )
     }
+}
+
+fn steps() -> [StepperStep; 4] {
+    [
+        StepperStep::new("Account").description("Name and email"),
+        StepperStep::new("Plan").description("Pick a tier"),
+        StepperStep::new("Payment").description("Card or Pix"),
+        StepperStep::new("Review").description("Confirm order"),
+    ]
+}
+
+fn progress(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let stepper = |id: &'static str, current: usize| {
+                div()
+                    .w(px(760.0))
+                    .child(Stepper::new(id).label(id).steps(steps()).current(current))
+            };
+
+            column()
+                .gap(tokens::SPACE_6)
+                .child(block("First step", stepper("First", 0), cx))
+                .child(block("Second step", stepper("Second", 1), cx))
+                .child(block("Last step", stepper("Last", 3), cx))
+                .child(block("Done", stepper("Done", 4), cx))
+        },
+        cx,
+    )
+}
+
+fn import_steps() -> [StepperStep; 3] {
+    [
+        StepperStep::new("Upload file").description("customers.csv, 1,204 rows"),
+        StepperStep::new("Map columns")
+            .description("2 columns not matched")
+            .error(true),
+        StepperStep::new("Validate"),
+    ]
+}
+
+fn orientation(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .items_start()
+                .child(block(
+                    "Horizontal",
+                    div().w(px(520.0)).child(
+                        Stepper::new("horizontal")
+                            .label("Horizontal")
+                            .steps(import_steps())
+                            .current(1),
+                    ),
+                    cx,
+                ))
+                .child(block(
+                    "Vertical",
+                    div().w(px(260.0)).child(
+                        Stepper::new("vertical")
+                            .label("Vertical")
+                            .orientation(Axis::Vertical)
+                            .steps(import_steps())
+                            .current(1),
+                    ),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

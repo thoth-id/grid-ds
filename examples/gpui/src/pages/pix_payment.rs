@@ -1,3 +1,4 @@
+use super::{block, column, still};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px,
 };
@@ -6,6 +7,10 @@ use grid_gpui::{
     tokens,
 };
 use std::time::{Duration, Instant};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     let now = cx.background_executor().now();
@@ -100,4 +105,34 @@ impl Render for Page {
                     .child(format!("Codes copied: {}", self.copies)),
             )
     }
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let now = cx.background_executor().now();
+
+            let states = [("waiting", PixStatus::Waiting), ("paid", PixStatus::Paid), ("expired", PixStatus::Expired)];
+
+            column().children(states.into_iter().enumerate().map(|(index, (label, status))| {
+                block(
+                    label,
+                    div().w_full().max_w(px(760.0)).child(
+                        PixPayment::new(
+                            ("state", index),
+                            PixPayload::new("pagamentos@acme.com.br", "Acme Comércio Ltda", "São Paulo")
+                                .amount(349.9)
+                                .txid("PED20481"),
+                        )
+                        .size(px(140.0))
+                        .now(now)
+                        .expires_at(now + Duration::from_secs(14 * 60 + 32))
+                        .status(status),
+                    ),
+                    cx,
+                )
+            }))
+        },
+        cx,
+    )
 }

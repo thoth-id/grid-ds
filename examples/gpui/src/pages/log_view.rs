@@ -1,6 +1,6 @@
-use super::is_still;
+use super::{captioned, is_still, row, still};
 use gpui::{
-    AnyView, App, Context, IntoElement, Render, Task, WeakEntity, Window, div, prelude::*, px,
+    AnyElement, AnyView, App, Context, IntoElement, Render, Task, WeakEntity, Window, div, prelude::*, px,
 };
 use grid_gpui::{Button, LogEntry, LogView, Tone};
 use std::rc::Rc;
@@ -32,6 +32,91 @@ fn entry(index: usize) -> LogEntry {
     LogEntry::new(index.to_string(), text)
         .clock(START + index as u32 * 2)
         .tone(tone)
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Tones", view: tones },
+    super::Tab { label: "Options", view: options },
+];
+
+const SAMPLE: [(Tone, &str); 6] = [
+    (Tone::Info, "Server listening on http://0.0.0.0:8080 (pid 4120)"),
+    (Tone::Neutral, "GET /api/orders?page=1 200 38ms"),
+    (Tone::Success, "Connected to postgres at db.internal:5432 (pool size 10)"),
+    (Tone::Warning, "POST /api/webhooks/payments 429 Too Many Requests, retry 1 of 3 in 2s"),
+    (Tone::Danger, "connect ECONNREFUSED 10.0.4.17:6379 while opening the cache connection"),
+    (Tone::Neutral, "GET /api/orders?page=2 200 44ms"),
+];
+
+/// The lines of the specimens, with a time or not and with the level labels of the app or not.
+fn sample(with_time: bool, levels: Option<[&'static str; 5]>) -> Rc<[LogEntry]> {
+    SAMPLE
+        .iter()
+        .enumerate()
+        .map(|(index, (tone, text))| {
+            let entry = LogEntry::new(index.to_string(), *text).tone(*tone);
+            let entry = if with_time { entry.clock(START + index as u32 * 2) } else { entry };
+
+            match levels {
+                Some(levels) => entry.level(levels[*tone as usize]),
+                None => entry,
+            }
+        })
+        .collect::<Vec<_>>()
+        .into()
+}
+
+fn specimen(id: &'static str, caption: &'static str, entries: Rc<[LogEntry]>) -> LogView {
+    LogView::new(id).label(caption).entries(entries).height(px(300.0))
+}
+
+fn framed(log: LogView) -> AnyElement {
+    div().w(px(520.0)).child(log).into_any_element()
+}
+
+fn tones(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let caption = "Neutral, info, success, warning and danger";
+
+            row()
+                .child(captioned(caption, cx, [framed(specimen("tones", caption, sample(true, None)))]))
+                .child(captioned(
+                    "With the level filter",
+                    cx,
+                    [framed(specimen("filter", "With the level filter", sample(true, None)).show_filter(true))],
+                ))
+        },
+        cx,
+    )
+}
+
+fn options(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(captioned(
+                    "Without a time",
+                    cx,
+                    [framed(specimen("no-time", "Without a time", sample(false, None)))],
+                ))
+                .child(captioned(
+                    "Custom level labels",
+                    cx,
+                    [framed(specimen(
+                        "levels",
+                        "Custom level labels",
+                        sample(true, Some(["debug", "note", "done", "warn", "fatal"])),
+                    ))],
+                ))
+                .child(captioned(
+                    "Not following the newest line",
+                    cx,
+                    [framed(specimen("no-follow", "Not following the newest line", sample(true, None)).follow(false))],
+                ))
+        },
+        cx,
+    )
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

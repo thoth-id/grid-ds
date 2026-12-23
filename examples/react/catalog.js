@@ -4,204 +4,238 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Actions',
+    height: 340,
     name: 'Button',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 190,
     name: 'DownloadButton',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 220,
     name: 'Group',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 190,
     name: 'HoldButton',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 64,
     name: 'IconButton',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 420,
     name: 'Menu',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 330,
     name: 'Pad',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 64,
     name: 'SegmentedControl',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 672,
     name: 'TilePicker',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 64,
     name: 'Toggle',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 120,
     name: 'ToggleGroup',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Actions',
+    height: 240,
     name: 'Toolbar',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 440,
     name: 'ChannelStrip',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 420,
     name: 'Fader',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 240,
     name: 'Knob',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 250,
     name: 'Meter',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 1020,
     name: 'SendMatrix',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 280,
     name: 'Spectrum',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 190,
     name: 'Transport',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 400,
     name: 'Waveform',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Audio',
+    height: 300,
     name: 'XYPad',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 760,
     name: 'Agenda',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 64,
     name: 'Avatar',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 580,
     name: 'BarChart',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 440,
     name: 'ChatComposer',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 470,
     name: 'ChatMessage',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 840,
     name: 'ChatThread',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 790,
     name: 'CodeBlock',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 190,
     name: 'DataList',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 620,
     name: 'DayView',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 700,
     name: 'FlowGraph',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 520,
     name: 'Kanban',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 600,
     name: 'LineChart',
     react: 'full'
   },
   {
     gpui: 'partial',
     group: 'Data',
+    height: 640,
     name: 'List',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
@@ -211,144 +245,168 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Data',
+    height: 700,
     name: 'LogView',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 780,
     name: 'MonthView',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 960,
     name: 'ScheduleToolbar',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 640,
     name: 'Sortable',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 210,
     name: 'Sparkline',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 360,
     name: 'Stat',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 780,
     name: 'Table',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 400,
     name: 'Timeline',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 420,
     name: 'Tree',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Data',
+    height: 880,
     name: 'WeekView',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 470,
     name: 'Alert',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 64,
     name: 'Badge',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 270,
     name: 'Banner',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 400,
     name: 'Confirm',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 330,
     name: 'EmptyState',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 120,
     name: 'NotificationBell',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 780,
     name: 'NotificationCenter',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 110,
     name: 'Progress',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 120,
     name: 'Skeleton',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 64,
     name: 'Spinner',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Feedback',
+    height: 200,
     name: 'Toast',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 340,
     name: 'Calendar',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 1180,
     name: 'CodeEditor',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 340,
     name: 'Field',
     page: true,
     react: 'full'
@@ -356,102 +414,119 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Forms',
+    height: 820,
     name: 'Form',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 510,
     name: 'Input',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 770,
     name: 'InputCheckbox',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 440,
     name: 'InputColor',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 260,
     name: 'InputCombobox',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 420,
     name: 'InputDate',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 400,
     name: 'InputDateRange',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 890,
     name: 'InputFile',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 420,
     name: 'InputMask',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 300,
     name: 'InputMultiSelect',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 480,
     name: 'InputNumber',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 110,
     name: 'InputOTP',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 700,
     name: 'InputPhoto',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 790,
     name: 'InputRadio',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 420,
     name: 'InputSelect',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 400,
     name: 'InputSlider',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Forms',
+    height: 70,
     name: 'InputSwitch',
     page: true,
     react: 'full'
@@ -459,12 +534,14 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Forms',
+    height: 340,
     name: 'InputTime',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Foundations',
+    height: 320,
     name: 'Icon',
     page: true,
     react: 'full'
@@ -472,12 +549,14 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Layout',
+    height: 250,
     name: 'Accordion',
     react: 'full'
   },
   {
     gpui: 'partial',
     group: 'Layout',
+    height: 460,
     name: 'AppShell',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
@@ -487,72 +566,84 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Layout',
+    height: 240,
     name: 'Card',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 200,
     name: 'CardGrid',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 240,
     name: 'Carousel',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 340,
     name: 'PageHeader',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 1200,
     name: 'Prose',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 360,
     name: 'Resizable',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 120,
     name: 'Separator',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Layout',
+    height: 520,
     name: 'Typography',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Mobile',
+    height: 620,
     name: 'ActionSheet',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Mobile',
+    height: 400,
     name: 'AppBar',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Mobile',
+    height: 620,
     name: 'BottomSheet',
     react: 'full'
   },
   {
     gpui: 'missing',
     group: 'Mobile',
+    height: 250,
     name: 'InstallPrompt',
     note: {
       gpui: 'Installs a website as an app. A native app is already installed.'
@@ -562,6 +653,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'missing',
     group: 'Mobile',
+    height: 580,
     name: 'NotificationPrompt',
     note: {
       gpui: 'Asks the browser for notification permission and Web Push. A native app gets ' +
@@ -572,6 +664,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'partial',
     group: 'Mobile',
+    height: 300,
     name: 'TabBar',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
@@ -581,6 +674,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'partial',
     group: 'Navigation',
+    height: 64,
     name: 'Breadcrumb',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
@@ -590,30 +684,35 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Navigation',
+    height: 500,
     name: 'Command',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Navigation',
+    height: 300,
     name: 'Menubar',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Navigation',
+    height: 250,
     name: 'NavigationMenu',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Navigation',
+    height: 120,
     name: 'Pagination',
     react: 'full'
   },
   {
     gpui: 'partial',
     group: 'Navigation',
+    height: 470,
     name: 'Sidebar',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
@@ -623,60 +722,70 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Navigation',
+    height: 520,
     name: 'Stepper',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Navigation',
+    height: 160,
     name: 'Tabs',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Overlays',
+    height: 300,
     name: 'Anchor',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Overlays',
+    height: 320,
     name: 'Dialog',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Overlays',
+    height: 260,
     name: 'HoverCard',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Overlays',
+    height: 560,
     name: 'KeyboardShortcuts',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Overlays',
+    height: 200,
     name: 'Popover',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Overlays',
+    height: 96,
     name: 'Tooltip',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Payments',
+    height: 600,
     name: 'PixPayment',
     react: 'full'
   },
   {
     gpui: 'full',
     group: 'Payments',
+    height: 320,
     name: 'QrCode',
     react: 'full'
   }

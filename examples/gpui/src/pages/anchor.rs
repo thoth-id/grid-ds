@@ -1,6 +1,10 @@
-use super::{column, still};
+use super::{column, matrix, still};
 use gpui::{AnyElement, AnyView, App, Div, ElementId, Hsla, Window, div, prelude::*, px};
-use grid_gpui::{ActiveTheme, Anchor, tokens};
+use grid_gpui::{ActiveTheme, Align, Anchor, AnchorSide, Button, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sides", view: sides },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(render, cx)
@@ -90,4 +94,40 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
         .justify_between()
         .child(div().flex().child(tone))
         .child(div().flex().justify_end().mr(px(-16.0)).child(opens_up))
+}
+
+fn sides(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let colors = cx.theme().colors.clone();
+
+            matrix(&["start", "center", "end"], &["bottom", "top", "left", "right"], cx, |row, column| {
+                let id = row * 3 + column;
+                let side = [
+                    AnchorSide::Bottom,
+                    AnchorSide::Top,
+                    AnchorSide::Left,
+                    AnchorSide::Right,
+                ][row];
+                let align = [Align::Start, Align::Center, Align::End][column];
+
+                Anchor::new(("side", id))
+                    .trigger(Button::new(("side-open", id), "Open"))
+                    .side(side)
+                    .align(align)
+                    .label("Details")
+                    .child(
+                        div()
+                            .w(px(160.0))
+                            .p(tokens::SPACE_3)
+                            .border_1()
+                            .border_color(colors.line_strong)
+                            .bg(colors.bg)
+                            .child("Anchored panel"),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

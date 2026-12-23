@@ -1,8 +1,12 @@
-use super::column;
+use super::{block, column};
 use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{
     ActiveTheme, AppBar, AppBarAction, Badge, IconName, List, ListRow, ListTrailing, Tone, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Variants", view: variants },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     super::still(render, cx)
@@ -69,4 +73,59 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                 .action(AppBarAction::new(IconName::FilterList, "Filter"))
                 .child(List::new("recent").label("Recent orders").children(rows)),
         ))
+}
+
+fn variants(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            let phone = |bar: AppBar| {
+                div()
+                    .w(px(390.0))
+                    .border_1()
+                    .border_color(cx.theme().colors.line)
+                    .overflow_hidden()
+                    .child(bar)
+            };
+            let order_actions = |bar: AppBar| {
+                bar.on_back(|_, _, _| {})
+                    .action(AppBarAction::new(IconName::Share, "Share"))
+                    .action(AppBarAction::new(IconName::MoreVert, "More options"))
+            };
+
+            column()
+                .gap(tokens::SPACE_6)
+                .child(block(
+                    "Title and action",
+                    phone(
+                        AppBar::new("home", "Home")
+                            .action(AppBarAction::new(IconName::Notifications, "Notifications")),
+                    ),
+                    cx,
+                ))
+                .child(block(
+                    "Back and actions",
+                    phone(order_actions(AppBar::new("back", "Order 4807"))),
+                    cx,
+                ))
+                .child(block(
+                    "Long title",
+                    phone(order_actions(AppBar::new(
+                        "long",
+                        "Order 4807 from Good Price Market with scheduled delivery",
+                    ))),
+                    cx,
+                ))
+                .child(block(
+                    "Large title",
+                    phone(
+                        AppBar::new("large", "Orders")
+                            .large(true)
+                            .action(AppBarAction::new(IconName::Search, "Search"))
+                            .action(AppBarAction::new(IconName::FilterList, "Filter")),
+                    ),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

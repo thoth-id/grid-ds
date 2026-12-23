@@ -1,10 +1,160 @@
+use super::matrix;
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px,
+    AnyElement, AnyView, App, AppContext, Context, Div, Entity, IntoElement, Render, Window, div,
+    prelude::*, px,
 };
 use grid_gpui::{
     Input, InputEmail, InputPassword, InputSearch, InputState, InputTel, InputTextArea, InputUrl,
     Size, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Types", view: types },
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
+
+/// The states of a matrix of inputs, filled in row by row, and how it draws them.
+struct Specimen {
+    states: Vec<Entity<InputState>>,
+    render: fn(&[Entity<InputState>], &App) -> Div,
+}
+
+impl Specimen {
+    fn view(
+        values: &[&str],
+        multi_line: &[usize],
+        render: fn(&[Entity<InputState>], &App) -> Div,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> AnyView {
+        cx.new(|cx| Specimen {
+            states: values
+                .iter()
+                .enumerate()
+                .map(|(index, value)| {
+                    cx.new(|cx| {
+                        let state = if multi_line.contains(&index) {
+                            InputState::multi_line(window, cx)
+                        } else {
+                            InputState::new(window, cx)
+                        };
+
+                        state.with_value(*value, window, cx)
+                    })
+                })
+                .collect(),
+            render,
+        })
+        .into()
+    }
+}
+
+impl Render for Specimen {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        (self.render)(&self.states, cx)
+    }
+}
+
+fn cell(input: impl IntoElement, width: f32) -> AnyElement {
+    div().w(px(width)).child(input).into_any_element()
+}
+
+fn types(window: &mut Window, cx: &mut App) -> AnyView {
+    let filled = ["Q4 report", "ana@acme.com.br", "secret123", "Acme", "11912345678", "acme.com.br"];
+    let values: Vec<&str> = filled
+        .iter()
+        .flat_map(|value| ["", *value])
+        .chain(["", "Anything the team should know"])
+        .collect();
+
+    Specimen::view(&values, &[12, 13], render_types, window, cx)
+}
+
+fn render_types(states: &[Entity<InputState>], cx: &App) -> Div {
+    let rows = ["Text", "Email", "Password", "Search", "Tel", "URL", "TextArea"];
+
+    matrix(&["empty", "filled"], &rows, cx, |row, col| {
+        let id = ("type", row * 2 + col);
+        let state = &states[row * 2 + col];
+        let label = rows[row];
+
+        match row {
+            0 => cell(Input::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+            1 => cell(InputEmail::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+            2 => cell(InputPassword::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+            3 => cell(InputSearch::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+            4 => cell(InputTel::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+            5 => cell(InputUrl::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+            _ => cell(InputTextArea::new(id, state).aria_label(label).placeholder("Placeholder"), 240.0),
+        }
+    })
+}
+
+fn sizes(window: &mut Window, cx: &mut App) -> AnyView {
+    let values = ["Q4 report", "Q4 report", "Q4 report", "29,00", "29,00", "29,00"];
+
+    Specimen::view(&values, &[], render_sizes, window, cx)
+}
+
+fn render_sizes(states: &[Entity<InputState>], cx: &App) -> Div {
+    matrix(&["sm", "md", "lg"], &["plain", "affixes"], cx, |row, col| {
+        let size = [Size::Sm, Size::Md, Size::Lg][col];
+        let id = ("size", row * 3 + col);
+        let state = &states[row * 3 + col];
+
+        if row == 0 {
+            cell(Input::new(id, state).aria_label("Name").size(size), 220.0)
+        } else {
+            cell(
+                Input::new(id, state)
+                    .aria_label("Price")
+                    .size(size)
+                    .prefix("R$")
+                    .suffix("per month"),
+                220.0,
+            )
+        }
+    })
+}
+
+fn states(window: &mut Window, cx: &mut App) -> AnyView {
+    let values = [
+        "Value", "Value", "", "", "Value", "Value", "Value", "Value", "Value", "Value", "Value", "Value",
+    ];
+
+    Specimen::view(&values, &[1, 3, 5, 7, 9, 11], render_states, window, cx)
+}
+
+fn render_states(states: &[Entity<InputState>], cx: &App) -> Div {
+    let rows = ["default", "required", "hint", "error", "locked", "disabled"];
+
+    matrix(&["Input", "TextArea"], &rows, cx, |row, col| {
+        let id = ("state", row * 2 + col);
+        let state = &states[row * 2 + col];
+
+        macro_rules! input {
+            ($input:expr) => {{
+                let input = $input.label("Label");
+
+                match row {
+                    1 => cell(input.required(true).placeholder("Cannot be empty"), 240.0),
+                    2 => cell(input.hint("Shown on invoices."), 240.0),
+                    3 => cell(input.error("Enter a valid value."), 240.0),
+                    4 => cell(input.locked(true), 240.0),
+                    5 => cell(input.disabled(true), 240.0),
+                    _ => cell(input, 240.0),
+                }
+            }};
+        }
+
+        if col == 0 {
+            input!(Input::new(id, state))
+        } else {
+            input!(InputTextArea::new(id, state))
+        }
+    })
+}
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page::new(window, cx)).into()

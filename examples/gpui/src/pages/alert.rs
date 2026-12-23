@@ -1,6 +1,11 @@
-use super::{column, still};
-use gpui::{AnyView, App, Window, prelude::*, px};
+use super::{column, matrix, still};
+use gpui::{AnyElement, AnyView, App, Window, prelude::*, px};
 use grid_gpui::{Alert, AlertContent, AlertTitle, Button, Size, Tone};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Tones", view: tones },
+    super::Tab { label: "Layouts", view: layouts },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(
@@ -42,6 +47,76 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .child(AlertTitle::new("Sync failed"))
                         .child(AlertContent::new("Check the API key and try again.")),
                 )
+        },
+        cx,
+    )
+}
+
+const TONES: [Tone; 5] = [Tone::Neutral, Tone::Info, Tone::Success, Tone::Warning, Tone::Danger];
+
+fn specimen(
+    tone: Tone,
+    title: Option<&'static str>,
+    content: Option<&'static str>,
+    actions: bool,
+) -> AnyElement {
+    let mut alert = Alert::new().tone(tone);
+
+    if let Some(title) = title {
+        alert = alert.child(AlertTitle::new(title));
+    }
+
+    if let Some(content) = content {
+        alert = alert.child(AlertContent::new(content));
+    }
+
+    if actions {
+        alert = alert.actions(Button::new("review", "Review").size(Size::Sm));
+    }
+
+    column().w(px(480.0)).child(alert).into_any_element()
+}
+
+fn tones(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["title and content"],
+                &["neutral", "info", "success", "warning", "danger"],
+                cx,
+                |row, _| {
+                    specimen(
+                        TONES[row],
+                        Some("Sync finished"),
+                        Some("The invoices were updated a minute ago."),
+                        false,
+                    )
+                },
+            )
+        },
+        cx,
+    )
+}
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["neutral"],
+                &["title only", "content only", "title and content", "with actions"],
+                cx,
+                |row, _| {
+                    let title = Some("New billing address");
+                    let content = Some("Invoices from January use the new address.");
+
+                    match row {
+                        0 => specimen(Tone::Neutral, title, None, false),
+                        1 => specimen(Tone::Neutral, None, content, false),
+                        2 => specimen(Tone::Neutral, title, content, false),
+                        _ => specimen(Tone::Neutral, title, content, true),
+                    }
+                },
+            )
         },
         cx,
     )

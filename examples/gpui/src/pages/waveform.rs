@@ -1,6 +1,6 @@
-use super::bar_chart::caption;
 use super::knob::{Bench, bench};
-use gpui::{AnyView, App, Window, div, prelude::*, px};
+use super::{caption, column, still};
+use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{Waveform, WaveformFormat, WaveformSelection};
 
 /// Peaks of speech: bursts and pauses, from a fixed seed so every run draws the same.
@@ -27,6 +27,11 @@ fn envelope(count: usize, seed: u64, is_pairs: bool) -> Vec<f32> {
 
     peaks
 }
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Formats", view: formats },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
@@ -71,6 +76,65 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .label("Jingle playhead")
                         .on_value_change(Bench::store(handle, "jingle")),
                 )
+        },
+        cx,
+    )
+}
+
+fn block(text: &'static str, waveform: Waveform, cx: &App) -> Div {
+    div()
+        .child(caption(text, cx))
+        .child(div().w(px(520.0)).child(waveform))
+}
+
+fn formats(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            column()
+                .child(block(
+                    "Peaks",
+                    Waveform::new("peaks", 252.0)
+                        .peaks(envelope(900, 42, false))
+                        .value(83.0)
+                        .label("Peaks"),
+                    cx,
+                ))
+                .child(block(
+                    "Min and max pairs",
+                    Waveform::new("pairs", 18.0)
+                        .peaks(envelope(400, 7, true))
+                        .format(WaveformFormat::Pairs)
+                        .value(2.4)
+                        .label("Pairs"),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let waveform = |id| {
+                Waveform::new(id, 252.0)
+                    .peaks(envelope(900, 42, false))
+                    .value(83.0)
+                    .height(72.0)
+                    .label(id)
+            };
+
+            column()
+                .child(block("Default", waveform("Default"), cx))
+                .child(block(
+                    "Selection",
+                    waveform("Selection")
+                        .selectable(true)
+                        .selection(Some(WaveformSelection { start: 96.0, end: 131.0 })),
+                    cx,
+                ))
+                .child(block("No time", waveform("No time").show_time(false), cx))
+                .child(block("Disabled", waveform("Disabled").disabled(true), cx))
         },
         cx,
     )

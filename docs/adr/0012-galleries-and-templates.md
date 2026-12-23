@@ -1,6 +1,6 @@
 # 0012. One gallery per package in examples/, page templates in templates/
 
-- Status: Accepted, parity page added by 0013
+- Status: Accepted, parity page added by 0013, gallery interface superseded by 0015
 - Date: 2026-12-18
 
 ## Context

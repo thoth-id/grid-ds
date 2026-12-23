@@ -1,5 +1,11 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*, px};
 use grid_gpui::{IconName, IconSource, InputOption, InputSelect, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -129,4 +135,45 @@ impl Render for Page {
                 ),
             )
     }
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &["empty", "filled"], cx, |fill, size| {
+                div()
+                    .w(px(220.0))
+                    .child(
+                        InputSelect::new(("size", fill * 3 + size), plans())
+                            .size([Size::Sm, Size::Md, Size::Lg][size])
+                            .placeholder("Choose a plan")
+                            .value(if fill == 1 { Some("team") } else { None }),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["empty", "filled"], &["default", "error", "locked", "disabled", "prefix"], cx, |state, fill| {
+                div()
+                    .w(px(220.0))
+                    .child(
+                        InputSelect::new(("state", state * 2 + fill), plans())
+                            .placeholder("Choose a plan")
+                            .value(if fill == 1 { Some("team") } else { None })
+                            .when(state == 1, |select| select.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3)
+                            .when(state == 4, |select| select.prefix("Plan")),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

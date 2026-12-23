@@ -1,5 +1,11 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*, px};
-use grid_gpui::{IconName, InputMultiSelect, InputOption, tokens};
+use grid_gpui::{IconName, InputMultiSelect, InputOption, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -100,4 +106,58 @@ impl Render for Page {
                 ),
             )
     }
+}
+
+const FILLED: [&str; 2] = ["empty", "filled"];
+const STATES: [&str; 4] = ["default", "error", "locked", "disabled"];
+
+fn specimen_teams() -> Vec<InputOption> {
+    ["Design", "Engineering", "Finance", "Operations"]
+        .into_iter()
+        .map(|team| InputOption::new(team.to_lowercase(), team))
+        .collect()
+}
+
+fn chosen(filled: bool) -> Vec<&'static str> {
+    if filled { vec!["design", "finance"] } else { Vec::new() }
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &FILLED, cx, |fill, size| {
+                div()
+                    .w(px(280.0))
+                    .child(
+                        InputMultiSelect::new(("size", fill * 3 + size), specimen_teams())
+                            .placeholder("Add teams")
+                            .size([Size::Sm, Size::Md, Size::Lg][size])
+                            .value(chosen(fill == 1)),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&FILLED, &STATES, cx, |state, fill| {
+                div()
+                    .w(px(280.0))
+                    .child(
+                        InputMultiSelect::new(("state", state * 2 + fill), specimen_teams())
+                            .placeholder("Add teams")
+                            .value(chosen(fill == 1))
+                            .when(state == 1, |select| select.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

@@ -1,3 +1,4 @@
+use super::{caption, row, still};
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px};
 use grid_gpui::{
     ActiveTheme, Avatar, Badge, Button, ButtonVariant, IconName, Kanban, KanbanColumn, Size, Tone, tokens,
@@ -20,6 +21,62 @@ fn card(id: &str, title: &'static str, code: &'static str, tag: &'static str, wh
         tag,
         who,
     }
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
+
+const TITLES: [&str; 3] = [
+    "Update the pricing page",
+    "Write the 3.2 changelog",
+    "Rotate the staging API keys",
+];
+
+fn columns(limit: Option<usize>, count: usize) -> Vec<KanbanColumn<Card>> {
+    let items = TITLES
+        .iter()
+        .take(count)
+        .enumerate()
+        .map(|(index, title)| card(&format!("t{index}"), title, "", "", ""));
+    let todo = KanbanColumn::new("todo", "To do").items(items);
+
+    vec![
+        match limit {
+            Some(limit) => todo.limit(limit),
+            None => todo,
+        },
+        KanbanColumn::new("done", "Done").items([card("d1", "Release checklist for 3.1", "", "", "")]),
+    ]
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let line = cx.theme().colors.line;
+            let block = |text: &'static str, id: &'static str, columns: Vec<KanbanColumn<Card>>, handle: bool, disabled: bool| {
+                div().child(caption(text, cx)).child(
+                    div().w(px(520.0)).h(px(230.0)).overflow_hidden().border_1().border_color(line).child(
+                        Kanban::new(id, |card: &Card| card.id.clone().into())
+                            .columns(columns)
+                            .handle(handle)
+                            .disabled(disabled)
+                            .render_card(|card, _, _| div().child(card.title.clone()).into_any_element()),
+                    ),
+                )
+            };
+
+            row().items_start().gap(tokens::SPACE_3).children([
+                block("Default", "default", columns(None, 2), false, false),
+                block("Drag handle", "handle", columns(None, 2), true, false),
+                block("Limit reached", "reached", columns(Some(2), 2), false, false),
+                block("Over the limit", "over", columns(Some(2), 3), false, false),
+                block("Empty column", "empty", columns(None, 0), false, false),
+                block("Disabled", "disabled", columns(None, 2), false, true),
+            ])
+        },
+        cx,
+    )
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

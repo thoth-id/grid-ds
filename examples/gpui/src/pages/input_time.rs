@@ -1,5 +1,11 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
 use grid_gpui::{InputTime, Size, Time, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -82,4 +88,42 @@ impl Render for Page {
                     ),
             )
     }
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &["empty", "filled"], cx, |fill, size| {
+                div()
+                    .w(px(180.0))
+                    .child(
+                        InputTime::new(("size", fill * 3 + size))
+                            .size([Size::Sm, Size::Md, Size::Lg][size])
+                            .value(if fill == 1 { Some(time(14, 30)) } else { None }),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["empty", "filled"], &["default", "error", "locked", "disabled"], cx, |state, fill| {
+                div()
+                    .w(px(180.0))
+                    .child(
+                        InputTime::new(("state", state * 2 + fill))
+                            .value(if fill == 1 { Some(time(14, 30)) } else { None })
+                            .when(state == 1, |input| input.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

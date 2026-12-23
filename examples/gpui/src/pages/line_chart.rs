@@ -1,6 +1,5 @@
-use super::bar_chart::caption;
-use super::still;
-use gpui::{AnyView, App, SharedString, Window, div, prelude::*, px};
+use super::{caption, row, still};
+use gpui::{AnyView, App, Div, SharedString, Window, div, prelude::*, px};
 use grid_gpui::{ChartThreshold, LineChart, LinePoint, LineSeries, ThresholdTone, tokens};
 
 const CURRENT: [f64; 30] = [
@@ -23,6 +22,110 @@ fn november(values: &[f64]) -> impl Iterator<Item = LinePoint> + '_ {
         .iter()
         .enumerate()
         .map(|(index, &value)| LinePoint::on(&format!("2026-11-{:02}", index + 1), value))
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Series", view: series },
+    super::Tab { label: "Thresholds", view: thresholds },
+];
+
+fn block(text: &'static str, chart: LineChart, cx: &App) -> Div {
+    div().w(px(360.0)).child(caption(text, cx)).child(chart)
+}
+
+fn hours(id: &'static str) -> LineChart {
+    LineChart::new(id)
+        .series([LineSeries::new(
+            "p95 latency",
+            LATENCY
+                .iter()
+                .enumerate()
+                .map(|(hour, &value)| LinePoint::new(hour as f64, value)),
+        )])
+        .format(|value| format!("{value} ms").into())
+        .axis_format(|value| format!("{value}").into())
+        .x_format(|hour, _| -> SharedString { format!("{hour:02}:00").into() })
+        .height(200.0)
+}
+
+fn series(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let baseline: Vec<f64> = PREVIOUS.iter().map(|value| value - 25.0).collect();
+
+            row().items_start().gap(tokens::SPACE_3).children([
+                block("One series", hours("one"), cx),
+                block(
+                    "Two series",
+                    LineChart::new("two")
+                        .series([
+                            LineSeries::new("This month", november(&CURRENT[..14])),
+                            LineSeries::new("Previous period", november(&PREVIOUS[..14])),
+                        ])
+                        .height(200.0),
+                    cx,
+                ),
+                block(
+                    "Three series",
+                    LineChart::new("three")
+                        .series([
+                            LineSeries::new("This month", november(&CURRENT[..14])),
+                            LineSeries::new("Previous period", november(&PREVIOUS[..14])),
+                            LineSeries::new("Baseline", november(&baseline[..14])),
+                        ])
+                        .height(200.0),
+                    cx,
+                ),
+                block("Fixed range", hours("fixed").y_min(0.0).y_max(500.0), cx),
+            ])
+        },
+        cx,
+    )
+}
+
+fn thresholds(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let chart = |id: &'static str, text, thresholds: Vec<ChartThreshold>| {
+                block(
+                    text,
+                    LineChart::new(id)
+                        .series([LineSeries::new("Orders", november(&CURRENT))])
+                        .thresholds(thresholds)
+                        .height(200.0),
+                    cx,
+                )
+            };
+
+            row().items_start().gap(tokens::SPACE_3).children([
+                chart(
+                    "danger",
+                    "Danger",
+                    vec![ChartThreshold::new(300.0).label("Limit 300").tone(ThresholdTone::Danger)],
+                ),
+                chart(
+                    "warning",
+                    "Warning",
+                    vec![ChartThreshold::new(300.0).label("Watch 300").tone(ThresholdTone::Warning)],
+                ),
+                chart(
+                    "success",
+                    "Success",
+                    vec![ChartThreshold::new(300.0).label("Goal 300").tone(ThresholdTone::Success)],
+                ),
+                chart(
+                    "together",
+                    "Together",
+                    vec![
+                        ChartThreshold::new(150.0).label("Limit 150").tone(ThresholdTone::Danger),
+                        ChartThreshold::new(300.0).label("Watch 300").tone(ThresholdTone::Warning),
+                        ChartThreshold::new(480.0).label("Goal 480").tone(ThresholdTone::Success),
+                    ],
+                ),
+            ])
+        },
+        cx,
+    )
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

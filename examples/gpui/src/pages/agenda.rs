@@ -1,9 +1,65 @@
-use super::column;
 use super::schedule_support::{at, day, opened, status_line};
+use super::{captioned, column, row, still};
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
+    AnyElement, AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
+    Styled, div, px,
 };
 use grid_gpui::{Agenda, ScheduleEvent, ScheduleResource, Tone};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Resources", view: resources_tab },
+    super::Tab { label: "Range", view: range_tab },
+];
+
+fn pros() -> [ScheduleResource; 3] {
+    [
+        ScheduleResource::new("camila", "Dr. Camila Rocha"),
+        ScheduleResource::new("andre", "Dr. André Souza"),
+        ScheduleResource::new("marina", "Marina Alves"),
+    ]
+}
+
+fn specimen(id: &'static str) -> Agenda {
+    Agenda::new(id).events(events()).date(day(16))
+}
+
+fn framed(agenda: Agenda) -> AnyElement {
+    div().w(px(600.0)).child(agenda).into_any_element()
+}
+
+fn resources_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(captioned("Without resources", cx, [framed(specimen("none").page_size(6))]))
+                .child(captioned(
+                    "With resources",
+                    cx,
+                    [framed(specimen("with").resources(pros()).page_size(6))],
+                ))
+        },
+        cx,
+    )
+}
+
+fn range_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(captioned(
+                    "The next 2 days",
+                    cx,
+                    [framed(specimen("two-days").resources(pros()).days(2))],
+                ))
+                .child(captioned(
+                    "Everything, 4 a page",
+                    cx,
+                    [framed(specimen("all").resources(pros()).page_size(4))],
+                ))
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

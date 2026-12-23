@@ -1,11 +1,93 @@
-use super::column;
-use super::schedule_support::{at, day, opened, span, status_line, week_events, when};
+use super::schedule_support::{at, day, opened, pane, span, status_line, week_events, when};
+use super::{column, row, still};
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
+    AnyView, App, AppContext, Context, Div, IntoElement, ParentElement, Render, SharedString, Window, px,
 };
 use grid_gpui::{
     ScheduleEvent, ScheduleSlot, Weekday, WeekView,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Slots", view: slots_tab },
+    super::Tab { label: "Days", view: days_tab },
+    super::Tab { label: "Options", view: options_tab },
+];
+
+const WORK_WEEK: [Weekday; 5] = [
+    Weekday::Monday,
+    Weekday::Tuesday,
+    Weekday::Wednesday,
+    Weekday::Thursday,
+    Weekday::Friday,
+];
+
+/// A week grid of the specimen tabs, as high as its box.
+fn grid(id: &'static str) -> WeekView {
+    WeekView::new(id)
+        .events(week_events())
+        .date(day(16))
+        .now(at(16, 10, 20))
+        .week_start(Weekday::Monday)
+        .start_hour(8)
+        .end_hour(17)
+        .height(px(318.0))
+}
+
+fn pane_of(caption: &'static str, grid: WeekView, cx: &App) -> Div {
+    pane(caption, 840.0, 320.0, grid, cx)
+}
+
+fn slots_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(pane_of("15 minutes", grid("quarter").slot(ScheduleSlot::Quarter), cx))
+                .child(pane_of("30 minutes", grid("half").slot(ScheduleSlot::Half), cx))
+                .child(pane_of("60 minutes", grid("hour").slot(ScheduleSlot::Hour), cx))
+        },
+        cx,
+    )
+}
+
+fn days_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(pane_of(
+                    "Week starts on Sunday",
+                    grid("sunday").week_start(Weekday::Sunday).work_days(WORK_WEEK),
+                    cx,
+                ))
+                .child(pane_of(
+                    "Week starts on Monday",
+                    grid("monday").week_start(Weekday::Monday).work_days(WORK_WEEK),
+                    cx,
+                ))
+                .child(pane_of(
+                    "Six work days",
+                    grid("six").week_start(Weekday::Monday).work_days(WORK_WEEK.into_iter().chain([Weekday::Saturday])),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn options_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(pane_of(
+                    "Work hours 10 to 14",
+                    grid("work").work_start(10).work_end(14).work_days(WORK_WEEK),
+                    cx,
+                ))
+                .child(pane_of("All-day row", grid("all-day").all_day_row(true).work_days(WORK_WEEK), cx))
+                .child(pane_of("Read only", grid("read-only").read_only(true).work_days(WORK_WEEK), cx))
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

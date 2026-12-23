@@ -14,7 +14,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/src/components/<Name>/` | One folder per component: `<Name>.ts`, `.css`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
 | `packages/react/tests/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
 | `packages/react/design/` | Sources of the Claude Design export only (`design-system.json`, `package-readme.md`). |
-| `examples/react/`, `examples/gpui/` | One component gallery per package with the same interface (see Commands). |
+| `examples/react/`, `examples/gpui/` | One component gallery per package with the same interface: every component on one page, with specimen tabs (see Commands). |
 | `templates/` | Full-page templates (login, dashboard, checkout...), not exported components. |
 | `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
 | `scripts/` | Build and check scripts (Python 3, standard library only). They bundle the JavaScript with tsdown (`tsdown.config.ts`). |
@@ -45,7 +45,7 @@ python3 -I scripts/gallery.py            # component lists of both galleries fro
 python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`
 ```
 
-Galleries: `python3 -m http.server` from the repo root, then open `http://localhost:8000/examples/react/` (needs the build scripts above and the network for React from jsDelivr). For GPUI, `cd examples/gpui && cargo run`; `--page <name>` opens a page, `--dark` and `--density compact|comfortable` set the look, and `--shot <file.png>` writes a picture without a window (`--gallery` takes the whole window).
+Galleries: `python3 -m http.server` from the repo root, then open `http://localhost:8000/examples/react/` (needs the build scripts above and the network for React from jsDelivr); `?only=<Name>&tab=<Label>&theme=dark&density=compact` renders one section alone, for screenshots. For GPUI, `cd examples/gpui && cargo run`; `--page <name>` scrolls to a component (with `--shot`, renders its Overview page; add `--tab <label>` for a specimen tab), `--dark` and `--density compact|comfortable` set the look, and `--shot <file.png>` writes a picture without a window (`--gallery` takes the whole window).
 
 `check.py` needs Google Chrome in `/Applications` and loads React 18 from jsDelivr, or React 19 from the npm registry with `--react 19`. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.
 

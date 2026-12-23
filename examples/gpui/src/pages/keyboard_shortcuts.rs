@@ -7,6 +7,8 @@ use gpui::{
 };
 use grid_gpui::{ActiveTheme, Button, KeyboardShortcuts, OpenHandle, ShortcutsExt, tokens};
 
+pub const TABS: &[super::Tab] = &[];
+
 const HINT: &str = "Press G then D or P, or N, with the dialog closed.";
 const NOTE: &str = "Click the invoices, then press N, J or K: they work only there. The list in the dialog follows the focus.";
 

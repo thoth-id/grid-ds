@@ -1,13 +1,17 @@
-use super::row;
+use super::{matrix, row, still};
 use super::schedule_support::status_line;
 use gpui::{
     AnyView, App, AppContext, ClipboardItem, Context, Entity, IntoElement, Render, SharedString,
     Window, div, prelude::*, px,
 };
 use grid_gpui::{
-    ButtonVariant, EmptyState, EmptyStateTitle, IconButton, IconName, InputSearch, InputState,
+    ButtonVariant, EmptyState, Icon, EmptyStateTitle, IconButton, IconName, InputSearch, InputState,
     Tooltip, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+];
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| {
@@ -83,4 +87,25 @@ impl Render for Page {
                     .into_any_element()
             })
     }
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let names = ["add", "search", "edit", "delete", "home", "mail"];
+            let icons = [
+                IconName::Add,
+                IconName::Search,
+                IconName::Edit,
+                IconName::Delete,
+                IconName::Home,
+                IconName::Mail,
+            ];
+
+            matrix(&["16", "20", "24", "32"], &names, cx, move |row, size| {
+                Icon::new(icons[row]).size(px([16.0, 20.0, 24.0, 32.0][size])).into_any_element()
+            })
+        },
+        cx,
+    )
 }

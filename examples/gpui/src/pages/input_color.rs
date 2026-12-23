@@ -1,5 +1,37 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*, px};
 use grid_gpui::{InputColor, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["sm", "md", "lg"],
+                &["default", "locked", "disabled", "error"],
+                cx,
+                |row, col| {
+                    let color = InputColor::new(("state", row * 3 + col))
+                        .aria_label("Colour")
+                        .size([Size::Sm, Size::Md, Size::Lg][col])
+                        .value("#1f5fbf");
+                    let color = match row {
+                        1 => color.locked(true),
+                        2 => color.disabled(true),
+                        3 => color.error("Invalid colour."),
+                        _ => color,
+                    };
+
+                    div().w(px(200.0)).child(color).into_any_element()
+                },
+            )
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

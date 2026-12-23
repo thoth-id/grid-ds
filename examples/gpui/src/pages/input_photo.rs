@@ -1,3 +1,4 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
 use grid_gpui::{InputPhoto, PickedFile, tokens};
 use std::path::PathBuf;
@@ -5,6 +6,10 @@ use std::path::PathBuf;
 const WIDTH: usize = 640;
 const HEIGHT: usize = 480;
 const SAMPLES: usize = 4;
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     let sample = sample();
@@ -137,4 +142,24 @@ impl Render for Page {
                 ),
             )
     }
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["empty", "filled"], &["default", "error", "locked", "disabled"], cx, |state, fill| {
+                div()
+                    .w(px(280.0))
+                    .child(
+                        InputPhoto::new(("state", state * 2 + fill))
+                            .value(if fill == 1 { sample() } else { None })
+                            .when(state == 1, |photo| photo.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

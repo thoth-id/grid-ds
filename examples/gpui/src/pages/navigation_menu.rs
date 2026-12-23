@@ -1,8 +1,13 @@
+use super::{block, column};
 use gpui::{AnyView, App, Div, FontWeight, Window, div, prelude::*, px};
 use grid_gpui::{
-    ActiveTheme, Button, ButtonVariant, IconName, NavigationItem, NavigationLink, NavigationMenu,
-    Size, tokens,
+    ActiveTheme, Align, Button, ButtonVariant, IconName, NavigationItem, NavigationLink,
+    NavigationMenu, Size, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     super::still(render, cx)
@@ -80,4 +85,68 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                     ),
                 ),
         )
+}
+
+fn product() -> [NavigationLink; 4] {
+    [
+        NavigationLink::new("Invoicing")
+            .description("Issue NF-e and NFS-e in seconds.")
+            .icon(IconName::Description),
+        NavigationLink::new("Bank reconciliation")
+            .description("Match Pix and boletos with no spreadsheet.")
+            .icon(IconName::Paid),
+        NavigationLink::new("Payroll")
+            .description("Salaries, vacation and 13th pay on time.")
+            .icon(IconName::Group),
+        NavigationLink::new("Reports")
+            .description("Cash flow and DRE for your accountant.")
+            .icon(IconName::BarChart),
+    ]
+}
+
+fn link(label: &'static str) -> NavigationItem {
+    NavigationItem::new(label).on_click(|_, _, _| {})
+}
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            column()
+                .gap(tokens::SPACE_6)
+                .child(block(
+                    "Links",
+                    NavigationMenu::new("links")
+                        .label("Links")
+                        .items([link("Product"), link("Pricing").active(true), link("Docs")]),
+                    cx,
+                ))
+                .child(block(
+                    "One column",
+                    NavigationMenu::new("one").label("One column").items([
+                        NavigationItem::new("Product").links(product()),
+                        link("Pricing").active(true),
+                    ]),
+                    cx,
+                ))
+                .child(block(
+                    "Two columns",
+                    NavigationMenu::new("two").label("Two columns").items([
+                        NavigationItem::new("Product").columns(2).links(product()),
+                        link("Docs"),
+                    ]),
+                    cx,
+                ))
+                .child(block(
+                    "Aligned to the end",
+                    NavigationMenu::new("end").label("Aligned").items([
+                        link("Docs"),
+                        NavigationItem::new("Product")
+                            .align(Align::End)
+                            .links(product().into_iter().take(2)),
+                    ]),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

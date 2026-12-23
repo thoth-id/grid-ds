@@ -25,12 +25,137 @@
       color: var(--gds-ink);
     }
 
-    iframe {
+    .gx-page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 var(--gds-space-6) var(--gds-space-16);
+    }
+
+    .gx-section {
+      padding-top: var(--gds-space-12);
+      scroll-margin-top: 0;
+    }
+
+    .gx-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--gds-space-2) var(--gds-space-4);
+      padding-bottom: var(--gds-space-3);
+    }
+
+    .gx-head h2 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 600;
+    }
+
+    .gx-head a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .gx-group {
+      color: var(--gds-ink-muted);
+      font-size: 12px;
+    }
+
+    .gx-badges {
+      display: flex;
+      gap: var(--gds-space-2);
+      margin-left: auto;
+    }
+
+    .gx-note {
+      color: var(--gds-ink-muted);
+      font-size: 12px;
+      padding-bottom: var(--gds-space-2);
+    }
+
+    .gx-card {
+      border: 1px solid var(--gds-line);
+    }
+
+    .gx-card > .gds-tabs {
+      padding: 0 var(--gds-space-4);
+    }
+
+    .gx-panel {
+      padding: var(--gds-space-6) var(--gds-space-4);
+      overflow: auto;
+    }
+
+    /* The scrolling panel would cut off an open menu or anchored panel. */
+    .gx-panel:has([aria-expanded='true']) {
+      overflow: visible;
+    }
+
+    .gx-card iframe {
       display: block;
       width: 100%;
-      flex: 1;
-      min-height: 0;
       border: 0;
+    }
+
+    .gx-empty {
+      padding: var(--gds-space-6) var(--gds-space-4);
+    }
+
+    .gx-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gds-space-3);
+    }
+
+    .gx-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gds-space-6);
+    }
+
+    .gx-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gds-space-2);
+    }
+
+    .gx-caption {
+      color: var(--gds-ink-muted);
+      font-size: 12px;
+    }
+
+    .gx-frame {
+      position: relative;
+      max-width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--gds-line);
+    }
+
+    .gx-matrix {
+      border-collapse: collapse;
+    }
+
+    .gx-matrix th {
+      color: var(--gds-ink-muted);
+      font-size: 12px;
+      font-weight: 400;
+      text-align: left;
+      white-space: nowrap;
+      padding: var(--gds-space-2) var(--gds-space-4) var(--gds-space-2) 0;
+    }
+
+    .gx-matrix td {
+      padding: var(--gds-space-2) var(--gds-space-4) var(--gds-space-2) 0;
+      vertical-align: middle;
+    }
+
+    .gx-hidden {
+      display: none;
+    }
+
+    .gx-end {
+      height: calc(100vh - 160px);
     }
   </style>
 </head>
@@ -41,6 +166,7 @@
   <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
   <script src="../../packages/react/dist/design/components/bundle.js"></script>
   <script src="catalog.js"></script>
+  <script src="kit.js"></script>
   <script>
     const G = window.Grid
     const h = React.createElement
@@ -70,93 +196,9 @@
         label: 'Comfortable'
       }
     ]
-    const NAMES = window.GRID_GALLERY.map((c) => c.name)
-
-    function absolute(path) {
-      return new URL(path, location.href).href
-    }
-
-    function previewSource(name, theme, density) {
-      const folder = window.GRID_GALLERY.filter((c) => c.name === name)[0].page ? PAGES : COMPONENTS
-
-      return fetch(folder + name + '/preview.html')
-        .then((r) => r.text())
-        .then((src) => {
-          const head =
-            '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">' +
-            '<link rel="stylesheet" href="' +
-            absolute('../../packages/react/dist/grid.css') +
-            '">' +
-            '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>' +
-            '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]:not([download])");if(a)e.preventDefault()})<\/script>' +
-            '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>' +
-            '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>' +
-            '<script src="' +
-            absolute('../../packages/react/dist/design/components/bundle.js') +
-            '"><\/script>'
-          const attrs =
-            ' data-gds-theme="' + theme + '"' + (density === 'default' ? '' : ' data-gds-density="' + density + '"')
-
-          return src
-            .replace(/^\s*<!--.*?-->\s*/, '')
-            .replace(/<html[^>]*>/i, '<html' + attrs + '>')
-            .replace(/<meta charset="utf-8">/i, (m) => m + head)
-        })
-    }
-
-    function setAttrs(el, theme, density) {
-      el.setAttribute('data-gds-theme', theme)
-
-      if (density === 'default') {
-        el.removeAttribute('data-gds-density')
-      } else {
-        el.setAttribute('data-gds-density', density)
-      }
-    }
-
-    function Preview(props) {
-      const name = props.name
-      const theme = props.theme
-      const density = props.density
-      const frame = React.useRef(null)
-      const state = React.useState('')
-      const srcdoc = state[0]
-      const setSrcdoc = state[1]
-      const latest = React.useRef({
-        theme: theme,
-        density: density
-      })
-
-      latest.current = {
-        theme: theme,
-        density: density
-      }
-
-      React.useEffect(() => {
-        let current = true
-
-        previewSource(name, latest.current.theme, latest.current.density).then((doc) => {
-          if (current) {
-            setSrcdoc(doc)
-          }
-        })
-
-        return function () {
-          current = false
-        }
-      }, [name])
-
-      React.useEffect(() => {
-        const doc = frame.current && frame.current.contentDocument
-
-        if (doc && doc.documentElement) {
-          setAttrs(doc.documentElement, theme, density)
-        }
-      }, [theme, density])
-
-      return h('iframe', { ref: frame, title: name, srcDoc: srcdoc })
-    }
-
+    const ENTRIES = window.GRID_GALLERY
+    const GROUPS = [...new Set(ENTRIES.map((c) => c.group))]
+    const PARAMS = new URLSearchParams(location.search)
     const BADGES = {
       full: {
         tone: 'success',
@@ -172,32 +214,216 @@
       }
     }
 
-    function SupportRow(props) {
+    function absolute(path) {
+      return new URL(path, location.href).href
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+
+        script.src = src
+        script.onload = resolve
+        script.onerror = () => reject(new Error('gallery: could not load ' + src))
+        document.body.appendChild(script)
+      })
+    }
+
+    function setAttrs(el, theme, density) {
+      el.setAttribute('data-gds-theme', theme)
+
+      if (density === 'default') {
+        el.removeAttribute('data-gds-density')
+      } else {
+        el.setAttribute('data-gds-density', density)
+      }
+    }
+
+    // The preview file of a component, with the page head and theme it needs to run in an iframe, and its card height.
+    function previewSource(entry, theme, density) {
+      return fetch((entry.page ? PAGES : COMPONENTS) + entry.name + '/preview.html')
+        .then((r) => r.text())
+        .then((src) => {
+          const height = Number((src.match(/^\s*<!--[^>]*height=(\d+)/) || [])[1]) || 400
+          const head =
+            '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">' +
+            '<link rel="stylesheet" href="' +
+            absolute('../../packages/react/dist/grid.css') +
+            '">' +
+            '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>' +
+            '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]:not([download])");if(a)e.preventDefault()})<\/script>' +
+            '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>' +
+            '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>' +
+            '<script src="' +
+            absolute('../../packages/react/dist/design/components/bundle.js') +
+            '"><\/script>'
+          const attrs =
+            ' data-gds-theme="' + theme + '"' + (density === 'default' ? '' : ' data-gds-density="' + density + '"')
+          const doc = src
+            .replace(/^\s*<!--.*?-->\s*/, '')
+            .replace(/<html[^>]*>/i, '<html' + attrs + '>')
+            .replace(/<meta charset="utf-8">/i, (m) => m + head)
+
+          return {
+            doc: doc,
+            height: height
+          }
+        })
+    }
+
+    function Overview(props) {
       const entry = props.entry
+      const theme = props.theme
+      const density = props.density
+      const frame = React.useRef(null)
+      const state = React.useState(null)
+      const source = state[0]
+      const setSource = state[1]
+      const latest = React.useRef({
+        theme: theme,
+        density: density
+      })
+
+      latest.current = {
+        theme: theme,
+        density: density
+      }
+
+      React.useEffect(() => {
+        let current = true
+
+        previewSource(entry, latest.current.theme, latest.current.density).then((next) => {
+          if (current) {
+            setSource(next)
+          }
+        })
+
+        return function () {
+          current = false
+        }
+      }, [entry])
+
+      React.useEffect(() => {
+        const doc = frame.current && frame.current.contentDocument
+
+        if (doc && doc.documentElement) {
+          setAttrs(doc.documentElement, theme, density)
+        }
+      }, [theme, density])
+
+      if (!source) {
+        return h('div', { style: { height: entry.height || 400 } })
+      }
+
+      return h('iframe', { ref: frame, title: entry.name, srcDoc: source.doc, style: { height: source.height } })
+    }
+
+    function Support(props) {
+      const entry = props.entry
+
+      return h('div', { className: 'gx-badges' },
+        ['React', 'GPUI'].map((side) => {
+          const badge = BADGES[entry[side.toLowerCase()]]
+
+          return h(G.Badge, { key: side, tone: badge.tone }, side + badge.suffix)
+        })
+      )
+    }
+
+    function Body(props) {
+      const entry = props.entry
+      const tabs = [{ label: 'Overview' }].concat(window.gallery.specimens[entry.name] || [])
+      const s = React.useState(props.tab || 'Overview')
+      const value = s[0]
+      const setValue = s[1]
+      const current = tabs.find((t) => t.label === value)
+
+      if (!current) {
+        throw new Error('gallery: no tab ' + value + ' in ' + entry.name)
+      }
+
+      if (entry.react === 'missing') {
+        return h('div', { className: 'gx-card gx-empty' },
+          h(G.EmptyState, null,
+            h(G.EmptyState.Title, null, 'Not in React'),
+            h(G.EmptyState.Description, null, entry.note.react)
+          )
+        )
+      }
+
+      return h('div', { className: 'gx-card' },
+        tabs.length > 1 && h(G.Tabs, {
+          label: entry.name + ' examples',
+          items: tabs.map((t) => {
+            return {
+              value: t.label,
+              label: t.label
+            }
+          }),
+          value: value,
+          onValueChange: setValue
+        }),
+        current.render
+          ? h('div', { className: 'gx-panel' }, h(current.render))
+          : h(Overview, { entry: entry, theme: props.theme, density: props.density })
+      )
+    }
+
+    // Mounts its body once it comes near the visible part of the scroller, then keeps it.
+    function Section(props) {
+      const entry = props.entry
+      const ref = React.useRef(null)
+      const v = React.useState(false)
+      const visible = v[0]
+      const setVisible = v[1]
       const notes = [
         ['React', entry.note && entry.note.react],
         ['GPUI', entry.note && entry.note.gpui]
       ].filter((n) => n[1])
 
-      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 16px 0' } },
-        h('div', { style: { display: 'flex', gap: 8 } },
-          ['React', 'GPUI'].map((side) => {
-            const badge = BADGES[entry[side.toLowerCase()]]
+      React.useEffect(() => {
+        if (visible) {
+          return
+        }
 
-            return h(G.Badge, { key: side, tone: badge.tone }, side + badge.suffix)
-          })
+        const observer = new IntersectionObserver((items) => {
+          if (items.some((i) => i.isIntersecting)) {
+            setVisible(true)
+          }
+        }, {
+          root: props.scroller,
+          rootMargin: '800px 0px'
+        })
+
+        observer.observe(ref.current)
+
+        return function () {
+          observer.disconnect()
+        }
+      }, [visible, props.scroller])
+
+      return h('section', {
+        ref: ref,
+        id: entry.name,
+        className: 'gx-section' + (props.hidden ? ' gx-hidden' : ''),
+        'aria-labelledby': entry.name + '-title'
+      },
+        h('div', { className: 'gx-head' },
+          h('h2', { id: entry.name + '-title' }, h('a', { href: '#' + entry.name }, entry.name)),
+          h('span', { className: 'gx-group' }, entry.group),
+          h(Support, { entry: entry })
         ),
-        notes.map((n) =>
-          h('div', { key: n[0], style: { color: 'var(--gds-ink-muted)', fontSize: 12 } }, n[0] + ': ' + n[1])
-        )
+        notes.map((n) => h('div', { key: n[0], className: 'gx-note' }, n[0] + ': ' + n[1])),
+        visible
+          ? h(Body, { entry: entry, theme: props.theme, density: props.density })
+          : h('div', {
+            className: 'gx-card',
+            style: { height: (entry.height || 400) + (window.gallery.specimens[entry.name] ? 48 : 0) }
+          })
       )
     }
 
     function Gallery() {
-      const fromHash = decodeURIComponent(location.hash.slice(1))
-      const s = React.useState(NAMES.indexOf(fromHash) >= 0 ? fromHash : NAMES[0])
-      const name = s[0]
-      const setName = s[1]
       const q = React.useState('')
       const query = q[0]
       const setQuery = q[1]
@@ -210,43 +436,107 @@
       const d = React.useState('default')
       const density = d[0]
       const setDensity = d[1]
+      const a = React.useState(decodeURIComponent(location.hash.slice(1)) || ENTRIES[0].name)
+      const active = a[0]
+      const setActive = a[1]
+      const sc = React.useState(null)
+      const scroller = sc[0]
+      const setScroller = sc[1]
+      const needle = query.trim().toLowerCase()
 
       React.useLayoutEffect(() => {
         setAttrs(document.documentElement, theme, density)
       }, [theme, density])
+      React.useLayoutEffect(() => {
+        setScroller(document.querySelector('.gx-scroller'))
+      }, [])
       React.useEffect(() => {
-        document.title = name + ' - Grid gallery'
-      }, [name])
+        document.title = active + ' - Grid gallery'
+      }, [active])
 
-      const current = window.GRID_GALLERY.filter((c) => c.name === name)[0]
-      const needle = query.trim().toLowerCase()
-      const sections = []
-
-      window.GRID_GALLERY.forEach((c) => {
-        if (needle && c.name.toLowerCase().indexOf(needle) < 0) {
+      React.useEffect(() => {
+        if (!scroller) {
           return
         }
 
-        let last = sections[sections.length - 1]
+        function reveal() {
+          const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
 
-        if (!last || last.label !== c.group) {
-          last = {
-            label: c.group,
-            items: []
+          if (target) {
+            target.scrollIntoView()
           }
-          sections.push(last)
         }
 
-        last.items.push({
-          label: c.name,
-          active: c.name === name,
-          badge: c.react === 'missing' ? 'GPUI' : undefined,
-          onClick: function () {
-            location.hash = c.name
-            setName(c.name)
+        reveal()
+        window.addEventListener('hashchange', reveal)
+
+        return function () {
+          window.removeEventListener('hashchange', reveal)
+        }
+      }, [scroller])
+
+      // Scroll spy: the last section whose top has passed the top of the scroller. It also runs when the search hides
+      // sections.
+      React.useEffect(() => {
+        if (!scroller) {
+          return
+        }
+
+        let frame = 0
+        let last = ''
+
+        function spy() {
+          frame = 0
+
+          const top = scroller.getBoundingClientRect().top + 8
+          const sections = [...scroller.querySelectorAll('.gx-section:not(.gx-hidden)')]
+          const passed = sections.findIndex((section) => section.getBoundingClientRect().top > top)
+          const current = sections[passed < 0 ? sections.length - 1 : Math.max(passed - 1, 0)]
+          const name = current ? current.id : ''
+
+          // Safari throws after too many replaceState calls, so only on a change.
+          if (name && name !== last) {
+            last = name
+            setActive(name)
+            history.replaceState(null, '', '#' + name)
           }
-        })
-      })
+        }
+
+        function onScroll() {
+          if (!frame) {
+            frame = requestAnimationFrame(spy)
+          }
+        }
+
+        spy()
+        scroller.addEventListener('scroll', onScroll, { passive: true })
+
+        return function () {
+          scroller.removeEventListener('scroll', onScroll)
+          cancelAnimationFrame(frame)
+        }
+      }, [scroller, needle])
+
+      function matches(c) {
+        return !needle || c.name.toLowerCase().includes(needle) || c.group.toLowerCase().includes(needle)
+      }
+
+      const current = ENTRIES.find((c) => c.name === active) || ENTRIES[0]
+      const sections = GROUPS.map((group) => {
+        return {
+          label: group,
+          items: ENTRIES.filter((c) => c.group === group && matches(c)).map((c) => {
+            return {
+              label: c.name,
+              active: c.name === active,
+              badge: c.react === 'missing' ? 'GPUI' : undefined,
+              onClick: function () {
+                document.getElementById(c.name).scrollIntoView()
+              }
+            }
+          })
+        }
+      }).filter((s) => s.items.length)
 
       return h(G.AppShell, {
         label: 'Components',
@@ -266,21 +556,51 @@
           h(G.SegmentedControl, { label: 'Theme', items: THEMES, value: theme, onValueChange: setTheme }),
           h(G.SegmentedControl, { label: 'Density', items: DENSITIES, value: density, onValueChange: setDensity })
         ),
-        h(G.AppShell.Content, null,
-          h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } },
-            h(SupportRow, { entry: current }),
-            current.react === 'missing'
-              ? h(G.EmptyState, null,
-                h(G.EmptyState.Title, null, 'Not in React'),
-                h(G.EmptyState.Description, null, current.note.react)
-              )
-              : h(Preview, { name: name, theme: theme, density: density })
+        h(G.AppShell.Content, { className: 'gx-scroller' },
+          h('div', { className: 'gx-page' },
+            scroller && ENTRIES.map((c) => {
+              return h(Section, {
+                key: c.name,
+                entry: c,
+                hidden: !matches(c),
+                theme: theme,
+                density: density,
+                scroller: scroller
+              })
+            }),
+            h('div', { className: 'gx-end' })
           )
         )
       )
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(h(Gallery))
+    // ?only=<Name>&tab=<Label>&theme=dark&density=compact renders one section alone, for screenshots.
+    function render() {
+      const root = ReactDOM.createRoot(document.getElementById('root'))
+      const only = ENTRIES.find((c) => c.name === PARAMS.get('only'))
+
+      if (!only) {
+        root.render(h(Gallery))
+
+        return
+      }
+
+      const theme = PARAMS.get('theme') || 'light'
+      const density = PARAMS.get('density') || 'default'
+
+      setAttrs(document.documentElement, theme, density)
+      root.render(
+        h('div', { className: 'gx-page', style: { paddingTop: 16 } },
+          h(Body, { entry: only, tab: PARAMS.get('tab') || undefined, theme: theme, density: density })
+        )
+      )
+    }
+
+    // One at a time: python's http.server drops connections under a burst of parallel requests.
+    GROUPS.reduce(
+      (done, group) => done.then(() => loadScript('specimens/' + group.toLowerCase() + '.js')),
+      Promise.resolve()
+    ).then(render)
   </script>
 </body>
 

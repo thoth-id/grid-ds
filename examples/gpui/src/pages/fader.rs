@@ -1,8 +1,13 @@
 use super::knob::{Bench, bench};
 use super::meter::levels;
-use super::{column, row};
-use gpui::{AnyView, App, Window, div, prelude::*, px};
+use super::{column, matrix, row, still};
+use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px};
 use grid_gpui::{Fader, FaderUnit, Orientation};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Units", view: units },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
@@ -80,6 +85,53 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                             .on_value_change(Bench::store(handle, "stream")),
                     ),
                 )
+        },
+        cx,
+    )
+}
+
+fn orientation(index: usize) -> Orientation {
+    if index == 0 { Orientation::Vertical } else { Orientation::Horizontal }
+}
+
+fn volume(id: (&'static str, usize), index: usize) -> Fader {
+    Fader::new(id)
+        .label("Volume")
+        .orientation(orientation(index))
+        .when(index == 1, |fader| fader.length(140.0))
+}
+
+fn units(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["db", "percent"], &["vertical", "horizontal"], cx, |row, unit| {
+                let fader = volume(("unit", row * 2 + unit), row);
+
+                if unit == 0 {
+                    fader.value(-6.0)
+                } else {
+                    fader.unit(FaderUnit::Percent).value(60.0)
+                }
+                .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "meter", "disabled"], &["vertical", "horizontal"], cx, |row, state| {
+                let fader = volume(("state", row * 3 + state), row).value(-6.0);
+
+                match state {
+                    1 => fader.meter([-20.0, -26.0]),
+                    2 => fader.disabled(true),
+                    _ => fader,
+                }
+                .into_any_element()
+            })
         },
         cx,
     )

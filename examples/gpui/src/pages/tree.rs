@@ -1,9 +1,130 @@
+use super::{captioned, row, still};
 use gpui::{
-    AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*,
+    AnyElement, AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
 use grid_gpui::{ActiveTheme, IconName, Tree, TreeNode};
 use std::rc::Rc;
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+    super::Tab { label: "Icons", view: icons },
+];
+
+fn file(id: &'static str, label: &'static str) -> TreeNode {
+    TreeNode::new(id, label)
+}
+
+fn tree_files() -> Rc<[TreeNode]> {
+    Rc::from([
+        TreeNode::new("app", "app").children([
+            TreeNode::new("app/routes", "routes").children([
+                code("app/routes/invoices.tsx", "invoices.tsx"),
+                code("app/routes/customers.tsx", "customers.tsx"),
+            ]),
+            code("app/root.tsx", "root.tsx"),
+        ]),
+        TreeNode::new("docs", "docs").children([
+            file("docs/api.md", "api.md"),
+            file("docs/deploy.md", "deploy.md").disabled(true),
+        ]),
+        file("package.json", "package.json"),
+    ])
+}
+
+fn plain_files() -> Rc<[TreeNode]> {
+    Rc::from([
+        TreeNode::new("app", "app").children([file("app/routes.ts", "routes.ts"), file("app/root.tsx", "root.tsx")]),
+        TreeNode::new("docs", "docs").children([file("docs/api.md", "api.md")]),
+        file("package.json", "package.json"),
+    ])
+}
+
+fn boxed(tree: Tree, cx: &App) -> AnyElement {
+    div()
+        .w(px(240.0))
+        .border_1()
+        .border_color(cx.theme().colors.line)
+        .child(tree)
+        .into_any_element()
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let tree = |id: &'static str, caption: &'static str| Tree::new(id).label(caption).items(tree_files());
+
+            row()
+                .child(captioned("Collapsed", cx, [boxed(tree("collapsed", "Collapsed"), cx)]))
+                .child(captioned(
+                    "Expanded",
+                    cx,
+                    [boxed(
+                        tree("expanded", "Expanded").default_expanded(["app", "app/routes", "docs"]),
+                        cx,
+                    )],
+                ))
+                .child(captioned(
+                    "Selected",
+                    cx,
+                    [boxed(
+                        tree("selected", "Selected")
+                            .default_expanded(["app", "app/routes"])
+                            .default_selected("app/routes/invoices.tsx"),
+                        cx,
+                    )],
+                ))
+                .child(captioned(
+                    "A disabled node",
+                    cx,
+                    [boxed(tree("disabled", "A disabled node").default_expanded(["docs"]), cx)],
+                ))
+        },
+        cx,
+    )
+}
+
+fn icons(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let tree = |id: &'static str, caption: &'static str, items: Rc<[TreeNode]>| {
+                Tree::new(id).label(caption).items(items)
+            };
+
+            row()
+                .child(captioned(
+                    "Default icons",
+                    cx,
+                    [boxed(
+                        tree("default-icons", "Default icons", plain_files()).default_expanded(["app", "docs"]),
+                        cx,
+                    )],
+                ))
+                .child(captioned(
+                    "Folder and file icons",
+                    cx,
+                    [boxed(
+                        tree("custom-icons", "Folder and file icons", plain_files())
+                            .default_expanded(["app", "docs"])
+                            .folder_icon(IconName::Inventory2)
+                            .open_icon(IconName::Inventory2)
+                            .file_icon(IconName::Description),
+                        cx,
+                    )],
+                ))
+                .child(captioned(
+                    "An icon on each file",
+                    cx,
+                    [boxed(
+                        tree("node-icons", "An icon on each file", tree_files())
+                            .default_expanded(["app", "app/routes", "docs"]),
+                        cx,
+                    )],
+                ))
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

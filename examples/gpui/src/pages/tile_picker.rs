@@ -1,10 +1,87 @@
-use super::bar_chart::caption;
-use super::column;
+use super::{caption, column, row_block, size, stack, still};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
 use grid_gpui::{ActiveTheme, IconName, Size, TileItem, TilePicker};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Types", view: types },
+    super::Tab { label: "Sizes", view: sizes },
+];
+
+fn types(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            stack()
+                .child(row_block(
+                    "Single",
+                    div().w(px(560.0)).child(
+                        TilePicker::new("plan")
+                            .label("Plan")
+                            .columns(3)
+                            .items([
+                                TileItem::new("solo", "Solo").description("1 seat").icon(IconName::Person),
+                                TileItem::new("team", "Team").description("10 seats").icon(IconName::Group),
+                                TileItem::new("org", "Organization")
+                                    .description("Unlimited")
+                                    .icon(IconName::Public)
+                                    .disabled(true),
+                            ])
+                            .value(["team"]),
+                    ),
+                    cx,
+                ))
+                .child(row_block(
+                    "Multiple",
+                    div().w(px(560.0)).child(
+                        TilePicker::new("sources")
+                            .label("Sources")
+                            .multiple(true)
+                            .columns(3)
+                            .aspect(3.0)
+                            .items([
+                                TileItem::new("chrome", "Chrome").description("Browser").icon(IconName::Web),
+                                TileItem::new("code", "Code").description("Editor").icon(IconName::Code),
+                                TileItem::new("terminal", "Terminal").description("Shell").icon(IconName::Terminal),
+                            ])
+                            .value(["chrome"]),
+                    ),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let icons = [
+                ("home", IconName::Home),
+                ("folder", IconName::Folder),
+                ("mic", IconName::Mic),
+                ("search", IconName::Search),
+            ];
+
+            ["sm", "md", "lg"].iter().enumerate().fold(stack(), |stack, (index, text)| {
+                stack.child(row_block(
+                    text,
+                    div().w(px(480.0)).child(
+                        TilePicker::new(("icon", index))
+                            .label(format!("Icon {text}"))
+                            .size(size(index))
+                            .columns(4)
+                            .items(icons.map(|(name, icon)| TileItem::new(name, name).icon(icon)))
+                            .value(["mic"]),
+                    ),
+                    cx,
+                ))
+            })
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

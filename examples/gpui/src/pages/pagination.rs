@@ -1,6 +1,12 @@
-use super::column;
-use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*, px};
-use grid_gpui::Pagination;
+use super::{caption, column, row, still};
+use gpui::{
+    AnyView, App, AppContext, Context, Div, IntoElement, Render, Window, div, prelude::*, px,
+};
+use grid_gpui::{Pagination, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Pages", view: pages },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page { long: 6, short: 2 }).into()
@@ -41,4 +47,39 @@ impl Render for Page {
                     }),
             )
     }
+}
+
+const COUNTS: [usize; 3] = [3, 7, 40];
+
+fn block(label: &'static str, position: usize, cx: &App) -> Div {
+    let paginations = COUNTS.iter().enumerate().map(|(index, count)| {
+        let page = match position {
+            0 => 1,
+            1 => count.div_ceil(2),
+            _ => *count,
+        };
+
+        Pagination::new(("pages", position * 3 + index))
+            .page_count(*count)
+            .page(page)
+    });
+
+    div()
+        .flex()
+        .flex_col()
+        .child(caption(label, cx))
+        .child(row().children(paginations))
+}
+
+fn pages(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            column()
+                .gap(tokens::SPACE_6)
+                .child(block("First page", 0, cx))
+                .child(block("Middle page", 1, cx))
+                .child(block("Last page", 2, cx))
+        },
+        cx,
+    )
 }

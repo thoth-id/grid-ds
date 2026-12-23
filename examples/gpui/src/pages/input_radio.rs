@@ -1,9 +1,15 @@
-use super::{column, row};
+use super::{block, column, matrix, row, spaced, still};
 use gpui::{
-    AnyView, App, AppContext, Axis, Context, Div, IntoElement, Render, SharedString, Window, div,
+    AnyView, App, AppContext, Axis, Context, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
 };
 use grid_gpui::{CheckLayout, Field, InputRadio, InputRadioOption};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+    super::Tab { label: "Cells", view: cells },
+    super::Tab { label: "Options", view: options },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -30,12 +36,6 @@ fn billing_options() -> [InputRadioOption; 3] {
         InputRadioOption::new("yearly", "Yearly").description("2 months free"),
         InputRadioOption::new("custom", "Custom").disabled(true),
     ]
-}
-
-/// The legend of the React group sits 8px above the options and the field label 6px, so the
-/// options get the 2px that are left.
-fn spaced(group: impl IntoElement) -> Div {
-    div().mt(px(2.0)).child(group)
 }
 
 impl Render for Page {
@@ -173,4 +173,109 @@ impl Render for Page {
                     ),
             )
     }
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["vertical", "horizontal"], &["default", "error", "locked", "disabled"], cx, |state, orientation| {
+                let radio = InputRadio::new(("state", state * 2 + orientation))
+                    .orientation(if orientation == 0 { Axis::Vertical } else { Axis::Horizontal })
+                    .options(billing_options())
+                    .locked(state == 2)
+                    .disabled(state == 3)
+                    .when(state == 2, |radio| radio.value("yearly"));
+
+                Field::new()
+                    .when(state == 1, |field| field.error("Something is wrong."))
+                    .child(radio)
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn cells(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["empty", "chosen"], &["default", "locked", "disabled", "error"], cx, |state, column| {
+                let radio = InputRadio::new(("cells", state * 2 + column))
+                    .label("Billing")
+                    .layout(CheckLayout::Cells)
+                    .min_width(px(120.0))
+                    .options([
+                        InputRadioOption::new("monthly", "Monthly"),
+                        InputRadioOption::new("yearly", "Yearly"),
+                    ])
+                    .locked(state == 1)
+                    .disabled(state == 2)
+                    .when(column == 1, |radio| radio.value("monthly"));
+                let field = Field::new()
+                    .label("Billing")
+                    .when(state == 3, |field| field.error("Choose a plan."));
+
+                field.child(spaced(radio)).into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn options(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let radio = |id: &'static str, label: &'static str, width: f32| {
+                InputRadio::new(id)
+                    .label(label)
+                    .layout(CheckLayout::Cells)
+                    .min_width(px(width))
+            };
+
+            row()
+                .items_start()
+                .child(block(
+                    "Descriptions",
+                    Field::new().label("Plan").child(spaced(
+                        radio("plan", "Plan", 160.0)
+                            .options([
+                                InputRadioOption::new("free", "Free").description("1 project"),
+                                InputRadioOption::new("pro", "Pro").description("10 projects"),
+                                InputRadioOption::new("team", "Team").description("Unlimited"),
+                            ])
+                            .value("pro"),
+                    )),
+                    cx,
+                ))
+                .child(block(
+                    "Disabled option",
+                    Field::new().label("Notify me by").child(spaced(
+                        radio("notify", "Notify me by", 120.0)
+                            .options([
+                                InputRadioOption::new("email", "Email"),
+                                InputRadioOption::new("sms", "SMS"),
+                                InputRadioOption::new("push", "Push").disabled(true),
+                            ])
+                            .value("email"),
+                    )),
+                    cx,
+                ))
+                .child(block(
+                    "Many options",
+                    Field::new().label("Day").child(spaced(
+                        radio("day", "Day", 100.0)
+                            .options([
+                                InputRadioOption::new("mon", "Mon"),
+                                InputRadioOption::new("tue", "Tue"),
+                                InputRadioOption::new("wed", "Wed"),
+                                InputRadioOption::new("thu", "Thu"),
+                                InputRadioOption::new("fri", "Fri"),
+                            ])
+                            .value("mon"),
+                    )),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

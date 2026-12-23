@@ -1,7 +1,13 @@
 use super::knob::{Bench, bench};
 use super::meter::levels;
-use gpui::{AnyView, App, Window, div, prelude::*};
+use super::{matrix, still};
+use gpui::{AnyView, App, IntoElement, Window, div, prelude::*};
 use grid_gpui::ChannelStrip;
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+    super::Tab { label: "Lengths", view: lengths },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
@@ -40,6 +46,45 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                     }
                 },
             ))
+        },
+        cx,
+    )
+}
+
+fn strip(id: (&'static str, usize)) -> ChannelStrip {
+    ChannelStrip::new(id, "Guitar")
+        .level([-18.0, -24.0])
+        .volume(-6.0)
+        .pan(0.0)
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "muted", "solo", "disabled"], &["strip"], cx, |_, state| {
+                let strip = strip(("state", state));
+
+                match state {
+                    1 => strip.muted(true),
+                    2 => strip.solo(true),
+                    3 => strip.disabled(true),
+                    _ => strip,
+                }
+                .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn lengths(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["120", "160", "220"], &["strip"], cx, |_, length| {
+                strip(("length", length))
+                    .length([120.0, 160.0, 220.0][length])
+                    .into_any_element()
+            })
         },
         cx,
     )

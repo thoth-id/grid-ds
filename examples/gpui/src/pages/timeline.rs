@@ -1,8 +1,65 @@
-use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
+use super::{matrix, still};
+use gpui::{AnyElement, AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{IconName, Timeline, TimelineItem, TimelineStatus, StyledExt, tokens};
 
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Status", view: status },
+    super::Tab { label: "Items", view: items },
+];
+
+fn timeline(id: (&'static str, usize), compact: bool, items: Vec<TimelineItem>, max_items: Option<usize>) -> AnyElement {
+    let timeline = Timeline::new(id).label("History").compact(compact).items(items);
+
+    div()
+        .w(px(320.0))
+        .child(match max_items {
+            Some(max_items) => timeline.max_items(max_items),
+            None => timeline,
+        })
+        .into_any_element()
+}
+
+fn status(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["regular", "compact"],
+                &["default", "current", "success", "warning", "danger"],
+                cx,
+                |row, column| {
+                    let item = TimelineItem::new("Payment confirmed")
+                        .description("Pix of R$ 1,280.00 received.")
+                        .time("13 Nov, 16:05")
+                        .icon(IconName::Check);
+                    let item = match row {
+                        1 => item.status(TimelineStatus::Current),
+                        2 => item.status(TimelineStatus::Success),
+                        3 => item.status(TimelineStatus::Warning),
+                        4 => item.status(TimelineStatus::Danger),
+                        _ => item,
+                    };
+
+                    timeline(("status", row * 2 + column), column == 1, vec![item], None)
+                },
+            )
+        },
+        cx,
+    )
+}
+
+fn items(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["regular", "compact"], &["all items", "first 3"], cx, |row, column| {
+                timeline(("items", row * 2 + column), column == 1, order(), (row == 1).then_some(3))
+            })
+        },
+        cx,
+    )
+}
+
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    super::still(render, cx)
+    still(render, cx)
 }
 
 fn order() -> Vec<TimelineItem> {

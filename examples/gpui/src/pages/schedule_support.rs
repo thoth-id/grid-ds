@@ -1,7 +1,8 @@
 //! What the schedule pages share: December 2026 dates, the line that says what happened and the
 //! data of the previews.
 
-use gpui::{App, IntoElement, ParentElement, SharedString, Styled, div, px};
+use super::captioned;
+use gpui::{App, Div, IntoElement, ParentElement, SharedString, Styled, div, px};
 use grid_gpui::{ActiveTheme, Date, DateTime, ScheduleEvent, ScheduleResource, Time, Tone, tokens};
 
 pub fn day(day: u8) -> Date {
@@ -114,4 +115,20 @@ pub fn week_resources() -> Vec<ScheduleResource> {
         ScheduleResource::new("camila", "Dr. Camila Rocha"),
         ScheduleResource::new("andre", "Dr. André Souza"),
     ]
+}
+
+/// A schedule in a bordered box, under a caption.
+pub fn pane(caption: &'static str, width: f32, height: f32, child: impl IntoElement, cx: &App) -> Div {
+    captioned(
+        caption,
+        cx,
+        [div()
+            .w(px(width))
+            .h(px(height))
+            .overflow_hidden()
+            .border_1()
+            .border_color(cx.theme().colors.line)
+            .child(child)
+            .into_any_element()],
+    )
 }

@@ -1,9 +1,71 @@
-use super::column;
+use super::{column, row_block, stack, still};
 use gpui::{
     AnyView, App, AppContext, Axis, Context, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
 };
 use grid_gpui::{IconButton, IconName, Link, Toggle, ToggleGroup, ToggleGroupItem, Toolbar, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+];
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            stack()
+                .child(row_block(
+                    "Horizontal",
+                    Toolbar::new("recording")
+                        .label("Recording")
+                        .child(
+                            Toggle::new("arm", "Arm microphone")
+                                .icon(IconName::Mic)
+                                .icon_only(true)
+                                .pressed(true),
+                        )
+                        .child(
+                            Toggle::new("monitor", "Monitor input")
+                                .icon(IconName::Headphones)
+                                .icon_only(true),
+                        )
+                        .separator()
+                        .child(icon_button("volume", "Volume", IconName::VolumeUp))
+                        .child(icon_button("settings", "Settings", IconName::Tune))
+                        .child(icon_button("save", "Save take", IconName::Save)),
+                    cx,
+                ))
+                .child(row_block(
+                    "Vertical",
+                    Toolbar::new("view")
+                        .label("View")
+                        .orientation(Axis::Vertical)
+                        .child(icon_button("list", "List view", IconName::List))
+                        .child(icon_button("table", "Table view", IconName::Table))
+                        .child(icon_button("chart", "Chart view", IconName::BarChart)),
+                    cx,
+                ))
+                .child(row_block(
+                    "With a group",
+                    Toolbar::new("text")
+                        .label("Text style")
+                        .child(
+                            ToggleGroup::new("emphasis")
+                                .label("Emphasis")
+                                .items([
+                                    ToggleGroupItem::new("bold", "B"),
+                                    ToggleGroupItem::new("italic", "I"),
+                                    ToggleGroupItem::new("underline", "U"),
+                                ])
+                                .value(["bold"]),
+                        )
+                        .separator()
+                        .child(icon_button("clear", "Clear formatting", IconName::Delete)),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

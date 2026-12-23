@@ -1,9 +1,53 @@
-use super::column;
-use super::schedule_support::{at, day, day_label, opened, status_line};
+use super::schedule_support::{at, day, day_label, opened, pane, status_line};
+use super::{column, row, still};
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
+    AnyView, App, AppContext, Context, Div, IntoElement, ParentElement, Render, SharedString, Window,
 };
 use grid_gpui::{MonthView, ScheduleEvent, Tone, Weekday};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Week start", view: week_start_tab },
+    super::Tab { label: "Events", view: events_tab },
+];
+
+fn grid(id: &'static str, events: Vec<ScheduleEvent>) -> MonthView {
+    MonthView::new(id).events(events).date(day(16)).now(at(16, 10, 20))
+}
+
+fn pane_of(caption: &'static str, grid: MonthView, cx: &App) -> Div {
+    pane(caption, 600.0, 540.0, grid, cx)
+}
+
+fn week_start_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(pane_of(
+                    "Week starts on Sunday",
+                    grid("sunday", events()).week_start(Weekday::Sunday),
+                    cx,
+                ))
+                .child(pane_of(
+                    "Week starts on Monday",
+                    grid("monday", events()).week_start(Weekday::Monday),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn events_tab(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            row()
+                .child(pane_of("No events", grid("none", Vec::new()), cx))
+                .child(pane_of("1 event a day", grid("one", events()).max_events(1), cx))
+                .child(pane_of("4 events a day", grid("four", events()).max_events(4), cx))
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

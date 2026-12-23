@@ -1,7 +1,11 @@
-use super::row;
+use super::{matrix, row, still};
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*};
 use grid_gpui::{ActionResult, ActionTone, Button, ButtonVariant, Confirm, ConfirmOptions};
 use std::time::Duration;
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Variants", view: variants },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page { answer: "" }).into()
@@ -83,4 +87,51 @@ impl Render for Page {
             }))
             .child(self.answer)
     }
+}
+
+fn variants(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "destructive"], &["succeeds", "fails"], cx, |result, variant| {
+                let destructive = variant == 1;
+                let fails = result == 1;
+                let trigger = Button::new(("open", result * 2 + variant), "Open");
+
+                Confirm::new(
+                    ("variant", result * 2 + variant),
+                    if destructive {
+                        "Delete the project Q4 report?"
+                    } else {
+                        "Archive the project Q4 report?"
+                    },
+                    if destructive {
+                        "This removes the project and its 12 files for good. You cannot undo this."
+                    } else {
+                        "The project moves to the archive. You can restore it later."
+                    },
+                )
+                .destructive(destructive)
+                .action_label(if destructive { "Delete project" } else { "Archive project" })
+                .cancel_label("Cancel")
+                .trigger(if destructive {
+                    trigger.variant(ButtonVariant::Primary).tone(ActionTone::Danger)
+                } else {
+                    trigger
+                })
+                .on_action(move |_, cx| {
+                    ActionResult::Wait(cx.spawn(async move |cx| {
+                        cx.background_executor().timer(Duration::from_millis(400)).await;
+
+                        if fails {
+                            Err("Could not complete the action. The server did not respond.".into())
+                        } else {
+                            Ok(())
+                        }
+                    }))
+                })
+                .into_any_element()
+            })
+        },
+        cx,
+    )
 }

@@ -1,8 +1,8 @@
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px,
+    AnyView, App, AppContext, Context, Div, Entity, IntoElement, Render, Window, div, prelude::*, px,
 };
 use grid_gpui::{
-    Alert, AlertContent, AlertTitle, Bind, Button, ButtonVariant, FieldError, FieldValue, Form,
+    ActiveTheme, StyledExt, InputPassword, Alert, AlertContent, AlertTitle, Bind, Button, ButtonVariant, FieldError, FieldValue, Form,
     FormField, FormReset, FormState, FormSubmit, Input, InputCheckbox, InputEmail, InputMask,
     InputOption, InputSelect, InputState, InputTel, Language, MaskDefinition, Rule, Strings,
     SubmitError, Tone, tokens,
@@ -36,6 +36,105 @@ struct Page {
     phones: Vec<Phone>,
     next_phone: u32,
     done: bool,
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Examples", view: examples },
+];
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Entry {
+    Email,
+    Password,
+    Subscribe,
+}
+
+struct Examples {
+    sign_in: Entity<FormState<Entry>>,
+    subscribe: Entity<FormState<Entry>>,
+    email: Entity<InputState>,
+    password: Entity<InputState>,
+    address: Entity<InputState>,
+}
+
+fn examples(window: &mut Window, cx: &mut App) -> AnyView {
+    Strings::new(Language::En).apply(cx);
+
+    cx.new(|cx| {
+        let (email, password, address) = (blank(window, cx), blank(window, cx), blank(window, cx));
+        let sign_in = cx.new(|cx| {
+            FormState::new()
+                .field(FormField::text(Entry::Email, &email).label("Email").required(true).email(true), window, cx)
+                .field(FormField::text(Entry::Password, &password).label("Password").required(true), window, cx)
+        });
+        let subscribe = cx.new(|cx| {
+            FormState::new().field(
+                FormField::text(Entry::Subscribe, &address).label("Email").required(true).email(true),
+                window,
+                cx,
+            )
+        });
+
+        Examples { sign_in, subscribe, email, password, address }
+    })
+    .into()
+}
+
+fn blank(window: &mut Window, cx: &mut Context<Examples>) -> Entity<InputState> {
+    cx.new(|cx| InputState::new(window, cx))
+}
+
+fn block(caption: &'static str, child: impl IntoElement, width: f32, cx: &App) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_2)
+        .child(
+            div()
+                .text_style(tokens::TEXT_CAPTION)
+                .text_color(cx.theme().colors.ink_muted)
+                .child(caption),
+        )
+        .child(div().w(px(width)).child(child))
+}
+
+impl Render for Examples {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let sign_in = Form::new("sign-in", &self.sign_in)
+            .child(InputEmail::new("sign-in-email", &self.email).label("Email").bind(&self.sign_in, Entry::Email))
+            .child(
+                InputPassword::new("sign-in-password", &self.password)
+                    .label("Password")
+                    .bind(&self.sign_in, Entry::Password),
+            )
+            .child(
+                div()
+                    .flex()
+                    .gap(tokens::SPACE_3)
+                    .child(FormSubmit::new("sign-in-submit", &self.sign_in).label("Sign in"))
+                    .child(FormReset::new("sign-in-reset", &self.sign_in).label("Clear")),
+            );
+        let subscribe = Form::new("subscribe", &self.subscribe).child(
+            div()
+                .flex()
+                .items_end()
+                .gap(tokens::SPACE_3)
+                .child(
+                    div().flex_1().child(
+                        InputEmail::new("subscribe-email", &self.address)
+                            .label("Email")
+                            .hint("Weekly, no spam.")
+                            .bind(&self.subscribe, Entry::Subscribe),
+                    ),
+                )
+                .child(FormSubmit::new("subscribe-submit", &self.subscribe).label("Subscribe")),
+        );
+
+        super::row()
+            .items_start()
+            .child(block("Sign in", sign_in, 320.0, cx))
+            .child(block("Subscribe", subscribe, 420.0, cx))
+    }
 }
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {

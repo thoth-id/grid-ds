@@ -3,6 +3,36 @@ use grid_gpui::{ActiveTheme, CodeBlock, Inline, Prose, ProseItem, ProseTable, Si
 
 const TOML: &str = "[server]\nhost = \"0.0.0.0\"\nport = 8080\n\n[billing]\nclose_day = 1\ncurrency = \"BRL\"";
 
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+];
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            super::matrix(&["preview"], &["sm", "md", "lg"], cx, |row, _| {
+                div()
+                    .w(px(560.0))
+                    .pb(px(8.0))
+                    .child(
+                        Prose::new(("sizes", row))
+                            .size([Size::Sm, Size::Md, Size::Lg][row])
+                            .h3("Rollback")
+                            .p(Inline::new()
+                                .text("To undo the change, run ")
+                                .code("acme rollback --last")
+                                .text(" and read the ")
+                                .link("runbook", "https://example.com/runbook")
+                                .text("."))
+                            .ul(["Takes about a minute", "Safe to repeat"]),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     super::still(render, cx)
 }

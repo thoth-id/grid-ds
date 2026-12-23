@@ -1,5 +1,5 @@
 use crate::pages::Page;
-use crate::{Gallery, root};
+use crate::{Gallery, OVERVIEW, page, root};
 use gpui::{
     AnyView, App, AppContext, Context, HeadlessAppContext, IntoElement, Keystroke, Modifiers,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput, Point,
@@ -8,6 +8,9 @@ use gpui::{
 use grid_gpui::{ActiveTheme, StyledExt, Theme, tokens};
 use std::sync::Arc;
 use std::time::Duration;
+
+/// The size of a picture of a tab, which has no size of its own.
+const TAB_SIZE: (f32, f32) = (900.0, 480.0);
 
 /// The page alone, without the gallery around it.
 struct Stage {
@@ -32,13 +35,28 @@ impl Render for Stage {
 const SETTLE: Duration = Duration::from_millis(400);
 
 /// With `framed`, the picture is the whole gallery window and not only the page.
+/// `tab` picks another tab than Overview, alone or scrolled to in the gallery.
 pub fn take(
     path: &str,
-    page: &'static Page,
+    name: &str,
+    tab: Option<&str>,
     theme: Theme,
     framed: bool,
     steps: &str,
 ) -> Result<()> {
+    let page: &'static Page = page(name);
+    let tab = tab.filter(|tab| *tab != OVERVIEW);
+    let view = match tab {
+        Some(tab) => {
+            page.tabs
+                .iter()
+                .find(|candidate| candidate.label == tab)
+                .unwrap_or_else(|| panic!("no tab named {tab} in {name}"))
+                .view
+        }
+        None => page.view,
+    };
+
     let text_system = gpui_platform::current_platform(true).text_system();
     let mut cx = HeadlessAppContext::with_platform(text_system, Arc::new(()), || {
         gpui_platform::current_headless_renderer()
@@ -46,13 +64,19 @@ pub fn take(
     cx.update(|cx| grid_gpui::init(theme, cx))?;
     cx.update(crate::pages::bind_shortcuts);
 
-    let (width, height) = if framed { (1320.0, 820.0) } else { page.size };
+    let (width, height) = if framed {
+        (1320.0, 820.0)
+    } else if tab.is_some() {
+        TAB_SIZE
+    } else {
+        page.size
+    };
     let window = cx.open_window(size(px(width), px(height)), |window, cx| {
         if framed {
-            return root(cx.new(|cx| Gallery::new(page, window, cx)), window, cx);
+            return root(cx.new(|cx| Gallery::new(Some((name, tab)), window, cx)), window, cx);
         }
 
-        let view = (page.view)(window, cx);
+        let view = view(window, cx);
         let stage = cx.new(|_| Stage { view });
 
         root(stage, window, cx)

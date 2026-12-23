@@ -1,8 +1,12 @@
-use super::{column, row, still};
+use super::{column, matrix, row, still};
 use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{
     ActiveTheme, Align, Avatar, Badge, Button, ButtonVariant, HoverCard, Link, Tone, tokens,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Align", view: align },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(render, cx)
@@ -51,4 +55,29 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                 .child(person),
         )
         .child(order)
+}
+
+fn align(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["start", "end"], &["auto width", "width 280"], cx, |size, column| {
+                let card = HoverCard::new(("align", size * 2 + column))
+                    .trigger(
+                        Button::new(("align-trigger", size * 2 + column), "Order PED-4821")
+                            .variant(ButtonVariant::Ghost),
+                    )
+                .align(if column == 0 { Align::Start } else { Align::End })
+                .child(
+                    div()
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("R$ 1.280,00"))
+                        .child(div().text_color(cx.theme().colors.ink_muted).child(
+                            "Paid on November 14 by Marina Souza. Delivery expected on November 21.",
+                        )),
+                );
+
+                if size == 1 { card.width(px(280.0)) } else { card }.into_any_element()
+            })
+        },
+        cx,
+    )
 }

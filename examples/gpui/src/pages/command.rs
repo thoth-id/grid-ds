@@ -1,14 +1,19 @@
 use super::example_shortcuts::COMMAND;
 use super::schedule_support::status_line;
-use super::{column, row};
+use super::{block, column, row};
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, SharedString, Window,
-    prelude::*,
+    AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, SharedString,
+    Window, div, prelude::*, px,
 };
 use grid_gpui::{Button, Command, CommandGroup, CommandItem, IconName, ShortcutsExt};
 use std::rc::Rc;
 
 const NOTE: &str = "Click outside the search field, then press G then D or P, or N. Typing in the field only searches.";
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Lists", view: lists },
+    super::Tab { label: "Triggers", view: triggers },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
@@ -104,4 +109,74 @@ impl Render for Page {
             .child(Command::new("command").groups(groups(run.clone())).inline(true))
             .child(status_line(&NOTE.into(), cx))
     }
+}
+
+/// The example groups, for specimens that have no status line.
+fn specimen_groups() -> [CommandGroup; 2] {
+    groups(Rc::new(|_, _| {}))
+}
+
+fn actions() -> CommandGroup {
+    let [_, actions] = specimen_groups();
+
+    actions
+}
+
+fn lists(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            let list = |id: &'static str, groups: Vec<CommandGroup>| {
+                div()
+                    .w(px(340.0))
+                    .child(Command::new(id).groups(groups).inline(true))
+            };
+
+            row()
+                .items_start()
+                .child(block("Groups", list("groups", specimen_groups().into()), cx))
+                .child(block("One group", list("one", vec![actions()]), cx))
+                .child(block(
+                    "Disabled item",
+                    list(
+                        "disabled",
+                        vec![CommandGroup::new("Actions").items([
+                            CommandItem::new("New project")
+                                .icon(IconName::Add)
+                                .shortcut("N"),
+                            CommandItem::new("Invite member")
+                                .icon(IconName::Person)
+                                .disabled(true),
+                            CommandItem::new("Settings").icon(IconName::Tune),
+                        ])],
+                    ),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn triggers(_window: &mut Window, cx: &mut App) -> AnyView {
+    super::still(
+        |_, cx| {
+            row()
+                .items_start()
+                .child(block(
+                    "Pages and actions",
+                    Command::new("full")
+                        .groups(specimen_groups())
+                        .trigger(Button::new("open-full", "Open command menu")),
+                    cx,
+                ))
+                .child(block(
+                    "One group",
+                    Command::new("short")
+                        .groups([actions()])
+                        .placeholder("Search actions")
+                        .trigger(Button::new("open-short", "Open actions")),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

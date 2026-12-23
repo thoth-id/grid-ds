@@ -1,11 +1,12 @@
-use super::bar_chart::caption;
 use super::knob::{Bench, bench};
-use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
+use super::{labelled, matrix, still};
+use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px};
 use grid_gpui::{XyPad, XyValue};
 
-fn labelled(text: &'static str, pad: XyPad, cx: &App) -> Div {
-    div().child(caption(text, cx)).child(pad)
-}
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
@@ -61,6 +62,47 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .disabled(true),
                     cx,
                 ))
+        },
+        cx,
+    )
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["120", "160", "200"], &["values", "no values"], cx, |row, size| {
+                XyPad::new(("size", row * 3 + size))
+                    .size([120.0, 160.0, 200.0][size])
+                    .show_value(row == 0)
+                    .value(XyValue { x: -30.0, y: 25.0 })
+                    .x_label("Pan")
+                    .y_label("Reverb")
+                    .label(["Pan and reverb 120", "Pan and reverb 160", "Pan and reverb 200"][size])
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "step 25", "disabled"], &["pad"], cx, |_, state| {
+                let pad = XyPad::new(("state", state))
+                    .size(160.0)
+                    .value(XyValue { x: 50.0, y: 60.0 })
+                    .x_label("Pan")
+                    .y_label("Delay")
+                    .label(["Pan and delay default", "Pan and delay step 25", "Pan and delay disabled"][state]);
+
+                match state {
+                    1 => pad.step(25.0),
+                    2 => pad.disabled(true),
+                    _ => pad,
+                }
+                .into_any_element()
+            })
         },
         cx,
     )

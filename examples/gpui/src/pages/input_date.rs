@@ -1,5 +1,39 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
 use grid_gpui::{Date, InputDate, Language, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(
+                &["sm", "md", "lg"],
+                &["empty", "filled", "locked", "disabled", "error"],
+                cx,
+                |row, col| {
+                    let date = InputDate::new(("state", row * 3 + col))
+                        .aria_label("Date")
+                        .size([Size::Sm, Size::Md, Size::Lg][col])
+                        .locale(Language::En)
+                        .today(day(2026, 12, 18));
+                    let date = match row {
+                        1 => date.value(Some(day(2026, 12, 18))),
+                        2 => date.value(Some(day(2026, 12, 18))).locked(true),
+                        3 => date.value(Some(day(2026, 12, 18))).disabled(true),
+                        4 => date.error("Pick a date."),
+                        _ => date,
+                    };
+
+                    div().w(px(200.0)).child(date).into_any_element()
+                },
+            )
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

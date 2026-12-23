@@ -1,9 +1,14 @@
-use super::{column, row};
+use super::{column, matrix, row, still};
 use gpui::{AnyView, App, AppContext, Context, Window, prelude::*, px};
 use grid_gpui::{
     ActionTone, Button, ButtonVariant, Dialog, DialogContent, DialogDescription, DialogFooter,
     DialogHeader, DialogSide, DialogTitle, InputCheckbox, close_dialog,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "Sides", view: sides },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -125,4 +130,70 @@ impl Render for Page {
             .child(self.filters("left", "Left side", DialogSide::Left, cx))
             .child(self.filters("bottom", "Bottom side", DialogSide::Bottom, cx))
     }
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["360", "480", "640"], &["dismissible", "not dismissible"], cx, |kind, size| {
+                let width = [360.0, 480.0, 640.0][size];
+
+                Dialog::new(("size", kind * 3 + size))
+                    .dismissible(kind == 0)
+                    .width(px(width))
+                    .label("Delete project?")
+                    .trigger(Button::new(("size-open", kind * 3 + size), "Open"))
+                    .child(DialogHeader::new().child(DialogTitle::new("Delete project?")))
+                    .child(DialogContent::new().child(DialogDescription::new(
+                        "This removes Q4 report and its 12 files. You cannot undo this.",
+                    )))
+                    .child(
+                        DialogFooter::new()
+                            .child(
+                                Button::new(("size-cancel", kind * 3 + size), "Cancel")
+                                    .on_click(|_, window, cx| close_dialog(window, cx)),
+                            )
+                            .child(
+                                Button::new(("size-confirm", kind * 3 + size), "Delete project")
+                                    .variant(ButtonVariant::Primary)
+                                    .tone(ActionTone::Danger)
+                                    .on_click(|_, window, cx| close_dialog(window, cx)),
+                            ),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn sides(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["left", "right", "bottom"], &["default", "no close"], cx, |kind, column| {
+                let id = kind * 3 + column;
+                let side = [DialogSide::Left, DialogSide::Right, DialogSide::Bottom][column];
+
+                Dialog::new(("side", id))
+                    .side(side)
+                    .show_close(kind == 0)
+                    .label("Filters")
+                    .trigger(Button::new(("side-open", id), "Open"))
+                    .child(DialogHeader::new().child(DialogTitle::new("Filters")))
+                    .child(
+                        DialogContent::new()
+                            .child(InputCheckbox::new(("side-paid", id)).label("Paid").checked(true)),
+                    )
+                    .child(
+                        DialogFooter::new().child(
+                            Button::new(("side-apply", id), "Apply")
+                                .variant(ButtonVariant::Primary)
+                                .on_click(|_, window, cx| close_dialog(window, cx)),
+                        ),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

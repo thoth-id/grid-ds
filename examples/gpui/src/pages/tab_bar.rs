@@ -1,8 +1,13 @@
+use super::{block, column, still};
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
-    px,
+    AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div,
+    prelude::*, px,
 };
 use grid_gpui::{ActiveTheme, IconName, TabBar, TabBarItem, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Items", view: items },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -99,4 +104,50 @@ impl Render for Page {
                     })),
             ))
     }
+}
+
+fn items(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let home = || TabBarItem::new("home", "Home", IconName::Home);
+            let orders = || TabBarItem::new("orders", "Orders", IconName::ReceiptLong);
+            let wallet = || TabBarItem::new("wallet", "Wallet", IconName::AccountBalanceWallet);
+            let help = || TabBarItem::new("help", "Help", IconName::Help);
+            let profile = || TabBarItem::new("profile", "Profile", IconName::Person);
+            let bar = |label: &'static str, items: Vec<TabBarItem>| {
+                block(
+                    label,
+                    div()
+                        .w(px(390.0))
+                        .border_1()
+                        .border_color(cx.theme().colors.line)
+                        .overflow_hidden()
+                        .child(TabBar::new(label).label(label).items(items).value("home")),
+                    cx,
+                )
+            };
+
+            column()
+                .gap(tokens::SPACE_6)
+                .child(bar("Three items", vec![home(), orders(), profile()]))
+                .child(bar(
+                    "Five items",
+                    vec![home(), orders(), wallet(), help(), profile()],
+                ))
+                .child(bar(
+                    "Badges",
+                    vec![
+                        home(),
+                        orders().badge(3).badge_label("3 new orders"),
+                        wallet().badge(120),
+                        profile(),
+                    ],
+                ))
+                .child(bar(
+                    "Disabled",
+                    vec![home(), orders(), wallet().disabled(true), profile()],
+                ))
+        },
+        cx,
+    )
 }

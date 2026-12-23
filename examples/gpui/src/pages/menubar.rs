@@ -1,11 +1,15 @@
 use super::menu_shortcuts::{Shortcut, pressed};
 use super::schedule_support::status_line;
-use super::column;
+use super::{block, column, row, still};
 use gpui::{
     AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render,
     SharedString, Window, div, prelude::*, px,
 };
-use grid_gpui::{ActionTone, ActiveTheme, IconName, MenuItem, Menubar, MenubarMenu};
+use grid_gpui::{ActionTone, ActiveTheme, IconName, MenuItem, Menubar, MenubarMenu, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Menus", view: menus },
+];
 
 const BINDINGS: [(Shortcut, &str); 8] = [
     (Shortcut::secondary("o"), "Open session..."),
@@ -125,4 +129,71 @@ impl Render for Page {
             .child(status_line(&self.status, cx))
             .child(menubar)
     }
+}
+
+fn file() -> MenubarMenu {
+    MenubarMenu::new("File").items([
+        MenuItem::new("New session").shortcut("Ctrl+N"),
+        MenuItem::new("Open session...").shortcut("Ctrl+O"),
+        MenuItem::new("Save").icon(IconName::Save).shortcut("Ctrl+S"),
+        MenuItem::separator(),
+        MenuItem::new("Import audio")
+            .icon(IconName::Upload)
+            .disabled(true),
+    ])
+}
+
+fn edit() -> MenubarMenu {
+    MenubarMenu::new("Edit").items([
+        MenuItem::new("Undo").shortcut("Ctrl+Z"),
+        MenuItem::new("Redo").shortcut("Ctrl+Shift+Z"),
+        MenuItem::separator(),
+        MenuItem::new("Delete channel")
+            .icon(IconName::Delete)
+            .tone(ActionTone::Danger),
+    ])
+}
+
+fn help() -> MenubarMenu {
+    MenubarMenu::new("Help").items([
+        MenuItem::new("Keyboard shortcuts").shortcut("?"),
+        MenuItem::new("Documentation").icon(IconName::Help),
+    ])
+}
+
+fn menus(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            column()
+                .gap(tokens::SPACE_6)
+                .child(block(
+                    "Two menus",
+                    row().child(Menubar::new("two").label("Short").menu(file()).menu(help())),
+                    cx,
+                ))
+                .child(block(
+                    "Three menus",
+                    row().child(
+                        Menubar::new("three")
+                            .label("Application")
+                            .menu(file())
+                            .menu(edit())
+                            .menu(help()),
+                    ),
+                    cx,
+                ))
+                .child(block(
+                    "Group label",
+                    row().child(Menubar::new("label").label("Panels").menu(
+                        MenubarMenu::new("View").items([
+                            MenuItem::label("Panels"),
+                            MenuItem::new("Show meters").shortcut("M"),
+                            MenuItem::new("Show routing").shortcut("R"),
+                        ]),
+                    )),
+                    cx,
+                ))
+        },
+        cx,
+    )
 }

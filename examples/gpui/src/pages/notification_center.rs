@@ -1,9 +1,10 @@
+use super::{matrix, still};
 use gpui::{
     AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
 };
 use grid_gpui::{
-    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader,
+    ActiveTheme, Align, AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader,
     BreadcrumbItem, IconName, NotificationCenter, NotificationItem, SidebarItem, SidebarSection, Tone,
     tokens,
 };
@@ -11,6 +12,10 @@ use std::rc::Rc;
 
 const NOW: i64 = 1_700_049_600;
 const DAY: i64 = 86_400;
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -114,4 +119,34 @@ impl Render for Page {
                 ),
         )
     }
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let items: Rc<[NotificationItem]> = Rc::from([
+                NotificationItem::new("1", "Order #4821 shipped", NOW - 6 * 60)
+                    .icon(IconName::LocalShipping)
+                    .body("The package arrives by Thursday."),
+                NotificationItem::new("2", "Payment declined", NOW - 42 * 60)
+                    .icon(IconName::Error)
+                    .tone(Tone::Danger)
+                    .body("Update the payment method."),
+                NotificationItem::new("3", "Report ready", NOW - 9 * DAY)
+                    .icon(IconName::Description)
+                    .read(true)
+                    .body("The November sales report is ready."),
+            ]);
+
+            matrix(&["default", "empty", "loading"], &["end", "start"], cx, |row, column| {
+                let center = NotificationCenter::new(("center", row * 3 + column))
+                    .align(if row == 0 { Align::End } else { Align::Start })
+                    .now(NOW)
+                    .loading(column == 2);
+
+                if column == 0 { center.items(items.clone()) } else { center }.into_any_element()
+            })
+        },
+        cx,
+    )
 }

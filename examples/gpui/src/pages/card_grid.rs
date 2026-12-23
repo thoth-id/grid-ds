@@ -1,4 +1,4 @@
-use super::still;
+use super::{matrix, still};
 use gpui::{AnyElement, AnyView, App, FontWeight, Window, div, prelude::*, px};
 use grid_gpui::{Badge, Card, CardContent, CardGrid, CardHeader, CardTitle, Tone};
 
@@ -25,6 +25,31 @@ fn metric(
             ),
         )
         .into_any_element()
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Widths", view: widths },
+];
+
+fn widths(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["preview"], &["130", "190", "280"], cx, |row, _| {
+                div()
+                    .w(px(600.0))
+                    .child(
+                        CardGrid::new(("widths", row))
+                            .min_width(px([130.0, 190.0, 280.0][row]))
+                            .child(metric("Revenue", "R$ 48.2k", None))
+                            .child(metric("Customers", "1,284", None))
+                            .child(metric("Churn", "2.1%", None))
+                            .child(metric("Open tickets", "37", None)),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

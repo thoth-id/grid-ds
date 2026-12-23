@@ -1,9 +1,9 @@
 use super::menu_shortcuts::{Shortcut, pressed};
 use super::schedule_support::status_line;
-use super::{column, row};
+use super::{column, matrix, row, size, still, tone, variant};
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render,
-    SharedString, Window, div, point, prelude::*, px,
+    AnyView, App, AppContext, Context, ElementId, Entity, FocusHandle, IntoElement, KeyDownEvent,
+    Render, SharedString, Window, div, point, prelude::*, px,
 };
 use grid_gpui::{
     ActionTone, ActiveTheme, Button, ButtonVariant, IconButton, IconName, Menu, MenuContext,
@@ -13,6 +13,12 @@ use grid_gpui::{
 const EDIT: Shortcut = Shortcut::secondary("e");
 const DUPLICATE: Shortcut = Shortcut::secondary("d");
 const BINDINGS: [(Shortcut, &str); 2] = [(EDIT, "Edit"), (DUPLICATE, "Duplicate")];
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Variants", view: variants },
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "Items", view: items },
+];
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     let area_menu = MenuHandle::new(cx);
@@ -188,4 +194,89 @@ impl Render for Page {
                     .child(column().flex_1().child(area).child(invoice)),
             )
     }
+}
+
+fn specimen_items() -> [MenuItem; 4] {
+    [
+        MenuItem::new("Edit").shortcut("E"),
+        MenuItem::new("Duplicate").shortcut("D"),
+        MenuItem::separator(),
+        MenuItem::new("Delete").tone(ActionTone::Danger),
+    ]
+}
+
+fn actions_button(id: impl Into<ElementId>) -> Button {
+    Button::new(id, "Actions").trailing_icon(IconName::ArrowDropDown)
+}
+
+fn variants(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["primary", "secondary", "ghost"], &["neutral", "danger"], cx, |row, column| {
+                let id = row * 3 + column;
+
+                Menu::new(("variant", id))
+                    .trigger(
+                        actions_button(("variant-button", id))
+                            .variant(variant(column))
+                            .tone(tone(row)),
+                    )
+                    .label("Actions")
+                    .items(specimen_items())
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &["label", "icon"], cx, |row, column| {
+                let id = row * 3 + column;
+                let menu = Menu::new(("size", id)).items(specimen_items());
+
+                if row == 0 {
+                    menu.trigger(actions_button(("size-button", id)).size(size(column)))
+                        .label("Actions")
+                } else {
+                    let button =
+                        IconButton::new(("size-icon", id), "More actions", IconName::MoreVert);
+
+                    menu.trigger(button.size(size(column))).label("More actions")
+                }
+                .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn items(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, _| {
+            let menu = |id: &'static str, button: &'static str, label: &'static str| {
+                Menu::new(id)
+                    .trigger(Button::new(button, label).trailing_icon(IconName::ArrowDropDown))
+                    .label(label)
+            };
+
+            row()
+                .items_start()
+                .child(menu("icons", "icons-button", "Icons and shortcuts").items([
+                    MenuItem::new("Open").icon(IconName::Folder),
+                    MenuItem::new("Rename").icon(IconName::Edit).shortcut("F2"),
+                    MenuItem::new("Download").icon(IconName::Download),
+                ]))
+                .child(menu("labels", "labels-button", "Labels, disabled and danger").items([
+                    MenuItem::label("Selection"),
+                    MenuItem::new("Copy"),
+                    MenuItem::new("Paste").disabled(true),
+                    MenuItem::separator(),
+                    MenuItem::new("Delete").tone(ActionTone::Danger),
+                ]))
+        },
+        cx,
+    )
 }

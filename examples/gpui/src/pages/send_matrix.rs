@@ -1,6 +1,6 @@
-use super::bar_chart::caption;
 use super::knob::{Bench, bench};
 use super::meter::levels;
+use super::{caption, column, still};
 use gpui::{AnyView, App, Div, Entity, IntoElement, Window, div, prelude::*, px};
 use grid_gpui::{
     IconName, SendCell, SendColumn, SendControl, SendMatrix, SendRow, SendValues, Size, Toggle,
@@ -121,6 +121,11 @@ fn section(text: &'static str, matrix: SendMatrix, cx: &App) -> Div {
     div().child(caption(text, cx)).child(matrix)
 }
 
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Controls", view: controls },
+    super::Tab { label: "States", view: states },
+];
+
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
         |page, handle, window, cx| {
@@ -137,6 +142,100 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 .child(section(
                     "Knob sends, one column hidden.",
                     matrix("compact-mixer", "Compact mixer sends", SendControl::Knob, &["chat"], false, page, handle, window),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+const SPECIMEN_SOURCES: [(&str, &str, IconName, &str, f32); 3] = [
+    ("mic", "Mic", IconName::Mic, "Shure SM7B", -18.0),
+    ("system", "System", IconName::DesktopWindows, "All other apps", -26.0),
+    ("music", "Music", IconName::MusicNote, "Spotify", -34.0),
+];
+
+/// A static matrix of three sources and the three mixes, with the sends of the React specimens.
+fn specimen(
+    id: &'static str,
+    label: &'static str,
+    control: SendControl,
+    muted: Option<&'static str>,
+    hidden: Option<&'static str>,
+    has_master: bool,
+) -> SendMatrix {
+    let mut values = SendValues::new();
+
+    for (i, (row, ..)) in SPECIMEN_SOURCES.iter().enumerate() {
+        for (j, (column, ..)) in MIXES.iter().enumerate() {
+            values.set(
+                *row,
+                *column,
+                SendCell {
+                    level: [80.0, 55.0, 100.0, 30.0, 65.0, 45.0][(i + j * 2) % 6],
+                    on: (i + j) % 4 != 3,
+                },
+            );
+        }
+    }
+
+    SendMatrix::new(id, label)
+        .control(control)
+        .rows(SPECIMEN_SOURCES.iter().map(|(id, label, icon, description, level)| {
+            SendRow::new(*id, *label)
+                .icon(*icon)
+                .description(*description)
+                .level(*level)
+                .muted(muted == Some(*id))
+        }))
+        .columns(MIXES.iter().map(|(id, label, icon, description)| {
+            SendColumn::new(*id, *label)
+                .icon(*icon)
+                .description(*description)
+                .hidden(hidden == Some(*id))
+        }))
+        .value(values)
+        .when(has_master, |matrix| {
+            matrix.master([("personal", 90.0), ("chat", 70.0), ("stream", 100.0)])
+        })
+}
+
+fn controls(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            column()
+                .child(section(
+                    "Fader",
+                    specimen("fader", "Fader sends", SendControl::Fader, None, None, true),
+                    cx,
+                ))
+                .child(section(
+                    "Knob",
+                    specimen("knob", "Knob sends", SendControl::Knob, None, None, true),
+                    cx,
+                ))
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            column()
+                .child(section(
+                    "Muted row",
+                    specimen("muted", "Muted row sends", SendControl::Fader, Some("system"), None, true),
+                    cx,
+                ))
+                .child(section(
+                    "Hidden column",
+                    specimen("hidden", "Hidden column sends", SendControl::Fader, None, Some("chat"), true),
+                    cx,
+                ))
+                .child(section(
+                    "Without master",
+                    specimen("no-master", "Sends without master", SendControl::Fader, None, None, false),
                     cx,
                 ))
         },

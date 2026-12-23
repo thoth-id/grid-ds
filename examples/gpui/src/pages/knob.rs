@@ -1,5 +1,4 @@
-use super::bar_chart::caption;
-use super::column;
+use super::{caption, column, matrix, still};
 use gpui::{
     AnyView, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
@@ -77,6 +76,11 @@ fn pan(value: f32) -> SharedString {
         side => format!("R{side}").into(),
     }
 }
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
@@ -156,6 +160,52 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                             cx,
                         )),
                 )
+        },
+        cx,
+    )
+}
+
+fn size(index: usize) -> KnobSize {
+    [KnobSize::Sm, KnobSize::Md, KnobSize::Lg][index]
+}
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &["stack", "inline"], cx, |row, column| {
+                Knob::new(("size", row * 3 + column))
+                    .label("Gain")
+                    .size(size(column))
+                    .layout(if row == 0 { KnobLayout::Stack } else { KnobLayout::Inline })
+                    .value(40.0)
+                    .format(percent)
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "bipolar", "no value", "disabled"], &["sm", "md", "lg"], cx, |row, state| {
+                let knob = Knob::new(("state", row * 4 + state)).size(size(row));
+
+                match state {
+                    1 => knob
+                        .label("Pan")
+                        .bipolar(true)
+                        .min(-100.0)
+                        .max(100.0)
+                        .value(-30.0)
+                        .format(pan),
+                    2 => knob.label("Gain").value(40.0).format(percent).show_value(false),
+                    3 => knob.label("Gain").value(40.0).format(percent).disabled(true),
+                    _ => knob.label("Gain").value(40.0).format(percent),
+                }
+                .into_any_element()
+            })
         },
         cx,
     )

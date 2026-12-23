@@ -1,11 +1,88 @@
-use super::is_still;
+use super::{is_still, still};
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
+    AnyView, App, AppContext, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*,
+    px,
 };
 use grid_gpui::{
-    FlowAlign, FlowColumn, FlowEdge, FlowEdgeStyle, FlowGraph, FlowLegendItem, FlowNode, FlowTone,
+    ActiveTheme, FlowAlign, FlowColumn, FlowEdge, FlowEdgeStyle, FlowGraph, FlowLegendItem, FlowNode, FlowTone,
     IconName, SegmentedControl, SegmentedControlItem,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Edges", view: edges },
+    super::Tab { label: "Tones", view: tones },
+];
+
+fn frame(height: f32, id: &'static str, nodes: Vec<FlowNode>, edges: Vec<FlowEdge>, cx: &App) -> Div {
+    div()
+        .w(px(640.0))
+        .h(px(height))
+        .overflow_hidden()
+        .border_1()
+        .border_color(cx.theme().colors.line)
+        .child(
+            FlowGraph::new(id)
+                .columns([FlowColumn::new("a", "Source"), FlowColumn::new("b", "Target")])
+                .nodes(nodes)
+                .edges(edges)
+                .still(is_still()),
+        )
+}
+
+fn edges(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let styles = [
+                ("Solid", FlowEdgeStyle::Solid),
+                ("Dashed", FlowEdgeStyle::Dashed),
+                ("Dotted", FlowEdgeStyle::Dotted),
+                ("Dash dot", FlowEdgeStyle::DashDot),
+                ("Animated", FlowEdgeStyle::Solid),
+            ];
+            let mut nodes = Vec::new();
+            let mut lines = Vec::new();
+
+            for (index, (title, style)) in styles.into_iter().enumerate() {
+                nodes.push(FlowNode::new(format!("s{index}"), "a", title));
+                nodes.push(FlowNode::new(format!("t{index}"), "b", format!("Target {}", index + 1)));
+                lines.push(
+                    FlowEdge::new(format!("s{index}"), format!("t{index}"))
+                        .style(style)
+                        .animated(title == "Animated"),
+                );
+            }
+
+            frame(335.0, "edges", nodes, lines, cx)
+        },
+        cx,
+    )
+}
+
+fn tones(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let tones = [
+                ("Ink", FlowTone::Ink),
+                ("Quiet", FlowTone::Quiet),
+                ("Muted", FlowTone::Muted),
+                ("Success", FlowTone::Success),
+                ("Warning", FlowTone::Warning),
+                ("Danger", FlowTone::Danger),
+            ];
+            let mut nodes = Vec::new();
+            let mut lines = Vec::new();
+
+            for (index, (title, tone)) in tones.into_iter().enumerate() {
+                nodes.push(FlowNode::new(format!("s{index}"), "a", title).tone(tone));
+                nodes.push(FlowNode::new(format!("t{index}"), "b", format!("Target {}", index + 1)));
+                lines.push(FlowEdge::new(format!("s{index}"), format!("t{index}")).tone(tone));
+            }
+
+            frame(395.0, "tones", nodes, lines, cx)
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

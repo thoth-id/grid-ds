@@ -1,5 +1,7 @@
-use gpui::{AnyView, App, AppContext, Context, Div, IntoElement, Render, Window, div, prelude::*};
-use grid_gpui::tokens;
+use gpui::{
+    AnyElement, AnyView, App, AppContext, Context, Div, IntoElement, Render, Window, div, prelude::*, px,
+};
+use grid_gpui::{ActionTone, ActiveTheme, ButtonVariant, Size, StyledExt, tokens};
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
@@ -9,6 +11,14 @@ pub struct Page {
     /// Width and height of the screenshot.
     pub size: (f32, f32),
     pub view: fn(&mut Window, &mut App) -> AnyView,
+    /// Tabs after "Overview" in the single page gallery.
+    pub tabs: &'static [Tab],
+}
+
+/// A tab of a component section, such as "Variants" or "Sizes".
+pub struct Tab {
+    pub label: &'static str,
+    pub view: fn(&mut Window, &mut App) -> AnyView,
 }
 
 mod example_shortcuts;
@@ -17,7 +27,8 @@ mod schedule_support;
 
 pub use example_shortcuts::bind as bind_shortcuts;
 
-/// One line per component: the module name and the screenshot size.
+/// One line per component: the module name and the screenshot size. Each module exports `view` and
+/// `pub const TABS: &[super::Tab]` (empty when the section has only the Overview tab).
 macro_rules! pages {
     ($($name:ident $width:literal $height:literal,)*) => {
         $(mod $name;)*
@@ -27,6 +38,7 @@ macro_rules! pages {
                 name: stringify!($name),
                 size: ($width, $height),
                 view: $name::view,
+                tabs: $name::TABS,
             },)*
         ];
     };
@@ -193,4 +205,126 @@ pub fn row() -> Div {
 
 pub fn column() -> Div {
     div().flex().flex_col().gap(tokens::SPACE_3)
+}
+
+/// A small muted line over a specimen.
+pub fn caption(text: &'static str, cx: &App) -> Div {
+    div()
+        .mb(px(8.0))
+        .text_color(cx.theme().colors.ink_muted)
+        .text_size(px(12.0))
+        .line_height(px(16.0))
+        .child(text)
+}
+
+/// A caption over its content, stacked.
+pub fn block(label: &'static str, child: impl IntoElement, cx: &App) -> Div {
+    div().flex().flex_col().child(caption(label, cx)).child(child)
+}
+
+/// A caption over its content, without the flex column.
+pub fn labelled(text: &'static str, child: impl IntoElement, cx: &App) -> Div {
+    div().child(caption(text, cx)).child(child)
+}
+
+/// A caption over a row that holds the content.
+pub fn row_block(text: &'static str, child: impl IntoElement, cx: &App) -> Div {
+    div().child(caption(text, cx)).child(row().child(child))
+}
+
+/// A caption over a row of specimens.
+pub fn captioned(caption: &'static str, cx: &App, children: impl IntoIterator<Item = AnyElement>) -> Div {
+    column()
+        .gap(tokens::SPACE_2)
+        .child(
+            div()
+                .text_style(tokens::TEXT_CAPTION)
+                .text_color(cx.theme().colors.ink_muted)
+                .child(caption),
+        )
+        .child(row().children(children))
+}
+
+/// The specimen blocks, one under the other.
+pub fn stack() -> Div {
+    div().flex().flex_col().gap(tokens::SPACE_6)
+}
+
+/// Returns a 390 by 588 phone: the sheets open inside it.
+pub fn phone(cx: &App) -> Div {
+    let colors = &cx.theme().colors;
+
+    div()
+        .relative()
+        .flex_none()
+        .w(px(390.0))
+        .h(px(588.0))
+        .border_1()
+        .border_color(colors.line)
+        .bg(colors.bg)
+        .overflow_hidden()
+}
+
+/// A group of options placed under its label: they get the 2px that are left.
+pub fn spaced(group: impl IntoElement) -> Div {
+    div().mt(px(2.0)).child(group)
+}
+
+/// A button variant by column index: primary, secondary, ghost.
+pub fn variant(index: usize) -> ButtonVariant {
+    match index {
+        0 => ButtonVariant::Primary,
+        1 => ButtonVariant::Secondary,
+        _ => ButtonVariant::Ghost,
+    }
+}
+
+/// A tone by row index: neutral, danger.
+pub fn tone(index: usize) -> ActionTone {
+    if index == 0 { ActionTone::Neutral } else { ActionTone::Danger }
+}
+
+/// A size by index: sm, md, lg.
+pub fn size(index: usize) -> Size {
+    [Size::Sm, Size::Md, Size::Lg][index]
+}
+
+/// A table with the column labels on top and the row labels on the left. `cell` gets the row
+/// and the column.
+pub fn matrix(
+    cols: &[&str],
+    rows: &[&str],
+    cx: &App,
+    cell: impl Fn(usize, usize) -> AnyElement,
+) -> Div {
+    let muted = cx.theme().colors.ink_muted;
+    let label = |text: &str| {
+        div()
+            .py(tokens::SPACE_2)
+            .pr(tokens::SPACE_4)
+            .flex()
+            .items_center()
+            .text_style(tokens::TEXT_CAPTION)
+            .text_color(muted)
+            .child(text.to_string())
+    };
+    let header = std::iter::once(div().into_any_element())
+        .chain(cols.iter().map(|col| label(col).into_any_element()));
+    let cell = &cell;
+    let body = rows.iter().enumerate().flat_map(|(row, name)| {
+        std::iter::once(label(name).into_any_element()).chain((0..cols.len()).map(move |col| {
+            div()
+                .py(tokens::SPACE_2)
+                .pr(tokens::SPACE_4)
+                .flex()
+                .items_center()
+                .child(cell(row, col))
+                .into_any_element()
+        }))
+    });
+
+    div()
+        .grid()
+        .grid_cols_max_content(cols.len() as u16 + 1)
+        .children(header.chain(body))
 }

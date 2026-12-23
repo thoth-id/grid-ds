@@ -1,5 +1,11 @@
+use super::{matrix, still};
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
 use grid_gpui::{FileProgress, InputFile, PickedFile, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -85,4 +91,53 @@ impl Render for Page {
                     .value([PickedFile::new("Signed-contract.pdf", 512 * 1024)]),
             )
     }
+}
+
+const FILLED: [&str; 2] = ["empty", "filled"];
+const STATES: [&str; 4] = ["default", "error", "locked", "disabled"];
+
+fn proposal(filled: bool) -> Vec<PickedFile> {
+    if filled {
+        vec![PickedFile::new("Proposal.pdf", 860 * 1024)]
+    } else {
+        Vec::new()
+    }
+}
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&FILLED, &["dropzone", "button"], cx, |layout, fill| {
+                div()
+                    .w(px(300.0))
+                    .child(
+                        InputFile::new(("layout", layout * 2 + fill))
+                            .button(layout == 1)
+                            .value(proposal(fill == 1)),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&FILLED, &STATES, cx, |state, fill| {
+                div()
+                    .w(px(300.0))
+                    .child(
+                        InputFile::new(("state", state * 2 + fill))
+                            .value(proposal(fill == 1))
+                            .when(state == 1, |file| file.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3),
+                    )
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
 }

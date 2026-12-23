@@ -1,7 +1,13 @@
+use super::matrix;
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px,
+    AnyView, App, AppContext, Context, Div, Entity, IntoElement, Render, Window, div, prelude::*, px,
 };
 use grid_gpui::{InputNumber, InputState, Language, Size, tokens};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page::new(window, cx)).into()
@@ -80,4 +86,71 @@ impl Render for Page {
                     .min(1.0),
             )
     }
+}
+
+struct Specimen {
+    inputs: Vec<Entity<InputState>>,
+    draw: fn(&[Entity<InputState>], &App) -> Div,
+}
+
+impl Render for Specimen {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        (self.draw)(&self.inputs, cx)
+    }
+}
+
+const FILLED: [&str; 2] = ["empty", "filled"];
+
+fn inputs(values: Vec<Option<f64>>, window: &mut Window, cx: &mut Context<Specimen>) -> Vec<Entity<InputState>> {
+    values
+        .into_iter()
+        .map(|value| {
+            cx.new(|cx| {
+                let mut state = InputState::new(window, cx);
+
+                state.set_number(value, window, cx);
+                state
+            })
+        })
+        .collect()
+}
+
+fn sizes(window: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|cx| Specimen {
+        inputs: inputs(vec![Some(12.0); 9], window, cx),
+        draw: |inputs, cx| {
+            matrix(&["sm", "md", "lg"], &["plain", "prefix", "suffix"], cx, |affix, size| {
+                div()
+                    .w(px(200.0))
+                    .child(
+                        InputNumber::new(("size", affix * 3 + size), &inputs[affix * 3 + size])
+                            .size([Size::Sm, Size::Md, Size::Lg][size])
+                            .when(affix == 1, |input| input.prefix("R$"))
+                            .when(affix == 2, |input| input.suffix("%")),
+                    )
+                    .into_any_element()
+            })
+        },
+    })
+    .into()
+}
+
+fn states(window: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|cx| Specimen {
+        inputs: inputs([None, Some(12.0)].repeat(4), window, cx),
+        draw: |inputs, cx| {
+            matrix(&FILLED, &["default", "error", "locked", "disabled"], cx, |state, fill| {
+                div()
+                    .w(px(200.0))
+                    .child(
+                        InputNumber::new(("state", state * 2 + fill), &inputs[state * 2 + fill])
+                            .when(state == 1, |input| input.error("Something is wrong."))
+                            .locked(state == 2)
+                            .disabled(state == 3),
+                    )
+                    .into_any_element()
+            })
+        },
+    })
+    .into()
 }

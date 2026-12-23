@@ -1,4 +1,4 @@
-use super::{column, row};
+use super::{block, column, phone, row};
 use gpui::{
     AnyView, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render, Window, div,
     prelude::*, px,
@@ -7,6 +7,11 @@ use grid_gpui::{
     ActiveTheme, BottomSheet, Button, ButtonVariant, Icon, IconName, Input, InputState, List,
     ListLeading, ListRow, OpenHandle, Snap, close_dialog,
 };
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Snaps", view: snaps },
+    super::Tab { label: "Options", view: options },
+];
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page::new(window, cx)).into()
@@ -30,21 +35,6 @@ impl Page {
             message: cx.new(|cx| InputState::new(window, cx)),
         }
     }
-}
-
-/// Returns a 390 by 588 phone: the sheets open inside it.
-fn phone(cx: &App) -> Div {
-    let colors = &cx.theme().colors;
-
-    div()
-        .relative()
-        .flex_none()
-        .w(px(390.0))
-        .h(px(588.0))
-        .border_1()
-        .border_color(colors.line)
-        .bg(colors.bg)
-        .overflow_hidden()
 }
 
 fn back(title: &'static str, text: &'static str, muted: gpui::Hsla) -> Div {
@@ -121,6 +111,104 @@ impl Render for Page {
                                     .on_click(|_, window, cx| close_dialog(window, cx)),
                             ),
                     ),
+            )
+    }
+}
+
+struct Specimen {
+    handles: [OpenHandle; 3],
+    options: bool,
+}
+
+fn snaps(_window: &mut Window, cx: &mut App) -> AnyView {
+    specimen(false, cx)
+}
+
+fn options(_window: &mut Window, cx: &mut App) -> AnyView {
+    specimen(true, cx)
+}
+
+fn specimen(options: bool, cx: &mut App) -> AnyView {
+    cx.new(|cx| Specimen {
+        handles: [OpenHandle::new(cx), OpenHandle::new(cx), OpenHandle::new(cx)],
+        options,
+    })
+    .into()
+}
+
+impl Specimen {
+    /// A 390 by 420 phone with the button that opens its sheet.
+    fn phone(&self, index: usize, caption: &'static str, sheet: BottomSheet, cx: &App) -> Div {
+        let colors = &cx.theme().colors;
+        let handle = self.handles[index].clone();
+        let sheet = sheet
+            .contained(true)
+            .padded(true)
+            .handle(&self.handles[index])
+            .child("Pick a time for delivery. Orders placed before noon arrive today.");
+
+        block(
+            caption,
+            div()
+                .relative()
+                .flex_none()
+                .w(px(390.0))
+                .h(px(420.0))
+                .border_1()
+                .border_color(colors.line)
+                .bg(colors.bg)
+                .overflow_hidden()
+                .child(
+                    back("Checkout", "Delivery in 35 to 45 minutes.", colors.ink_muted).child(
+                        Button::new(("open", index), "Choose a time")
+                            .on_click(move |_, window, cx| handle.open(window, cx)),
+                    ),
+                )
+                .child(sheet),
+            cx,
+        )
+    }
+}
+
+impl Render for Specimen {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let sheet = |id: &'static str| BottomSheet::new(id, "Delivery time");
+        let cells = if self.options {
+            [
+                ("Padded", sheet("padded").snap_points([Snap::Percent(50.0)])),
+                (
+                    "No close button",
+                    sheet("no-close")
+                        .show_close(false)
+                        .snap_points([Snap::Percent(50.0)]),
+                ),
+                (
+                    "With footer",
+                    sheet("footer").snap_points([Snap::Percent(50.0)]).footer(
+                        Button::new("confirm", "Confirm time")
+                            .variant(ButtonVariant::Primary)
+                            .on_click(|_, window, cx| close_dialog(window, cx)),
+                    ),
+                ),
+            ]
+        } else {
+            [
+                ("Half", sheet("half").snap_points([Snap::Percent(50.0)])),
+                (
+                    "Two snaps",
+                    sheet("two").snap_points([Snap::Percent(40.0), Snap::Percent(90.0)]),
+                ),
+                ("Full", sheet("full").snap_points([Snap::Percent(90.0)])),
+            ]
+        };
+
+        row()
+            .items_start()
+            .children(
+                cells
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, (caption, sheet))| self.phone(index, caption, sheet, cx)),
             )
     }
 }

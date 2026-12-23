@@ -1,3 +1,4 @@
+use super::{captioned, row};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*,
     px,
@@ -47,6 +48,119 @@ fn task(id: &'static str, label: &'static str, tone: Tone, status: &'static str)
 
 fn widget(id: &'static str, label: &'static str, value: &'static str) -> Widget {
     Widget { id, label, value }
+}
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Layouts", view: layouts },
+    super::Tab { label: "States", view: states },
+];
+
+#[derive(Clone)]
+struct Step {
+    id: &'static str,
+    label: &'static str,
+}
+
+/// One list of a specimen tab.
+struct Spec {
+    caption: &'static str,
+    width: f32,
+    layout: SortableLayout,
+    handle: bool,
+    disabled: bool,
+    lock_done: bool,
+}
+
+const fn spec(caption: &'static str, width: f32, layout: SortableLayout) -> Spec {
+    Spec {
+        caption,
+        width,
+        layout,
+        handle: false,
+        disabled: false,
+        lock_done: false,
+    }
+}
+
+const LAYOUTS: &[Spec] = &[
+    spec("Vertical", 260.0, SortableLayout::Vertical),
+    spec("Horizontal", 560.0, SortableLayout::Horizontal),
+    spec("Grid", 340.0, SortableLayout::Grid),
+];
+
+const STATES: &[Spec] = &[
+    spec("Default", 260.0, SortableLayout::Vertical),
+    Spec { handle: true, ..spec("Drag handle", 260.0, SortableLayout::Vertical) },
+    Spec { handle: true, lock_done: true, ..spec("Locked: Done", 260.0, SortableLayout::Vertical) },
+    Spec { disabled: true, ..spec("Disabled", 260.0, SortableLayout::Vertical) },
+];
+
+fn layouts(_window: &mut Window, cx: &mut App) -> AnyView {
+    lists("layout", LAYOUTS, cx)
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    lists("state", STATES, cx)
+}
+
+fn lists(prefix: &'static str, specs: &'static [Spec], cx: &mut App) -> AnyView {
+    let steps = vec![
+        Step { id: "backlog", label: "Backlog" },
+        Step { id: "progress", label: "In progress" },
+        Step { id: "review", label: "In review" },
+        Step { id: "done", label: "Done" },
+    ];
+
+    cx.new(|_| Lists {
+        prefix,
+        specs,
+        items: specs.iter().map(|_| steps.clone()).collect(),
+    })
+    .into()
+}
+
+/// The specimen lists of a tab, each with the order it was dragged to.
+struct Lists {
+    prefix: &'static str,
+    specs: &'static [Spec],
+    items: Vec<Vec<Step>>,
+}
+
+impl Render for Lists {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let page = cx.entity();
+        let prefix = self.prefix;
+
+        row().children(self.specs.iter().enumerate().map(|(index, spec)| {
+            let page = page.clone();
+            let sortable = Sortable::new((prefix, index), |step: &Step| step.id.into())
+                .label(spec.caption)
+                .layout(spec.layout)
+                .handle(spec.handle)
+                .disabled(spec.disabled)
+                .items(self.items[index].clone())
+                .item_label(|step| step.label.into())
+                .on_items_change(move |items, _, cx| {
+                    page.update(cx, |page, cx| {
+                        page.items[index] = items;
+                        cx.notify();
+                    })
+                })
+                .render_item(|step, _, _| div().child(step.label).into_any_element());
+            let sortable = if spec.layout == SortableLayout::Grid {
+                sortable.min_width(px(150.0))
+            } else {
+                sortable
+            };
+            let sortable = if spec.lock_done {
+                sortable.locked(|step| step.id == "done")
+            } else {
+                sortable
+            };
+
+            captioned(spec.caption, cx, [div().w(px(spec.width)).child(sortable).into_any_element()])
+        }))
+    }
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

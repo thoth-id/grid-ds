@@ -1,6 +1,47 @@
-use super::row;
+use super::{matrix, row, size, still};
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*};
 use grid_gpui::{IconName, Size, Toggle};
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "Sizes", view: sizes },
+    super::Tab { label: "States", view: states },
+];
+
+fn sizes(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["sm", "md", "lg"], &["off", "on", "icon"], cx, |row, col| {
+                if row == 2 {
+                    Toggle::new(("size", row * 3 + col), "Compact list")
+                        .icon(IconName::Menu)
+                        .icon_only(true)
+                        .size(size(col))
+                        .into_any_element()
+                } else {
+                    Toggle::new(("size", row * 3 + col), "Archived")
+                        .size(size(col))
+                        .pressed(row == 1)
+                        .into_any_element()
+                }
+            })
+        },
+        cx,
+    )
+}
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["off", "on", "disabled"], &["text", "icon"], cx, |row, col| {
+                let (id, label) = (("state", row * 3 + col), if row == 0 { "Archived" } else { "Compact list" });
+                let toggle = Toggle::new(id, label).pressed(col == 1).disabled(col == 2);
+
+                if row == 1 { toggle.icon(IconName::Menu).icon_only(true) } else { toggle }.into_any_element()
+            })
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {

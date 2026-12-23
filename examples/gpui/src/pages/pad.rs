@@ -1,7 +1,7 @@
-use super::bar_chart::caption;
 use super::knob::{Bench, bench};
 use super::example_shortcuts::PAD;
-use gpui::{AnyView, App, Window, div, prelude::*, px};
+use super::{caption, matrix, row_block, stack, still};
+use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px};
 use grid_gpui::{IconName, Pad, PadGrid, ShortcutsExt, tokens};
 
 const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
@@ -10,6 +10,62 @@ const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
     ("rimshot", "Rimshot", "E", "0:02", IconName::GraphicEq, false),
     ("airhorn", "Air horn", "R", "0:03", IconName::Campaign, true),
 ];
+
+pub const TABS: &[super::Tab] = &[
+    super::Tab { label: "States", view: states },
+    super::Tab { label: "Grids", view: grids },
+];
+
+fn states(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            matrix(&["default", "selected", "active", "disabled"], &["plain", "shortcut"], cx, |row, col| {
+                let pad = Pad::new(("state", row * 4 + col), "Applause")
+                    .icon(IconName::VolumeUp)
+                    .selected(col == 1)
+                    .active(col == 2)
+                    .progress(if col == 2 { 42.0 } else { 0.0 })
+                    .disabled(col == 3)
+                    .on_trigger(|_, _| {});
+                let pad = if row == 1 { pad.shortcut("Q").meta("0:06") } else { pad };
+
+                div()
+                    .w(px(170.0))
+                    .child(PadGrid::new(("sample", row * 4 + col), "Sample").min_width(150.0).pads([pad]))
+                    .into_any_element()
+            })
+        },
+        cx,
+    )
+}
+
+fn grids(_window: &mut Window, cx: &mut App) -> AnyView {
+    still(
+        |_, cx| {
+            let names = ["Intro", "Interview", "Screen share", "Break", "Outro", "Q and A"];
+
+            [("Min width 120", 120.0), ("Min width 200", 200.0)].iter().enumerate().fold(
+                stack(),
+                |stack, (grid, (text, min_width))| {
+                    stack.child(row_block(
+                        text,
+                        div().w(px(640.0)).child(
+                            PadGrid::new(("scenes", grid), "Scenes").min_width(*min_width).pads(
+                                names.iter().enumerate().map(|(index, name)| {
+                                    Pad::new(("scene", grid * 10 + index), *name)
+                                        .icon(IconName::Videocam)
+                                        .on_trigger(|_, _| {})
+                                }),
+                            ),
+                        ),
+                        cx,
+                    ))
+                },
+            )
+        },
+        cx,
+    )
+}
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(

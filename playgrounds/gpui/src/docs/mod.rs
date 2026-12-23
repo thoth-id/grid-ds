@@ -7,11 +7,13 @@ mod badge;
 mod banner;
 mod bar_chart;
 mod button;
+mod calendar;
 mod channel_strip;
 mod chat_composer;
 mod chat_message;
 mod chat_thread;
 mod code_block;
+mod code_editor;
 mod confirm;
 mod data_list;
 mod day_view;
@@ -19,10 +21,30 @@ mod dialog;
 mod download_button;
 mod empty_state;
 mod fader;
+mod field;
+mod field_rows;
 mod flow_graph;
+mod form;
 mod group;
 mod hold_button;
 mod icon_button;
+mod input;
+mod input_checkbox;
+mod input_color;
+mod input_combobox;
+mod input_date;
+mod input_date_range;
+mod input_file;
+mod input_mask;
+mod input_multi_select;
+mod input_number;
+mod input_otp;
+mod input_photo;
+mod input_radio;
+mod input_select;
+mod input_slider;
+mod input_switch;
+mod input_time;
 mod kanban;
 mod knob;
 mod line_chart;
@@ -161,11 +183,13 @@ pub const DOCS: &[Doc] = &[
     banner::DOC,
     bar_chart::DOC,
     button::DOC,
+    calendar::DOC,
     channel_strip::DOC,
     chat_composer::DOC,
     chat_message::DOC,
     chat_thread::DOC,
     code_block::DOC,
+    code_editor::DOC,
     confirm::DOC,
     data_list::DOC,
     day_view::DOC,
@@ -173,10 +197,29 @@ pub const DOCS: &[Doc] = &[
     download_button::DOC,
     empty_state::DOC,
     fader::DOC,
+    field::DOC,
     flow_graph::DOC,
+    form::DOC,
     group::DOC,
     hold_button::DOC,
     icon_button::DOC,
+    input::DOC,
+    input_checkbox::DOC,
+    input_color::DOC,
+    input_combobox::DOC,
+    input_date::DOC,
+    input_date_range::DOC,
+    input_file::DOC,
+    input_mask::DOC,
+    input_multi_select::DOC,
+    input_number::DOC,
+    input_otp::DOC,
+    input_photo::DOC,
+    input_radio::DOC,
+    input_select::DOC,
+    input_slider::DOC,
+    input_switch::DOC,
+    input_time::DOC,
     kanban::DOC,
     knob::DOC,
     line_chart::DOC,

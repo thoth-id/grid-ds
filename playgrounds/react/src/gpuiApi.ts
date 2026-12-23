@@ -157,6 +157,23 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Calendar: {
+    api: [
+      {
+        name: "Calendar",
+        note: "Made with Calendar::new(id). The app keeps the day as a Date.",
+        rows: [
+          { name: "locale", text: "Language of the month and weekday names.", types: ["Language"] },
+          { name: "max", text: "Last day that can be picked.", types: ["Date"] },
+          { name: "min", text: "First day that can be picked.", types: ["Date"] },
+          { name: "on_value_change", text: "Runs with the day picked.", types: ["Fn(&Date, &mut Window, &mut App)"] },
+          { name: "today", text: "The day marked as today. Defaults to the UTC date.", types: ["Date"] },
+          { def: "None", name: "value", text: "The picked day.", types: ["Option<Date>"] },
+          { def: "Weekday::Sunday", name: "week_start", text: "First column of the grid.", types: ["Weekday"] },
+        ]
+      },
+    ]
+  },
   ChannelStrip: {
     api: [
       {
@@ -302,6 +319,28 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "max_height", text: "Height past which the code scrolls.", types: ["Pixels"] },
           { name: "title", text: "The file name. It also names the code for screen readers.", types: ["impl Into<SharedString>"] },
           { def: "false", name: "wrap", text: "Wraps long lines instead of scrolling sideways.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  CodeEditor: {
+    api: [
+      {
+        name: "CodeEditor",
+        note: "Made with CodeEditor::new(id, &state), after CodeEditor::state(value, window, cx). Read the text with state.read(cx).value().",
+        rows: [
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { name: "title", text: "File name in the head.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "error_line", text: "Line, from 1, marked as wrong.", types: ["usize"] },
+          { name: "highlight", text: "Colours byte ranges of the text in neutral tones.", types: ["Fn(&str) -> Vec<(Range<usize>, CodeTone)>"] },
+          { def: "true", name: "copy", text: "Shows the Copy button in the head.", types: ["bool"] },
+          { def: "true", name: "line_numbers", text: "Numbers the lines in a gutter.", types: ["bool"] },
+          { def: "4", name: "min_rows", text: "Lines shown while the text is short.", types: ["usize"] },
+          { def: "1000", name: "max_rows", text: "The field grows up to this many lines, then scrolls.", types: ["usize"] },
+          { def: "false", name: "locked", text: "Readable and copyable, but not editable.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Greyed, with no editing, copying or focus.", types: ["bool"] },
         ]
       },
     ]
@@ -521,6 +560,21 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Field: {
+    api: [
+      {
+        name: "Field",
+        note: "Made with Field::new(), around a control of your own. The form controls build one for themselves.",
+        rows: [
+          { name: "child", text: "The control.", types: ["impl IntoElement"] },
+          { name: "error", text: "Replaces the hint, in the danger colour. It does not change the control.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the control.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the control.", types: ["impl Into<SharedString>"] },
+          { name: "target", text: "The control that takes focus when the label is clicked.", types: ["&FocusHandle"] },
+        ]
+      },
+    ]
+  },
   FlowGraph: {
     api: [
       {
@@ -576,6 +630,69 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Form: {
+    api: [
+      {
+        name: "FormState",
+        note: "An Entity the app creates with FormState::new(). Fields are keyed by a Copy enum of your own.",
+        rows: [
+          { name: "field", text: "Adds a field. Checks and focus follow the order.", types: ["FormField<K>"] },
+          { name: "add_field", text: "Adds a field to a form on screen.", types: ["FormField<K>"] },
+          { name: "add_field_before", text: "Adds a field before another.", types: ["K", "FormField<K>"] },
+          { name: "remove_field", text: "Removes a field.", types: ["K"] },
+          { name: "on_submit", text: "Runs when every field is valid.", types: ["Fn(FormValues<K>, ..) -> Task<Result<(), SubmitError<K>>>"] },
+          { name: "validate", text: "Checks across fields.", types: ["Fn(&FormValues<K>) -> Vec<(K, SharedString)>"] },
+          { def: "300ms", name: "validate_delay", text: "Wait before an async check.", types: ["Duration"] },
+          { name: "set_value", text: "Reports the value of a control the app owns.", types: ["K", "impl Into<FieldValue>"] },
+          { name: "value, values", text: "Reads one value or all.", types: ["K"] },
+          { name: "blur", text: "A control the app owns lost focus.", types: ["K"] },
+          { name: "set_field_error, set_form_error", text: "Shows a message.", types: ["Option<SharedString>"] },
+          { name: "form_error", text: "The message for the whole form, if any.", types: [] },
+          { name: "submit_count", text: "How many times a submit was tried.", types: [] },
+          { name: "error", text: "The message showing under a field.", types: ["K"] },
+          { name: "errors", text: "Every field showing an error, with its label.", types: [] },
+          { name: "submit, reset", text: "Sends the form, or returns it to its first values.", types: [] },
+          { name: "is_submitting, is_dirty, is_checking", text: "State of the form and of an async check.", types: [] },
+          { name: "focus_field", text: "Moves focus to a field.", types: ["K"] },
+        ]
+      },
+      {
+        name: "FormField",
+        note: "FormField::text or number (key, &state), or value(key, initial) for a control the app owns.",
+        rows: [
+          { name: "label", text: "Name in the error summary.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "required", text: "Empty text, no number, false and an empty list fail.", types: ["bool"] },
+          { name: "min_length, max_length", text: "Characters or items.", types: ["usize"] },
+          { name: "min, max", text: "A number, or text such as an ISO date.", types: ["impl Into<Bound>"] },
+          { name: "pattern", text: "A check of the text.", types: ["Fn(&str) -> bool"] },
+          { def: "false", name: "email", text: "Checks an email address.", types: ["bool"] },
+          { name: "mask", text: "Uses the check of a mask.", types: ["&MaskDefinition"] },
+          { name: "message", text: "Replaces the message of a rule.", types: ["Rule", "impl Into<SharedString>"] },
+          { name: "validate", text: "Your own check.", types: ["Fn(&FieldValue, &FormValues<K>) -> Option<SharedString>"] },
+          { name: "validate_async", text: "A check that waits.", types: ["Fn(..) -> Task<Option<SharedString>>"] },
+          { name: "initial", text: "First value, restored by reset.", types: ["impl Into<FieldValue>"] },
+          { name: "focus", text: "What takes focus for a control the app owns.", types: ["&FocusHandle"] },
+        ]
+      },
+      {
+        name: "Form",
+        note: "Form::new(id, &state), the column of fields with the summary of errors. There is no Scope or List.",
+        rows: [
+          { name: "child", text: "A control, a part or anything else.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "Parts",
+        note: "Input, InputEmail, InputMask, InputNumber, InputOtp, InputPassword, InputSearch, InputTel, InputTextArea and InputUrl take .bind(&state, key).",
+        rows: [
+          { name: "FieldError::new", text: "The message under a control the app owns.", types: ["&Entity<FormState<K>>", "K"] },
+          { name: "FormReset::new", text: "Returns every field to its first value. label(..) renames it.", types: ["id", "&Entity<FormState<K>>"] },
+          { name: "FormSubmit::new", text: "The primary button, with a spinner while sending. label(..) renames it.", types: ["id", "&Entity<FormState<K>>"] },
+          { name: "SubmitError::new", text: "What on_submit returns when the server refuses.", types: ["field(key, message)", "form(message)"] },
+        ]
+      },
+    ]
+  },
   Group: {
     api: [
       {
@@ -622,6 +739,573 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "Size::Md", name: "size", text: "Height and width. The density changes what Md means.", types: ["Size"] },
           { def: "ActionTone::Neutral", name: "tone", text: "Danger only for actions that cannot be undone.", types: ["ActionTone"] },
           { def: "ButtonVariant::Secondary", name: "variant", text: "Weight of the action in the view.", types: ["ButtonVariant"] },
+        ]
+      },
+    ]
+  },
+  Input: {
+    api: [
+      {
+        name: "Input",
+        note: "Made with Input::new(id, &state). The app owns the InputState and reads value() from it.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "InputState",
+        note: "Created with InputState::new, or InputState::multi_line for a text area.",
+        rows: [
+          { name: "with_value", text: "Starts with a value.", types: ["impl Into<SharedString>", "&mut Window", "&mut Context<InputState>"] },
+          { name: "set_value", text: "Replaces the text without sending InputEvent::Change.", types: ["impl Into<SharedString>", "&mut Window", "&mut Context<InputState>"] },
+          { name: "value", text: "The text the app uses.", types: [] },
+          { name: "text", text: "What the field shows, with the separators of a mask.", types: [] },
+          { name: "number", text: "The value of an InputNumber, or None while it is empty.", types: [] },
+          { name: "set_number", text: "Sets the number of an InputNumber without sending InputEvent::Change.", types: ["Option<f64>", "&mut Window", "&mut Context<InputState>"] },
+          { name: "is_focused", text: "Whether the field has focus.", types: ["&Window"] },
+          { name: "is_touched", text: "Whether the field has lost focus at least once.", types: [] },
+          { name: "focus", text: "Moves focus to the field.", types: ["&mut Window", "&mut Context<InputState>"] },
+        ]
+      },
+      {
+        name: "InputEmail",
+        note: "Takes the Input methods. InputPassword, InputSearch, InputTextArea and InputUrl do too; InputTextArea has no prefix or suffix.",
+        rows: [
+          { def: "false", name: "multiple", text: "Accepts a list of addresses separated by commas.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "InputTel",
+        note: "Takes the Input methods except prefix and suffix. The value is the digits only.",
+        rows: [
+          { def: "phone", name: "mask", text: "Replaces the Brazilian phone mask.", types: ["impl Into<MaskDefinition>"] },
+          { def: "false", name: "show_country_code", text: "Shows +55 as a fixed prefix.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  InputCheckbox: {
+    api: [
+      {
+        name: "InputCheckbox",
+        note: "Made with InputCheckbox::new(id). There is no hint, error or visible group label: put a group inside a Field. options turns it into a group.",
+        rows: [
+          { def: "false", name: "checked", text: "Checks a single box.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded and not clickable.", types: ["bool"] },
+          { def: "false", name: "indeterminate", text: "Shows the dash. It wins over checked.", types: ["bool"] },
+          { name: "label", text: "Text next to the box. With options it only names the group.", types: ["impl Into<SharedString>"] },
+          { def: "CheckLayout::List", name: "layout", text: "List or joined cells, for a group.", types: ["CheckLayout"] },
+          { def: "false", name: "locked", text: "Keeps focus and the value, and ignores clicks and keys.", types: ["bool"] },
+          { def: "px(180.0)", name: "min_width", text: "Cell width before the cells wrap.", types: ["Pixels"] },
+          { name: "on_checked_change", text: "Runs when a single box changes.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with every checked value of a group.", types: ["Fn(&[SharedString], &mut Window, &mut App)"] },
+          { name: "options", text: "Makes it a group, one box per option.", types: ["impl IntoIterator<Item = InputCheckboxOption>"] },
+          { name: "value", text: "The checked values of a group.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+        ]
+      },
+      {
+        name: "InputCheckboxOption",
+        note: "Made with InputCheckboxOption::new(value, label).",
+        rows: [
+          { name: "description", text: "A short line under the label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Shown, but it cannot be checked.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  InputColor: {
+    api: [
+      {
+        name: "InputColor",
+        note: "Made with InputColor::new(id). The app owns the value.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with the lower case hex while dragging, typing or picking a swatch.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { name: "presets", text: "Swatches under the hue bar, as #rrggbb. Eight fit one row.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+          { def: "#111111", name: "value", text: "The colour, as #rrggbb.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  InputCombobox: {
+    api: [
+      {
+        name: "InputCombobox",
+        note: "Made with InputCombobox::new(id, options). The app keeps the value.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "default_query", text: "The text the box starts with.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { def: "\"No results\"", name: "empty", text: "What the list says when nothing matches.", types: ["impl Into<SharedString>"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with the picked value, and with None when the text is emptied.", types: ["Fn(&Option<SharedString>, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { name: "render_option", text: "Draws an option, such as a masked name. Screen readers still get its label and description.", types: ["Fn(&InputOption, &mut App) -> impl IntoElement"] },
+          { name: "render_value", text: "Draws the chosen value in the closed field. Screen readers still get its label.", types: ["Fn(&InputOption, &mut App) -> impl IntoElement"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+          { def: "None", name: "value", text: "The chosen option.", types: ["Option<impl Into<SharedString>>"] },
+        ]
+      },
+      {
+        name: "InputOption",
+        note: "Made with InputOption::new(value, label).",
+        rows: [
+          { name: "description", text: "A second line in muted ink. It is also searched.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Shown, but it cannot be picked.", types: ["bool"] },
+          { name: "group", text: "Options with the same group are listed together under it.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Before the label, in the list and in the box. IconSource::node takes your own element.", types: ["IconName", "IconSource"] },
+          { name: "keywords", text: "Extra words the search matches, never shown.", types: ["IntoIterator<Item = impl Into<SharedString>>"] },
+        ]
+      },
+    ]
+  },
+  InputDate: {
+    api: [
+      {
+        name: "InputDate",
+        note: "Made with InputDate::new(id). The app keeps the value as a Date.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { name: "locale", text: "Language of the date and of the month and weekday names.", types: ["Language"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "max", text: "Last day that can be picked.", types: ["Date"] },
+          { name: "min", text: "First day that can be picked.", types: ["Date"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with the date, or None when cleared.", types: ["Fn(&Option<Date>, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+          { name: "today", text: "The day marked as today.", types: ["Date"] },
+          { def: "None", name: "value", text: "The picked day.", types: ["Option<Date>"] },
+          { def: "Weekday::Sunday", name: "week_start", text: "First column of the grid.", types: ["Weekday"] },
+        ]
+      },
+    ]
+  },
+  InputDateRange: {
+    api: [
+      {
+        name: "InputDateRange",
+        note: "Made with InputDateRange::new(id). The app keeps the value as a DateRange. A narrow window shows one month.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { name: "locale", text: "Language of the dates and of the month and weekday names.", types: ["Language"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "max", text: "Last day that can be picked.", types: ["Date"] },
+          { name: "min", text: "First day that can be picked.", types: ["Date"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with the period, or None when cleared.", types: ["Fn(&Option<DateRange>, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { name: "presets", text: "Replaces the default ranges beside the months.", types: ["IntoIterator<Item = DateRangePreset>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "true", name: "show_presets", text: "false hides the column of presets.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+          { name: "today", text: "The day marked as today and the end of the default presets. Defaults to the UTC date.", types: ["Date"] },
+          { def: "None", name: "value", text: "The picked period.", types: ["Option<DateRange>"] },
+          { def: "Weekday::Sunday", name: "week_start", text: "First column of the months.", types: ["Weekday"] },
+        ]
+      },
+      {
+        name: "DateRangePreset",
+        note: "An item of presets.",
+        rows: [
+          { name: "new", text: "The text of the preset and its period.", types: ["impl Into<SharedString>", "DateRange"] },
+        ]
+      },
+      {
+        name: "DateRange",
+        note: "The value of the field. DateRange::between(a, b) orders two days.",
+        rows: [
+          { name: "end", text: "Last day.", types: ["Date"] },
+          { name: "start", text: "First day.", types: ["Date"] },
+        ]
+      },
+    ]
+  },
+  InputFile: {
+    api: [
+      {
+        name: "InputFile",
+        note: "Made with InputFile::new(id). The app keeps the files. The system dialog does not filter by accept.",
+        rows: [
+          { name: "accept", text: "Extensions, types and families such as image/*.", types: ["IntoIterator<Item = impl AsRef<str>>"] },
+          { def: "false", name: "button", text: "A compact button with the file name instead of the drop zone.", types: ["bool"] },
+          { name: "default_rejected", text: "Messages of refused files to show at first.", types: ["IntoIterator<Item = impl Into<SharedString>>"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The button keeps focus but browsing, dropping and removing do nothing.", types: ["bool"] },
+          { name: "max_files", text: "Most files with multiple.", types: ["usize"] },
+          { name: "max_size", text: "Largest file, in bytes.", types: ["u64"] },
+          { def: "false", name: "multiple", text: "Holds several files.", types: ["bool"] },
+          { name: "on_value_change", text: "Runs with all the files after one is added or removed.", types: ["Fn(&Vec<PickedFile>, &mut Window, &mut App)"] },
+          { name: "progress", text: "State of the upload of the file with this name.", types: ["impl Into<SharedString>", "FileProgress"] },
+          { name: "value", text: "The files held.", types: ["IntoIterator<Item = PickedFile>"] },
+        ]
+      },
+      {
+        name: "PickedFile",
+        note: "A file the person chose, with the fields name, size and path.",
+        rows: [
+          { name: "new", text: "A file that is not on this computer, such as one already uploaded.", types: ["impl Into<SharedString>", "u64"] },
+          { name: "from_path", text: "The file at a path, or None.", types: ["impl Into<PathBuf>"] },
+        ]
+      },
+      {
+        name: "FileProgress",
+        note: "The state of one upload.",
+        rows: [
+          { name: "done", text: "Shows Uploaded.", types: [] },
+          { name: "failed", text: "Shows Failed.", types: [] },
+          { name: "message", text: "Replaces Uploaded or Failed.", types: ["impl Into<SharedString>"] },
+          { name: "uploading", text: "A bar and a percentage from 0 to 100.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  InputMask: {
+    api: [
+      {
+        name: "InputMask",
+        note: "Made with InputMask::new(id, &state, mask). mask is a pattern or a MaskDefinition. The app owns the Entity<InputState> and reads the raw value from value().",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "MaskDefinition",
+        note: "MaskDefinition::new(pattern), or one of the presets.",
+        rows: [
+          { name: "cpf, cnpj, cep, phone", text: "The presets, with their placeholder and check.", types: [] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "sanitize", text: "Rewrites the text before it is masked.", types: ["Fn(&str, bool) -> String"] },
+          { name: "tokens", text: "Extra slot characters, such as H for a hex digit.", types: ["Tokens"] },
+          { def: "false", name: "uppercase", text: "Upper-cases every letter typed.", types: ["bool"] },
+          { name: "validate", text: "The check. Runs on blur and when the field is full.", types: ["Fn(&str) -> Result<(), MaskMessage>"] },
+        ]
+      },
+    ]
+  },
+  InputMultiSelect: {
+    api: [
+      {
+        name: "InputMultiSelect",
+        note: "Made with InputMultiSelect::new(id, options). The app keeps the values.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "creatable", text: "Adds a Create row. Enter or a comma adds the text typed.", types: ["bool"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "empty", text: "The text shown when nothing matches. Default: No results.", types: ["impl Into<SharedString>"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "max", text: "Most values that can be chosen.", types: ["usize"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with all the values after one is added or removed.", types: ["Fn(&Vec<SharedString>, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "render_option", text: "Draws an option, such as a masked name. Screen readers still get its label and description.", types: ["Fn(&InputOption, &mut App) -> impl IntoElement"] },
+          { name: "render_value", text: "Draws the chosen value in the closed field. Screen readers still get its label.", types: ["Fn(&InputOption, &mut App) -> impl IntoElement"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "value", text: "The chosen values, in order.", types: ["IntoIterator<Item = impl Into<SharedString>>"] },
+        ]
+      },
+      {
+        name: "InputOption",
+        note: "InputOption::new(value, label), an item of the list.",
+        rows: [
+          { name: "description", text: "A second line in muted ink. It is also searched.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Shown in the list but cannot be chosen.", types: ["bool"] },
+          { name: "group", text: "Options with the same group are listed together under it.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Before the label, in the list and in the box. IconSource::node takes your own element.", types: ["IconName", "IconSource"] },
+          { name: "keywords", text: "Extra words the search matches, never shown.", types: ["IntoIterator<Item = impl Into<SharedString>>"] },
+        ]
+      },
+    ]
+  },
+  InputNumber: {
+    api: [
+      {
+        name: "InputNumber",
+        note: "Made with InputNumber::new(id, &state). Read the value with InputState::number(), which is None while the field is empty.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { name: "decrease_label", text: "Names the minus button.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "increase_label", text: "Names the plus button.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { name: "locale", text: "Separators to write and read the number. Defaults to the language of the app.", types: ["Language"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "max", text: "Highest value.", types: ["f64"] },
+          { name: "min", text: "Lowest value.", types: ["f64"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "precision", text: "Fixed decimal places. Defaults to the decimals of the step.", types: ["usize"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { def: "1.0", name: "step", text: "How much the buttons and arrow keys move the value.", types: ["f64"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "InputState",
+        note: "The value of the field.",
+        rows: [
+          { name: "number", text: "The number, or None while the field is empty.", types: [] },
+          { name: "set_number", text: "Sets it without sending InputEvent::Change.", types: ["Option<f64>", "&mut Window", "&mut Context<InputState>"] },
+        ]
+      },
+    ]
+  },
+  InputOTP: {
+    api: [
+      {
+        name: "InputOtp",
+        note: "Made with InputOtp::new(id, &state). The app owns the Entity<InputState>, reads the code from value() and subscribes to InputEvent::Complete.",
+        rows: [
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "group_size", text: "Splits the cells with a dash: 3 gives 123-456.", types: ["usize"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "6", name: "length", text: "Number of cells.", types: ["usize"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { def: "OtpPattern::Numeric", name: "pattern", text: "Numeric or Alphanumeric. Letters are upper-cased.", types: ["OtpPattern"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+        ]
+      },
+    ]
+  },
+  InputPhoto: {
+    api: [
+      {
+        name: "InputPhoto",
+        note: "Made with InputPhoto::new(id). A GPUI app has no camera preview, so \"Take photo\" opens the system dialog for an image file.",
+        rows: [
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "Shows the photo, but it cannot be retaken or removed.", types: ["bool"] },
+          { name: "on_value_change", text: "Runs with the photo chosen, and with None when it is removed.", types: ["Fn(&Option<PickedFile>, &mut Window, &mut App)"] },
+          { name: "value", text: "The photo. One without a path shows as a message.", types: ["Option<PickedFile>"] },
+        ]
+      },
+      {
+        name: "PickedFile",
+        note: "Made with PickedFile::from_path(path), or PickedFile::new(name, size).",
+        rows: [
+          { name: "name", text: "Name of the file.", types: ["SharedString"] },
+          { name: "size", text: "Size in bytes.", types: ["u64"] },
+          { name: "path", text: "Where it is on this computer.", types: ["Option<PathBuf>"] },
+        ]
+      },
+    ]
+  },
+  InputRadio: {
+    api: [
+      {
+        name: "InputRadio",
+        note: "Made with InputRadio::new(id). There is no hint or error, and label only names the group for screen readers: put it inside a Field.",
+        rows: [
+          { def: "false", name: "disabled", text: "Faded and not clickable.", types: ["bool"] },
+          { name: "label", text: "Names the group for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "CheckLayout::List", name: "layout", text: "List or joined cells.", types: ["CheckLayout"] },
+          { def: "false", name: "locked", text: "Keeps focus and the choice, and ignores clicks and keys.", types: ["bool"] },
+          { def: "px(180.0)", name: "min_width", text: "Cell width before the cells wrap.", types: ["Pixels"] },
+          { name: "on_value_change", text: "Runs with the chosen value.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { name: "options", text: "The choices.", types: ["impl IntoIterator<Item = InputRadioOption>"] },
+          { def: "Axis::Vertical", name: "orientation", text: "Direction of the list layout.", types: ["Axis"] },
+          { name: "value", text: "The chosen value. Leave it out when none is chosen.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "InputRadioOption",
+        note: "Made with InputRadioOption::new(value, label).",
+        rows: [
+          { name: "description", text: "A short line under the label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Shown, but it cannot be chosen.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  InputSelect: {
+    api: [
+      {
+        name: "InputSelect",
+        note: "Made with InputSelect::new(id, options). The app keeps the value. Has no native variant.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with the value the user chose.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { name: "render_option", text: "Draws an option, such as a masked name. Screen readers still get its label and description.", types: ["Fn(&InputOption, &mut App) -> impl IntoElement"] },
+          { name: "render_value", text: "Draws the chosen value in the closed field. Screen readers still get its label.", types: ["Fn(&InputOption, &mut App) -> impl IntoElement"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+          { def: "None", name: "value", text: "The chosen option.", types: ["Option<impl Into<SharedString>>"] },
+        ]
+      },
+      {
+        name: "InputOption",
+        note: "Made with InputOption::new(value, label).",
+        rows: [
+          { name: "description", text: "A second line in muted ink. It is also searched.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Shown, but it cannot be chosen.", types: ["bool"] },
+          { name: "group", text: "Options with the same group are listed together under it.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Before the label, in the list and in the box. IconSource::node takes your own element.", types: ["IconName", "IconSource"] },
+          { name: "keywords", text: "Extra words the search matches, never shown.", types: ["IntoIterator<Item = impl Into<SharedString>>"] },
+        ]
+      },
+    ]
+  },
+  InputSlider: {
+    api: [
+      {
+        name: "InputSlider",
+        note: "Made with InputSlider::new(id). The app owns the value. Put it in a Field for a hint or an error.",
+        rows: [
+          { def: "0.0", name: "value", text: "The value shown.", types: ["f32"] },
+          { name: "on_value_change", text: "Runs while the thumb moves.", types: ["Fn(f32, &mut Window, &mut App)"] },
+          { name: "label", text: "Drawn above the track. Also names the slider.", types: ["impl Into<SharedString>"] },
+          { name: "format", text: "Changes how the value is shown and read out.", types: ["Fn(f32) -> SharedString"] },
+          { def: "0.0", name: "min", text: "Lowest value.", types: ["f32"] },
+          { def: "100.0", name: "max", text: "Highest value.", types: ["f32"] },
+          { def: "1.0", name: "step", text: "How much one arrow key press moves the value.", types: ["f32"] },
+          { def: "true", name: "show_value", text: "Shows the value above the track, on the right.", types: ["bool"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the slider keeps focus.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded and not focusable.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  InputSwitch: {
+    api: [
+      {
+        name: "InputSwitch",
+        note: "Made with InputSwitch::new(id). It has no hint, error, size or required.",
+        rows: [
+          { def: "false", name: "checked", text: "Turns it on.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded and not clickable.", types: ["bool"] },
+          { name: "label", text: "Text next to the switch.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "Keeps focus and the value, and ignores clicks and keys.", types: ["bool"] },
+          { name: "on_checked_change", text: "Runs with the new state.", types: ["Fn(bool, &mut Window, &mut App)"] },
+        ]
+      },
+    ]
+  },
+  InputTime: {
+    api: [
+      {
+        name: "InputTime",
+        note: "Made with InputTime::new(id). The app keeps the value as a Time.",
+        rows: [
+          { name: "aria_label", text: "Names the field when it has no visible label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Faded, not focusable and not editable.", types: ["bool"] },
+          { name: "error", text: "Replaces the hint and turns the border danger.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "hint", text: "Help text under the field.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Label above the field.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "locked", text: "The value cannot change, but the field keeps focus.", types: ["bool"] },
+          { name: "max", text: "Later options are off.", types: ["Time"] },
+          { name: "min", text: "Earlier options are off.", types: ["Time"] },
+          { name: "on_close", text: "Runs when the user asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_value_change", text: "Runs with the time, or None when cleared.", types: ["Fn(&Option<Time>, &mut Window, &mut App)"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "placeholder", text: "Shown while the field is empty.", types: ["impl Into<SharedString>"] },
+          { name: "prefix", text: "Text joined to the left of the box.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "required", text: "Marks the field as required.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and text size. The density changes what Md means.", types: ["Size"] },
+          { def: "15", name: "step", text: "Minutes between the options of the minute column.", types: ["u8"] },
+          { name: "suffix", text: "Text joined to the right of the box.", types: ["impl Into<SharedString>"] },
+          { def: "None", name: "value", text: "The picked time.", types: ["Option<Time>"] },
         ]
       },
     ]

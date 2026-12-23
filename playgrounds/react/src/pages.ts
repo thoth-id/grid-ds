@@ -5,11 +5,13 @@ import badge from '../docs/Badge'
 import banner from '../docs/Banner'
 import barChart from '../docs/BarChart'
 import button from '../docs/Button'
+import calendar from '../docs/Calendar'
 import channelStrip from '../docs/ChannelStrip'
 import chatComposer from '../docs/ChatComposer'
 import chatMessage from '../docs/ChatMessage'
 import chatThread from '../docs/ChatThread'
 import codeBlock from '../docs/CodeBlock'
+import codeEditor from '../docs/CodeEditor'
 import confirm from '../docs/Confirm'
 import dataList from '../docs/DataList'
 import dayView from '../docs/DayView'
@@ -17,10 +19,29 @@ import dialog from '../docs/Dialog'
 import downloadButton from '../docs/DownloadButton'
 import emptyState from '../docs/EmptyState'
 import fader from '../docs/Fader'
+import field from '../docs/Field'
 import flowGraph from '../docs/FlowGraph'
+import form from '../docs/Form'
 import group from '../docs/Group'
 import holdButton from '../docs/HoldButton'
 import iconButton from '../docs/IconButton'
+import input from '../docs/Input'
+import inputCheckbox from '../docs/InputCheckbox'
+import inputColor from '../docs/InputColor'
+import inputCombobox from '../docs/InputCombobox'
+import inputDate from '../docs/InputDate'
+import inputDateRange from '../docs/InputDateRange'
+import inputFile from '../docs/InputFile'
+import inputMask from '../docs/InputMask'
+import inputMultiSelect from '../docs/InputMultiSelect'
+import inputNumber from '../docs/InputNumber'
+import inputOTP from '../docs/InputOTP'
+import inputPhoto from '../docs/InputPhoto'
+import inputRadio from '../docs/InputRadio'
+import inputSelect from '../docs/InputSelect'
+import inputSlider from '../docs/InputSlider'
+import inputSwitch from '../docs/InputSwitch'
+import inputTime from '../docs/InputTime'
 import kanban from '../docs/Kanban'
 import knob from '../docs/Knob'
 import lineChart from '../docs/LineChart'
@@ -65,11 +86,13 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Banner: banner,
   BarChart: barChart,
   Button: button,
+  Calendar: calendar,
   ChannelStrip: channelStrip,
   ChatComposer: chatComposer,
   ChatMessage: chatMessage,
   ChatThread: chatThread,
   CodeBlock: codeBlock,
+  CodeEditor: codeEditor,
   Confirm: confirm,
   DataList: dataList,
   DayView: dayView,
@@ -77,10 +100,29 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   DownloadButton: downloadButton,
   EmptyState: emptyState,
   Fader: fader,
+  Field: field,
   FlowGraph: flowGraph,
+  Form: form,
   Group: group,
   HoldButton: holdButton,
   IconButton: iconButton,
+  Input: input,
+  InputCheckbox: inputCheckbox,
+  InputColor: inputColor,
+  InputCombobox: inputCombobox,
+  InputDate: inputDate,
+  InputDateRange: inputDateRange,
+  InputFile: inputFile,
+  InputMask: inputMask,
+  InputMultiSelect: inputMultiSelect,
+  InputNumber: inputNumber,
+  InputOTP: inputOTP,
+  InputPhoto: inputPhoto,
+  InputRadio: inputRadio,
+  InputSelect: inputSelect,
+  InputSlider: inputSlider,
+  InputSwitch: inputSwitch,
+  InputTime: inputTime,
   Kanban: kanban,
   Knob: knob,
   LineChart: lineChart,

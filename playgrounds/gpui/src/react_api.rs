@@ -61,6 +61,200 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "DownloadButton",
+                note: "",
+                rows: &[
+                    ApiRow { default: Some("'Download'"), is_required: false, name: "children", text: "The idle label.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "onDownload", text: "Resolve with what to save, or nothing if you saved it. Reject to show the error.", types: &["() => Promise<Blob | string | void>"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "URL to save, without onDownload.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "filename", text: "Name of the saved file.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "progress", text: "0 to 100 while working.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "sizeLabel", text: "Shown beside the label while idle.", types: &["string"] },
+                    ApiRow { default: Some("'Download failed'"), is_required: false, name: "errorText", text: "Message shown after a failure.", types: &["string"] },
+                    ApiRow { default: Some("'secondary'"), is_required: false, name: "variant", text: "As on Button.", types: &["'primary'", "'secondary'", "'ghost'"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "As on Button.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "As on Button.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims it and ignores clicks.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the wrapper.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "download_button",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Group",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Button, Input, InputSelect or any element with a 1px border.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Becomes the aria-label of the group.", types: &["string"] },
+                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "orientation", text: "Side by side or stacked.", types: &["'horizontal'", "'vertical'"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the group.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "group",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "HoldButton",
+                note: "Also takes the native button props except onClick. preventDefault() in onPointerDown or onKeyDown stops the press.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The label. Without it the button is square and needs aria-label.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "pressed", text: "Controlled state.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultPressed", text: "Starts it latched on.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onPressedChange", text: "how is 'press', 'latch', 'hold' or 'cancel'.", types: &["(pressed, how) => void"] },
+                    ApiRow { default: Some("300"), is_required: false, name: "holdThreshold", text: "Longest press, in ms, that still latches.", types: &["number"] },
+                    ApiRow { default: Some("0"), is_required: false, name: "releaseDelay", text: "Ms it stays on after a hold ends.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Material Symbols glyph before the label.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "pressedIcon", text: "Replaces icon while pressed.", types: &["IconName"] },
+                    ApiRow { default: Some("'secondary'"), is_required: false, name: "variant", text: "Look when off.", types: &["'secondary'", "'ghost'"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "Danger fills it in the danger colour when pressed.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "As on Button.", types: &["'sm'", "'md'", "'lg'"] },
+                ],
+            },
+        ],
+        page: "hold_button",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "IconButton",
+                note: "Also takes every native button prop, such as disabled, onClick and type. It has no loading prop.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "aria-label", text: "Names the action for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "icon", text: "Material Symbols glyph.", types: &["IconName"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "block", text: "Fills the width of the container.", types: &["boolean"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "Height and width. The density changes what md means.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "Danger only for actions that cannot be undone.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: Some("'secondary'"), is_required: false, name: "variant", text: "Weight of the action in the view.", types: &["'primary'", "'secondary'", "'ghost'"] },
+                ],
+            },
+        ],
+        page: "icon_button",
+    },
+    ReactApi {
+        anatomy: Some("<Menu>\n  <Menu.Trigger />\n  <Menu.Content />\n</Menu>"),
+        api: &[
+            ApiPart {
+                name: "Menu",
+                note: "",
+                rows: &[
+                    ApiRow { default: Some("'start'"), is_required: false, name: "align", text: "Edge of the trigger it lines up with. Ignored when it opens at a point.", types: &["'start'", "'end'"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Menu.Trigger and Menu.Content. Without a trigger it opens from code or a context menu.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "Menu.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens the menu.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "Menu.Content",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "Actions, { type: 'separator' } and { type: 'label', label }.", types: &["MenuItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Name of the menu. Defaults to the name of the trigger.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "MenuItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text of the action.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims the item and ignores it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Glyph before the label.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "shortcut", text: "Keys shown on the right. It does not bind them.", types: &["string"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "Danger only for actions that cannot be undone.", types: &["'neutral'", "'danger'"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs when the item is chosen. The menu closes after it.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "MenuHandle",
+                note: "What the ref gives. Spread menuContextProps(ref) on an element to give it this menu on right-click.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "open", text: "Opens at the trigger, or at a viewport point.", types: &["(at?: { x, y, returnTo? }) => void"] },
+                    ApiRow { default: None, is_required: false, name: "close", text: "Closes it.", types: &["() => void"] },
+                ],
+            },
+        ],
+        page: "menu",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Pad",
+                note: "Also takes the native button props.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "The name of the pad.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "shortcut", text: "Drawn as a key cap. Grid does not bind the key.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "meta", text: "A mono caption such as a duration.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Material Symbols glyph.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: false, name: "onTrigger", text: "Runs on click, Enter and Space.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs on right-click, Shift with a click or Shift with Enter.", types: &["() => void"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "selected", text: "Marks the current pad.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "active", text: "Marks a pad that is playing and shows progress. Leave unset for one that only fires.", types: &["boolean"] },
+                    ApiRow { default: Some("0"), is_required: false, name: "progress", text: "0 to 100, while active.", types: &["number"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims it and takes it out of the arrow order.", types: &["boolean"] },
+                ],
+            },
+            ApiPart {
+                name: "PadGrid",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "label", text: "Accessible name of the grid.", types: &["string"] },
+                    ApiRow { default: Some("190"), is_required: false, name: "minWidth", text: "Least width of a cell, in px.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "The pads.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "pad",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "SegmentedControl",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The options, in order.", types: &["{ value, label, disabled? }[]"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Controlled choice.", types: &["string"] },
+                    ApiRow { default: Some("first item"), is_required: false, name: "defaultValue", text: "Choice it starts with.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Name of the control for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "Runs with the chosen value.", types: &["(value: string) => void"] },
+                ],
+            },
+            ApiPart {
+                name: "items",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "value", text: "What onValueChange receives.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text of the option.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims the option and ignores it.", types: &["boolean"] },
+                ],
+            },
+        ],
+        page: "segmented_control",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Sparkline",
                 note: "",
                 rows: &[
@@ -141,6 +335,86 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "table",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "TilePicker",
+                note: "An item is { value, label, description?, icon?, image?, preview?, disabled? }. preview wins over image, which wins over icon.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The tiles, in order.", types: &["TileItem[]"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Accessible name of the group.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "multiple", text: "Whether several can be picked.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Controlled value. An array with multiple.", types: &["string", "string[]"] },
+                    ApiRow { default: None, is_required: false, name: "defaultValue", text: "The value at first.", types: &["string", "string[]"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "Gets the new value.", types: &["(value) => void"] },
+                    ApiRow { default: None, is_required: false, name: "columns", text: "A fixed number of tiles per row.", types: &["number"] },
+                    ApiRow { default: Some("160"), is_required: false, name: "minWidth", text: "Least width of a tile without columns: 52 with sm, 80 with lg.", types: &["number"] },
+                    ApiRow { default: Some("'16/10'"), is_required: false, name: "aspect", text: "Ratio of the picture area.", types: &["string"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "sm and lg show only the icon.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "locked", text: "Keeps focus and ignores clicks and keys.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "name", text: "Binds the value inside a Form, or submits it in a plain form.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "required", text: "Inside a Form, an empty value is an error.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the group.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "tile_picker",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Toggle",
+                note: "Also takes every native button prop, such as disabled, onClick and aria-label.",
+                rows: &[
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultPressed", text: "Starts it pressed.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "pressed", text: "Controlled state.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onPressedChange", text: "Runs when the user turns it on or off.", types: &["(pressed: boolean) => void"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Material Symbols glyph before the label.", types: &["IconName"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "Height and padding. The density changes what md means.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "The label. Leave it out for an icon-only toggle and set aria-label.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "toggle",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "ToggleGroup",
+                note: "An item is { value, label?, icon?, aria-label?, disabled? }. An item without a label needs aria-label.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The toggles, in order.", types: &["ToggleItem[]"] },
+                    ApiRow { default: Some("'multiple'"), is_required: false, name: "type", text: "Whether several can be on.", types: &["'multiple'", "'single'"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Controlled value. A string or null with type single.", types: &["string[]", "string | null"] },
+                    ApiRow { default: None, is_required: false, name: "defaultValue", text: "The values on at first.", types: &["string[]", "string | null"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "Gets the new value: an array, or a string or null with type single.", types: &["(value) => void"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name of the group.", types: &["string"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "Size of every item.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the group.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "toggle_group",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Toolbar",
+                note: "A Separator turns the right way by itself. An a with class gds-link sits apart from the buttons.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "IconButton, Toggle, ToggleGroup, Separator, Menu and links.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name.", types: &["string"] },
+                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "orientation", text: "Direction of the controls and of the arrow keys.", types: &["'horizontal'", "'vertical'"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the toolbar.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "toolbar",
     },
 ];
 

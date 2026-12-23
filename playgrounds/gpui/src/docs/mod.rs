@@ -2,8 +2,19 @@
 
 mod button;
 mod dialog;
+mod download_button;
+mod group;
+mod hold_button;
+mod icon_button;
+mod menu;
+mod pad;
+mod segmented_control;
 mod sparkline;
 mod table;
+mod tile_picker;
+mod toggle;
+mod toggle_group;
+mod toolbar;
 
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window};
 
@@ -103,8 +114,19 @@ const fn mouse(
 pub const DOCS: &[Doc] = &[
     button::DOC,
     dialog::DOC,
+    download_button::DOC,
+    group::DOC,
+    hold_button::DOC,
+    icon_button::DOC,
+    menu::DOC,
+    pad::DOC,
+    segmented_control::DOC,
     sparkline::DOC,
     table::DOC,
+    tile_picker::DOC,
+    toggle::DOC,
+    toggle_group::DOC,
+    toolbar::DOC,
 ];
 
 pub fn find(name: &str) -> Option<&'static Doc> {

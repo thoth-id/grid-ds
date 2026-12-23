@@ -1,0 +1,28 @@
+import { Pad, PadGrid } from '@thoth-dev/grid-ds'
+import { useState } from 'react'
+
+const SCENES = ['Intro', 'Interview', 'Screen share']
+
+export default function SceneLauncher() {
+  const [selected, setSelected] = useState('Intro')
+  const [last, setLast] = useState('none')
+
+  return (
+    <div style={{ display: 'grid', gap: 8, width: '100%', maxWidth: 680 }}>
+      <PadGrid label="Scenes" minWidth={160}>
+        {SCENES.map((scene) => (
+          <Pad
+            key={scene}
+            icon="videocam"
+            label={scene}
+            selected={selected === scene}
+            onSelect={() => setSelected(scene)}
+            onTrigger={() => setLast(scene)}
+          />
+        ))}
+        <Pad disabled icon="videocam" label="Outro" />
+      </PadGrid>
+      <span>Selected: {selected}. Last started: {last}.</span>
+    </div>
+  )
+}

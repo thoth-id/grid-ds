@@ -55,6 +55,175 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  DownloadButton: {
+    api: [
+      {
+        name: "DownloadButton",
+        note: "Made with DownloadButton::new(id). There is no href: the app gets the file in on_download.",
+        rows: [
+          { def: "\"Download\"", name: "label", text: "The idle label.", types: ["impl Into<SharedString>"] },
+          { name: "on_download", text: "Gets the file: Bytes to save them, Saved if the app saved it, or Failed.", types: ["Fn(&mut Window, &mut App) -> Task<DownloadOutcome>"] },
+          { name: "filename", text: "Name offered in the save dialog for Bytes.", types: ["impl Into<SharedString>"] },
+          { name: "progress", text: "0 to 100 while working.", types: ["f32"] },
+          { name: "size_label", text: "Shown beside the label while idle.", types: ["impl Into<SharedString>"] },
+          { def: "\"Download failed\"", name: "error_text", text: "Message shown after a failure.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "auto_start", text: "Starts once when the button first shows.", types: ["bool"] },
+          { def: "ButtonVariant::Secondary", name: "variant", text: "As on Button.", types: ["ButtonVariant"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "As on Button.", types: ["ActionTone"] },
+          { def: "Size::Md", name: "size", text: "As on Button.", types: ["Size"] },
+          { def: "false", name: "disabled", text: "Dims it and ignores clicks.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Group: {
+    api: [
+      {
+        name: "Group",
+        note: "Made with Group::new(id). Controls are children.",
+        rows: [
+          { name: "child", text: "A button, a field or another control with a 1px border.", types: ["impl IntoElement"] },
+          { name: "label", text: "Accessible name of the group.", types: ["impl Into<SharedString>"] },
+          { def: "Orientation::Horizontal", name: "orientation", text: "Side by side or stacked.", types: ["Orientation"] },
+        ]
+      },
+    ]
+  },
+  HoldButton: {
+    api: [
+      {
+        name: "HoldButton",
+        note: "Made with HoldButton::new(id, label). The app owns pressed.",
+        rows: [
+          { def: "false", name: "pressed", text: "Whether it is on.", types: ["bool"] },
+          { name: "on_pressed_change", text: "Gets the new state and why: Press, Latch, Hold or Cancel.", types: ["Fn(bool, HoldHow, &mut Window, &mut App)"] },
+          { def: "300.0", name: "hold_threshold", text: "Longest press, in ms, that still latches.", types: ["f64"] },
+          { def: "0.0", name: "release_delay", text: "Ms it stays on after a hold ends.", types: ["f64"] },
+          { name: "icon", text: "Material Symbols glyph before the label.", types: ["IconName"] },
+          { name: "pressed_icon", text: "Replaces icon while pressed.", types: ["IconName"] },
+          { def: "false", name: "icon_only", text: "Draws a square button. The label stays its name.", types: ["bool"] },
+          { def: "HoldButtonVariant::Secondary", name: "variant", text: "Look when off.", types: ["HoldButtonVariant"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "Danger fills it in the danger colour when pressed.", types: ["ActionTone"] },
+          { def: "Size::Md", name: "size", text: "As on Button.", types: ["Size"] },
+          { def: "false", name: "disabled", text: "Dims it and ignores pointer and keys.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  IconButton: {
+    api: [
+      {
+        name: "IconButton",
+        note: "Made with IconButton::new(id, label, icon). The label names it for screen readers.",
+        rows: [
+          { def: "false", name: "disabled", text: "Dims the button and ignores clicks.", types: ["bool"] },
+          { name: "focus_handle", text: "Uses this handle, for an app that moves focus to the button.", types: ["&FocusHandle"] },
+          { name: "on_click", text: "Runs on click, and on Enter or Space when the button has focus.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+          { def: "Size::Md", name: "size", text: "Height and width. The density changes what Md means.", types: ["Size"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "Danger only for actions that cannot be undone.", types: ["ActionTone"] },
+          { def: "ButtonVariant::Secondary", name: "variant", text: "Weight of the action in the view.", types: ["ButtonVariant"] },
+        ]
+      },
+    ]
+  },
+  Menu: {
+    anatomy: "Menu::new(id)\n    .trigger(trigger)\n    .items([MenuItem::label(text), MenuItem::new(text), MenuItem::separator()])",
+    api: [
+      {
+        name: "Menu",
+        note: "Made with Menu::new(id).",
+        rows: [
+          { name: "trigger", text: "The element that opens the menu.", types: ["impl IntoElement"] },
+          { name: "items", text: "The rows, in order.", types: ["impl IntoIterator<Item = MenuItem>"] },
+          { name: "label", text: "Names the menu for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "Align::Start", name: "align", text: "Edge of the trigger it lines up with: Start, Center or End.", types: ["Align"] },
+          { name: "handle", text: "Opens and closes it from code, also at a point.", types: ["&MenuHandle"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user or the handle asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user or the handle asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "MenuItem",
+        rows: [
+          { name: "new", text: "An action.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "A muted heading for the rows below it.", types: ["impl Into<SharedString>"] },
+          { name: "separator", text: "A line between groups.", types: [] },
+          { def: "false", name: "disabled", text: "Dims the item and ignores it.", types: ["bool"] },
+          { name: "icon", text: "Glyph before the label.", types: ["IconName"] },
+          { name: "shortcut", text: "Keys shown on the right. It does not bind them.", types: ["impl Into<SharedString>"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "Danger only for actions that cannot be undone.", types: ["ActionTone"] },
+          { name: "on_select", text: "Runs when the item is chosen. The menu closes after it.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "MenuHandle",
+        rows: [
+          { name: "new", text: "Makes the handle to keep in your view.", types: ["&mut App"] },
+          { name: "open", text: "Opens at the trigger.", types: ["&mut Window", "&mut App"] },
+          { name: "open_at", text: "Opens with its corner at a point of the window.", types: ["Point<Pixels>", "&mut Window", "&mut App"] },
+          { name: "close", text: "Closes it.", types: ["&mut Window", "&mut App"] },
+          { name: "is_open", text: "Whether it is open.", types: ["&App"] },
+        ]
+      },
+      {
+        name: "MenuContext",
+        note: "A trait on elements.",
+        rows: [
+          { name: "menu_context", text: "On any element that takes focus: a right-click or Shift+F10 opens the menu.", types: ["&MenuHandle"] },
+        ]
+      },
+    ]
+  },
+  Pad: {
+    api: [
+      {
+        name: "Pad",
+        note: "Made with Pad::new(id, label).",
+        rows: [
+          { name: "shortcut", text: "Drawn as a key cap. Grid does not bind the key.", types: ["impl Into<SharedString>"] },
+          { name: "meta", text: "A mono caption such as a duration.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Material Symbols glyph.", types: ["IconName"] },
+          { name: "on_trigger", text: "Runs on click, Enter and Space.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_select", text: "Runs on right-click, Shift with a click or Shift with Enter.", types: ["Fn(&mut Window, &mut App)"] },
+          { def: "false", name: "selected", text: "Marks the current pad.", types: ["bool"] },
+          { name: "active", text: "Marks a pad that is playing and shows progress.", types: ["bool"] },
+          { def: "0.0", name: "progress", text: "0 to 100, while active.", types: ["f32"] },
+          { def: "false", name: "disabled", text: "Dims it and takes it out of the arrow order.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "PadGrid",
+        note: "Made with PadGrid::new(id, label). The label is required.",
+        rows: [
+          { name: "pads", text: "The pads, in order.", types: ["impl IntoIterator<Item = Pad>"] },
+          { def: "190.0", name: "min_width", text: "Least width of a cell, in px.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  SegmentedControl: {
+    api: [
+      {
+        name: "SegmentedControl",
+        note: "Made with SegmentedControl::new(id). It has no default value: the app owns the choice.",
+        rows: [
+          { name: "items", text: "The options, in order.", types: ["impl IntoIterator<Item = SegmentedControlItem>"] },
+          { name: "value", text: "The chosen option. Your view keeps it.", types: ["impl Into<SharedString>"] },
+          { name: "label", text: "Names the control for screen readers.", types: ["impl Into<SharedString>"] },
+          { name: "on_value_change", text: "Runs with the chosen value.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "SegmentedControlItem",
+        note: "Made with SegmentedControlItem::new(value, label).",
+        rows: [
+          { def: "false", name: "disabled", text: "Dims the option and ignores it.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
   Sparkline: {
     api: [
       {
@@ -107,6 +276,93 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "true", name: "resizable", text: "Whether a resizable table adds a handle to it.", types: ["bool"] },
           { name: "sortable", text: "Makes the header a sort button.", types: ["Fn(&T) -> impl Into<SortValue>"] },
           { name: "width", text: "Fixed width. The others share what is left.", types: ["Pixels"] },
+        ]
+      },
+    ]
+  },
+  TilePicker: {
+    api: [
+      {
+        name: "TilePicker",
+        note: "Made with TilePicker::new(id). There is no form binding.",
+        rows: [
+          { name: "items", text: "The tiles, in order.", types: ["impl IntoIterator<Item = TileItem>"] },
+          { name: "label", text: "Accessible name of the group.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "multiple", text: "Whether several can be picked.", types: ["bool"] },
+          { name: "value", text: "The picked values. The app owns them.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+          { name: "on_value_change", text: "Gets every picked value.", types: ["Fn(&[SharedString], &mut Window, &mut App)"] },
+          { def: "3", name: "columns", text: "Tiles per row.", types: ["usize"] },
+          { def: "16.0 / 10.0", name: "aspect", text: "Width over height of the picture area.", types: ["f32"] },
+          { def: "Size::Md", name: "size", text: "Sm and Lg show only the icon.", types: ["Size"] },
+          { def: "false", name: "locked", text: "Keeps focus and ignores clicks and keys.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Disables every tile.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "TileItem",
+        note: "Made with TileItem::new(value, label).",
+        rows: [
+          { name: "description", text: "A short line under the title.", types: ["impl Into<SharedString>"] },
+          { name: "icon", text: "Icon in the picture area.", types: ["IconName"] },
+          { name: "image", text: "A picture that covers the area.", types: ["impl Into<ImageSource>"] },
+          { name: "preview", text: "Any element, drawn in the picture area.", types: ["impl IntoElement"] },
+          { def: "false", name: "disabled", text: "The tile cannot be picked.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Toggle: {
+    api: [
+      {
+        name: "Toggle",
+        note: "Made with Toggle::new(id, label). The label is the name of an icon-only toggle.",
+        rows: [
+          { def: "false", name: "pressed", text: "The app owns the value.", types: ["bool"] },
+          { name: "on_pressed_change", text: "Runs when the user turns it on or off.", types: ["Fn(bool, &mut Window, &mut App)"] },
+          { name: "icon", text: "Material Symbols glyph before the label.", types: ["IconName"] },
+          { def: "false", name: "icon_only", text: "Draws a square button with the icon only.", types: ["bool"] },
+          { def: "Size::Md", name: "size", text: "Height and padding. The density changes what Md means.", types: ["Size"] },
+          { def: "false", name: "disabled", text: "Dims it and ignores clicks and keys.", types: ["bool"] },
+          { name: "divided", text: "Draws a divider on its leading edge when pressed, after another pressed toggle in a Toolbar.", types: ["Axis"] },
+        ]
+      },
+    ]
+  },
+  ToggleGroup: {
+    api: [
+      {
+        name: "ToggleGroup",
+        note: "Made with ToggleGroup::new(id).",
+        rows: [
+          { name: "items", text: "The toggles, in order.", types: ["impl IntoIterator<Item = ToggleGroupItem>"] },
+          { def: "true", name: "multiple", text: "With false, at most one is on.", types: ["bool"] },
+          { name: "value", text: "The values that are on. The app owns them.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+          { name: "on_value_change", text: "Gets every value that is on.", types: ["Fn(&[SharedString], &mut Window, &mut App)"] },
+          { name: "label", text: "Accessible name of the group.", types: ["impl Into<SharedString>"] },
+          { def: "Size::Md", name: "size", text: "Size of every item.", types: ["Size"] },
+        ]
+      },
+      {
+        name: "ToggleGroupItem",
+        note: "Made with ToggleGroupItem::new(value, label).",
+        rows: [
+          { name: "icon", text: "Material Symbols glyph before the label.", types: ["IconName"] },
+          { def: "false", name: "icon_only", text: "Draws only the icon. The label stays its name.", types: ["bool"] },
+          { def: "false", name: "disabled", text: "Dims the item and ignores clicks and keys.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  Toolbar: {
+    api: [
+      {
+        name: "Toolbar",
+        note: "Made with Toolbar::new(id). Controls are children.",
+        rows: [
+          { name: "child", text: "A control, such as IconButton, Toggle or ToggleGroup.", types: ["impl IntoElement"] },
+          { name: "separator", text: "A thin line between two groups of controls.", types: [] },
+          { name: "label", text: "Accessible name.", types: ["impl Into<SharedString>"] },
+          { def: "Axis::Horizontal", name: "orientation", text: "Direction of the controls and of the arrow keys.", types: ["Axis"] },
         ]
       },
     ]

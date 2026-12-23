@@ -68,7 +68,7 @@ impl Toast {
     }
 
     /// Runs once when it closes, whether the user, the timeout, [`Toast::close`] or a newer toast
-    /// closed it.
+    /// closed it. It runs after the current update, so it can update the entity that closed the toast.
     pub fn on_close(mut self, handler: impl Fn(&mut App) + 'static) -> Self {
         self.on_close = Some(Rc::new(handler));
         self
@@ -114,9 +114,7 @@ impl Toast {
         });
 
         for entry in pushed_out {
-            if let Some(on_close) = entry.toast.on_close {
-                on_close(cx);
-            }
+            entry.closed(cx);
         }
 
         id
@@ -130,8 +128,8 @@ impl Toast {
             Some(state.entries.remove(index))
         });
 
-        if let Some(on_close) = gone.and_then(|entry| entry.toast.on_close) {
-            on_close(cx);
+        if let Some(entry) = gone {
+            entry.closed(cx);
         }
     }
 }
@@ -146,6 +144,15 @@ struct Entry {
     id: ToastId,
     toast: Toast,
     _timer: Option<Task<()>>,
+}
+
+impl Entry {
+    /// The entity that `on_close` updates may be the one being updated now, so it waits.
+    fn closed(self, cx: &mut App) {
+        if let Some(on_close) = self.toast.on_close {
+            cx.defer(move |cx| on_close(cx));
+        }
+    }
 }
 
 #[derive(Default)]

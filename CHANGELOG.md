@@ -25,6 +25,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - React: `Dialog` and `BottomSheet`: Tab stays inside when their first or last control has `tabindex="-1"`.
 - The 0.5.0 upgrade guide: the old `Dialog` `alert` closed with Esc, which `dismissible={false}` blocks too; a confirmation becomes `Confirm`.
 - `grid-gpui`: the lists of `InputSelect`, `InputCombobox` and `InputMultiSelect`, and its tags, no longer cut the bottom of letters such as "g".
+- `grid-gpui`: `Toast` no longer panics when its `on_close` updates the entity that closed the toast or pushed it out. `on_close` now runs after the current update.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

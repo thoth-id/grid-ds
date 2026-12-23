@@ -1,6 +1,6 @@
 # 0008. shared/ and packages/ layout, versioned per package
 
-- Status: Accepted, `examples/` split by 0012, `tests/visual/` removed by 0013, `packages/core` renamed `packages/web` and fonts moved to `shared/fonts` by 0014, `pwa/` removed on 2026-12-18
+- Status: Accepted, `examples/` split by 0012, `tests/visual/` removed by 0013, `packages/core` renamed `packages/web` and fonts moved to `shared/fonts` by 0014, `pwa/` removed on 2026-12-18, versions and tags per package replaced by 0021
 - Date: 2026-12-16
 
 ## Context

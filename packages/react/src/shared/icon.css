@@ -24,4 +24,6 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: center;
+  min-width: 16px;
 }

@@ -84,6 +84,68 @@
   border-top: 1px solid var(--gds-line);
 }
 
+/* The collapsed rail: icons only, names in tooltips. A 16px icon with the padding of an open item
+   on both sides, plus the border, so the icons do not move when it opens. */
+.gds-sidebar.is-collapsed {
+  width: calc(var(--gds-space-4) * 2 + 17px);
+}
+
+.gds-sidebar.is-collapsed .gds-sidebar-head,
+.gds-sidebar.is-collapsed .gds-sidebar-foot {
+  display: flex;
+  justify-content: center;
+  padding-right: var(--gds-space-2);
+  padding-left: var(--gds-space-2);
+  overflow: hidden;
+}
+
+.gds-sidebar.is-collapsed .gds-sidebar-section+.gds-sidebar-section {
+  padding-top: var(--gds-space-2);
+  border-top: 1px solid var(--gds-line);
+}
+
+.gds-sidebar .gds-tip-wrap {
+  display: flex;
+}
+
+.gds-sidebar.is-collapsed .gds-side-item {
+  position: relative;
+  justify-content: center;
+  padding: 0;
+}
+
+.gds-sidebar.is-collapsed .gds-side-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  max-width: 24px;
+  overflow: hidden;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.gds-side-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  background: var(--gds-ink);
+}
+
+.gds-side-initial {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.gds-side-tip-badge {
+  margin-left: var(--gds-space-2);
+}
+
+.gds-sidebar-toggle {
+  border-top: 1px solid var(--gds-line);
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .gds-side-item {

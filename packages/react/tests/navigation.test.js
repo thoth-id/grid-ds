@@ -955,3 +955,139 @@ window.__tests['commandModal'] = async function () {
 
   return out
 }
+
+window.__tests['navLinks'] = async function () {
+  const out = {}
+  const failed = []
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 60)
+    })
+  }
+
+  function is(name, got, want) {
+    out[name] = got
+
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      failed.push(name + ': got ' + JSON.stringify(got) + ', want ' + JSON.stringify(want))
+    }
+  }
+
+  function click(win, el, extra) {
+    el.dispatchEvent(new win.MouseEvent('click', Object.assign({
+      bubbles: true,
+      cancelable: true,
+      button: 0
+    }, extra)))
+  }
+
+  try {
+    const win = frame('Sidebar')
+    const G = win.Grid
+    const h = win.React.createElement
+    const clicks = []
+    const changes = []
+    let routed = 0
+
+    function AppLink(props) {
+      return h('a', Object.assign({ 'data-router': true }, props, {
+        onClick: (event) => {
+          if (props.onClick) {
+            props.onClick(event)
+          }
+
+          if (!event.metaKey && !event.ctrlKey) {
+            routed++
+          }
+
+          event.preventDefault()
+        }
+      }))
+    }
+
+    function onClick(event) {
+      clicks.push([event.type, event.metaKey])
+    }
+
+    const box = win.document.createElement('div')
+
+    win.document.body.appendChild(box)
+    win.ReactDOM.createRoot(box).render(
+      h(G.GridProvider, { linkComponent: AppLink },
+        h(G.Sidebar, {
+          label: 'Routed',
+          defaultCollapsed: true,
+          showCollapseToggle: true,
+          onCollapsedChange: (next) => changes.push(next),
+          sections: [{
+            label: 'Main section',
+            items: [
+              { label: 'Home', href: '/home', icon: h('b', null, 'H'), onClick },
+              { label: 'Inbox', badge: 3, onClick }
+            ]
+          }]
+        }),
+        h(G.TabBar, {
+          label: 'Tabs',
+          fixed: false,
+          items: [
+            { value: 'a', label: 'One', icon: 'home', href: '/a' },
+            { value: 'b', label: 'Two', icon: h('b', null, 'T'), href: '/b', onClick }
+          ]
+        }),
+        h(G.Breadcrumb, { items: [{ label: 'Root', href: '/', icon: 'home' }, { label: 'Here' }] }),
+        h(G.List, { label: 'Rows', items: [{ title: 'Row', href: '/row' }] })
+      )
+    )
+    await wait()
+
+    const nav = box.querySelector('.gds-sidebar')
+    const home = nav.querySelector('a.gds-side-item')
+    const iconLeft = () => nav.querySelector('a.gds-side-item .gds-icon-node').getBoundingClientRect().left
+    const railIconLeft = iconLeft()
+
+    is('routed', box.querySelectorAll('a[data-router]').length, 5)
+    is('collapsed', nav.classList.contains('is-collapsed'), true)
+    is('name', home.querySelector('.gds-sr').textContent, 'Home')
+    is('nodeIcon', home.querySelector('.gds-icon-node').getAttribute('aria-hidden'), 'true')
+    is('badge', nav.querySelector('.gds-side-badge').textContent, '3')
+    is('width', nav.offsetWidth < 80, true)
+    home.focus()
+    await wait(600)
+    is('tooltip', win.document.querySelector('.gds-tip').textContent, 'Home')
+    is('tooltipRight', win.document.querySelector('.gds-tip').classList.contains('is-right'), true)
+    home.blur()
+    click(win, home, { metaKey: true })
+    click(win, home)
+    is('events', clicks, [['click', true], ['click', false]])
+    is('routerClicks', routed, 1)
+
+    const tabs = box.querySelectorAll('.gds-mob-tab')
+
+    click(win, tabs[1], { metaKey: true })
+    await wait()
+    is('newTabKeepsSelection', tabs[1].getAttribute('aria-current'), null)
+    click(win, tabs[1])
+    await wait()
+    is('clickSelects', tabs[1].getAttribute('aria-current'), 'page')
+
+    const toggle = nav.querySelector('.gds-sidebar-toggle button')
+
+    is('toggleName', toggle.textContent.includes('Expand sidebar'), true)
+    toggle.focus()
+    click(win, toggle)
+    await wait()
+    is('expanded', nav.classList.contains('is-collapsed') ? 'collapsed' : 'open', 'open')
+    is('iconStays', iconLeft(), railIconLeft)
+    is('changes', changes, [false])
+    is('focusKept', win.document.activeElement === nav.querySelector('.gds-sidebar-toggle button'), true)
+    is('labelShown', nav.querySelector('a.gds-side-item .gds-menu-text').textContent, 'Home')
+  } catch (error) {
+    failed.push(String(error && error.stack))
+  }
+
+  out.failed = failed
+
+  return out
+}

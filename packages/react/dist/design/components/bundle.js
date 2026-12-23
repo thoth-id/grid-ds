@@ -302,6 +302,16 @@
 			"Principal"
 		],
 		[
+			"sidebar.collapse",
+			"Collapse sidebar",
+			"Recolher barra lateral"
+		],
+		[
+			"sidebar.expand",
+			"Expand sidebar",
+			"Expandir barra lateral"
+		],
+		[
 			"carousel.slide",
 			"{i} of {n}",
 			"{i} de {n}"
@@ -2002,6 +2012,8 @@
 		"lan",
 		"laptop_mac",
 		"layers",
+		"left_panel_close",
+		"left_panel_open",
 		"list",
 		"local_shipping",
 		"lock",
@@ -6479,25 +6491,48 @@
 			className: "gds-mob-large"
 		}, h("h1", { className: "gds-mob-large-title" }, title)));
 	}
+	// packages/react/src/shared/link.ts
+	const LinkCtx = react.createContext(null);
+	/** A click the browser handles itself, such as Cmd or Ctrl to open a new tab. */
+	function isModifiedClick(event) {
+		return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+	}
+	/** An `<a>`, or the client router's link when the app set one. */
+	function renderLink(link, props, ...content) {
+		if (link) return h(link, props, ...content);
+		return h("a", props, ...content);
+	}
 	// packages/react/src/components/Breadcrumb/Breadcrumb.ts
-	function renderBreadcrumbLink(item, isLast) {
-		if (isLast) return h("span", { "aria-current": "page" }, item.label);
-		return h("a", {
-			className: "gds-crumb-link",
-			href: item.href,
+	function renderBreadcrumbLink(item, isLast, link) {
+		const content = item.icon ? [h(react.Fragment, { key: "i" }, renderIcon(item.icon)), h("span", {
+			key: "l",
+			className: "gds-crumb-text"
+		}, item.label)] : item.label;
+		if (isLast) return h("span", {
+			"aria-current": "page",
+			className: item.icon ? "gds-crumb--icon" : void 0
+		}, content);
+		const props = {
+			className: cx("gds-crumb-link", item.icon && "gds-crumb--icon"),
 			onClick: item.onClick
-		}, item.label);
+		};
+		if (item.href) return renderLink(link, {
+			...props,
+			href: item.href
+		}, content);
+		return h("a", props, content);
 	}
 	function Breadcrumb(props) {
 		const { className, items: itemsProp, label } = props;
 		const items = itemsProp || [];
 		const t = useT();
+		const link = react.useContext(LinkCtx);
 		return h("nav", {
 			"aria-label": label || t("breadcrumb.label"),
 			className: cx("gds-crumbs", className)
 		}, h("ol", null, items.map((item, index) => {
 			const isLast = index === items.length - 1;
-			return h("li", { key: index }, renderBreadcrumbLink(item, isLast), !isLast && h("span", {
+			return h("li", { key: index }, renderBreadcrumbLink(item, isLast, link), !isLast && h("span", {
 				"aria-hidden": true,
 				className: "gds-crumb-sep"
 			}, "/"));
@@ -6781,6 +6816,112 @@
 			onKeyDown
 		}, items.map((item, index) => renderMenuItem(item, index, onClose)));
 	}
+	// packages/react/src/components/Tooltip/Tooltip.ts
+	const TOOLTIP_GAP = 6;
+	const WINDOW_MARGIN = 8;
+	function renderTooltipPortal(node) {
+		return react_dom.createPortal(node, document.body);
+	}
+	function TooltipField(props, ref) {
+		const { children, content, defaultOpen, delay, open, side, onClose, onOpen } = props;
+		const autoId = useId();
+		const [isOpen, setOpen] = useOpen({
+			defaultOpen,
+			open,
+			onClose,
+			onOpen
+		});
+		const [position, setPosition] = useState(null);
+		const wrapRef = useRef(null);
+		const tipRef = useRef(null);
+		const timerRef = useRef(0);
+		const isBottom = side === "bottom";
+		useOpenHandle(ref, setOpen);
+		useEffect(() => () => clearTimeout(timerRef.current), []);
+		useIsoLayoutEffect(() => {
+			if (!isOpen) return;
+			function place() {
+				var _tipRef$current$offse, _tipRef$current, _tipRef$current$offse2, _tipRef$current2, _densityRoot$getAttri2, _themeRoot$getAttribu2;
+				const wrapper = wrapRef.current;
+				if (!wrapper) return;
+				const rect = wrapper.getBoundingClientRect();
+				const themeRoot = wrapper.closest("[data-gds-theme]");
+				const densityRoot = wrapper.closest("[data-gds-density]");
+				const root = wrapper.ownerDocument.documentElement;
+				const width = (_tipRef$current$offse = (_tipRef$current = tipRef.current) === null || _tipRef$current === void 0 ? void 0 : _tipRef$current.offsetWidth) !== null && _tipRef$current$offse !== void 0 ? _tipRef$current$offse : 0;
+				const height = (_tipRef$current$offse2 = (_tipRef$current2 = tipRef.current) === null || _tipRef$current2 === void 0 ? void 0 : _tipRef$current2.offsetHeight) !== null && _tipRef$current$offse2 !== void 0 ? _tipRef$current$offse2 : 0;
+				const fitsAbove = rect.top - TOOLTIP_GAP - height >= WINDOW_MARGIN;
+				const fitsBelow = rect.bottom + TOOLTIP_GAP + height <= root.clientHeight - WINDOW_MARGIN;
+				const isBelow = isBottom ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow;
+				const center = rect.left + rect.width / 2;
+				const lowest = WINDOW_MARGIN + width / 2;
+				const highest = root.clientWidth - WINDOW_MARGIN - width / 2;
+				const left = lowest > highest ? center : Math.min(Math.max(center, lowest), highest);
+				if (side === "right") {
+					var _densityRoot$getAttri, _themeRoot$getAttribu;
+					const fitsRight = rect.right + TOOLTIP_GAP + width <= root.clientWidth - WINDOW_MARGIN;
+					setPosition({
+						density: (_densityRoot$getAttri = densityRoot === null || densityRoot === void 0 ? void 0 : densityRoot.getAttribute("data-gds-density")) !== null && _densityRoot$getAttri !== void 0 ? _densityRoot$getAttri : null,
+						isBelow: false,
+						left: fitsRight ? rect.right + TOOLTIP_GAP : rect.left - TOOLTIP_GAP,
+						side: fitsRight ? "right" : "left",
+						theme: (_themeRoot$getAttribu = themeRoot === null || themeRoot === void 0 ? void 0 : themeRoot.getAttribute("data-gds-theme")) !== null && _themeRoot$getAttribu !== void 0 ? _themeRoot$getAttribu : null,
+						top: rect.top + rect.height / 2
+					});
+					return;
+				}
+				setPosition({
+					density: (_densityRoot$getAttri2 = densityRoot === null || densityRoot === void 0 ? void 0 : densityRoot.getAttribute("data-gds-density")) !== null && _densityRoot$getAttri2 !== void 0 ? _densityRoot$getAttri2 : null,
+					isBelow,
+					left,
+					side: null,
+					theme: (_themeRoot$getAttribu2 = themeRoot === null || themeRoot === void 0 ? void 0 : themeRoot.getAttribute("data-gds-theme")) !== null && _themeRoot$getAttribu2 !== void 0 ? _themeRoot$getAttribu2 : null,
+					top: isBelow ? rect.bottom + TOOLTIP_GAP : rect.top - TOOLTIP_GAP
+				});
+			}
+			place();
+			window.addEventListener("scroll", place, true);
+			window.addEventListener("resize", place);
+			return () => {
+				window.removeEventListener("scroll", place, true);
+				window.removeEventListener("resize", place);
+			};
+		}, [isOpen, side]);
+		function show() {
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => setOpen(true), delay !== null && delay !== void 0 ? delay : 400);
+		}
+		function hide() {
+			clearTimeout(timerRef.current);
+			setOpen(false);
+		}
+		function onKeyDown(event) {
+			if (event.key === "Escape") hide();
+		}
+		const anchor = children;
+		const tip = h("span", {
+			ref: tipRef,
+			"data-gds-density": (position === null || position === void 0 ? void 0 : position.density) || void 0,
+			"data-gds-theme": (position === null || position === void 0 ? void 0 : position.theme) || void 0,
+			className: cx("gds-tip", (position ? position.isBelow : isBottom) && "is-bottom", (position === null || position === void 0 ? void 0 : position.side) && `is-${position.side}`),
+			id: autoId,
+			role: "tooltip",
+			style: position ? {
+				left: position.left,
+				top: position.top
+			} : { visibility: "hidden" }
+		}, content);
+		return h("span", {
+			ref: wrapRef,
+			className: "gds-tip-wrap",
+			onBlur: hide,
+			onFocus: show,
+			onKeyDown,
+			onMouseEnter: show,
+			onMouseLeave: hide
+		}, react.cloneElement(anchor, { "aria-describedby": isOpen ? autoId : void 0 }), isOpen && renderTooltipPortal(tip));
+	}
+	const Tooltip = react.forwardRef(TooltipField);
 	// packages/react/src/components/Sidebar/Sidebar.ts
 	function SidebarHeader(props) {
 		const { children } = props;
@@ -6790,23 +6931,59 @@
 		const { children } = props;
 		return h("div", { className: "gds-sidebar-foot" }, children);
 	}
-	function renderSidebarItem(item, index) {
+	function renderSidebarLead(item, isCollapsed) {
+		if (item.icon || !isCollapsed) return renderIcon(item.icon);
+		const initial = typeof item.label === "string" ? item.label.charAt(0) : "·";
+		return h("span", {
+			"aria-hidden": true,
+			className: "gds-side-initial"
+		}, initial);
+	}
+	function renderSidebarBadge(badge, isCollapsed) {
+		if (!isCollapsed || typeof badge === "string" || typeof badge === "number") return h("span", { className: "gds-side-badge" }, badge);
+		return [h("span", {
+			key: "d",
+			"aria-hidden": true,
+			className: "gds-side-dot"
+		}), h("span", {
+			key: "b",
+			className: "gds-sr"
+		}, badge)];
+	}
+	function renderSidebarItem(item, index, render) {
+		const { isCollapsed, link } = render;
 		const hasBadge = item.badge !== void 0 && item.badge !== null;
-		const tag = item.href ? "a" : "button";
-		const type = item.href ? void 0 : "button";
-		return h("li", { key: index }, h(tag, {
+		const props = {
 			"aria-current": item.active ? "page" : void 0,
 			className: "gds-side-item",
-			href: item.href,
-			type,
 			onClick: item.onClick
-		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), hasBadge && h("span", { className: "gds-side-badge" }, item.badge), item.shortcut && renderShortcut(item.shortcut, "gds-side-kbd")));
+		};
+		const content = [
+			renderSidebarLead(item, isCollapsed),
+			h("span", { className: isCollapsed ? "gds-sr" : "gds-menu-text" }, item.label),
+			hasBadge && renderSidebarBadge(item.badge, isCollapsed),
+			!isCollapsed && item.shortcut && renderShortcut(item.shortcut, "gds-side-kbd")
+		];
+		const control = item.href ? renderLink(link, {
+			...props,
+			href: item.href
+		}, ...content) : h("button", {
+			...props,
+			type: "button"
+		}, ...content);
+		if (!isCollapsed) return h("li", { key: index }, control);
+		const tip = h(react.Fragment, null, item.label, hasBadge && h("span", { className: "gds-side-tip-badge" }, item.badge));
+		return h("li", { key: index }, h(Tooltip, {
+			content: tip,
+			side: "right",
+			children: control
+		}));
 	}
-	function renderSidebarSection(section, index) {
+	function renderSidebarSection(section, index, render) {
 		return h("div", {
 			key: index,
 			className: "gds-sidebar-section"
-		}, section.label && h("div", { className: "gds-menu-label" }, section.label), h("ul", null, section.items.map(renderSidebarItem)));
+		}, section.label && h("div", { className: render.isCollapsed ? "gds-sr" : "gds-menu-label" }, section.label), h("ul", null, section.items.map((item, position) => renderSidebarItem(item, position, render))));
 	}
 	function revealSidebarItem(body, item) {
 		const area = body.getBoundingClientRect();
@@ -6815,9 +6992,11 @@
 		else if (box.bottom > area.bottom) body.scrollTop += box.bottom - area.bottom;
 	}
 	function Sidebar(props) {
-		const { children, className, label, sections: sectionsProp } = props;
+		const { children, className, collapsed, defaultCollapsed, label, sections: sectionsProp, showCollapseToggle, onCollapsedChange } = props;
 		const sections = sectionsProp || [];
 		const t = useT();
+		const link = react.useContext(LinkCtx);
+		const [isCollapsed, setCollapsed] = useControlled(collapsed, Boolean(defaultCollapsed));
 		const bodyRef = useRef(null);
 		const items = sections.flatMap((section) => section.items);
 		const activeIndex = items.findIndex((item) => item.active);
@@ -6827,13 +7006,34 @@
 			if (body && item) revealSidebarItem(body, item);
 		}, [activeIndex, items.length]);
 		warnLooseParts("Sidebar", children, [SidebarHeader, SidebarFooter], [SidebarHeader, SidebarFooter]);
+		function renderToggle() {
+			const text = isCollapsed ? t("sidebar.expand") : t("sidebar.collapse");
+			function onToggle() {
+				setCollapsed(!isCollapsed);
+				onCollapsedChange === null || onCollapsedChange === void 0 || onCollapsedChange(!isCollapsed);
+			}
+			const button = h("button", {
+				className: "gds-side-item",
+				type: "button",
+				onClick: onToggle
+			}, h(Icon, { name: isCollapsed ? "left_panel_open" : "left_panel_close" }), h("span", { className: isCollapsed ? "gds-sr" : "gds-menu-text" }, text));
+			return h("div", { className: "gds-sidebar-toggle" }, h(Tooltip, {
+				content: text,
+				open: isCollapsed ? void 0 : false,
+				side: "right",
+				children: button
+			}));
+		}
 		return h("nav", {
 			"aria-label": label || t("sidebar.label"),
-			className: cx("gds-sidebar", className)
+			className: cx("gds-sidebar", isCollapsed && "is-collapsed", className)
 		}, findPart(children, SidebarHeader), h("div", {
 			ref: bodyRef,
 			className: "gds-sidebar-body gds-scroll"
-		}, sections.map(renderSidebarSection)), findPart(children, SidebarFooter));
+		}, sections.map((section, index) => renderSidebarSection(section, index, {
+			isCollapsed,
+			link
+		}))), showCollapseToggle && renderToggle(), findPart(children, SidebarFooter));
 	}
 	const SidebarExport = Object.assign(Sidebar, {
 		Footer: SidebarFooter,
@@ -6863,9 +7063,11 @@
 		}, children);
 	}
 	function AppShell(props) {
-		const { asideBreakpoint = APP_SHELL_ASIDE_BREAKPOINT, breadcrumb, breakpoint = APP_SHELL_BREAKPOINT, children, className, height, label, menuTitle, sections } = props;
+		const { asideBreakpoint = APP_SHELL_ASIDE_BREAKPOINT, breadcrumb, breakpoint = APP_SHELL_BREAKPOINT, children, className, collapsed, defaultCollapsed, height, label, menuTitle, sections, showCollapseToggle, onCollapsedChange } = props;
 		const t = useT();
 		const mainId = useId();
+		const link = react.useContext(LinkCtx);
+		const [isCollapsed, setCollapsed] = useControlled(collapsed, Boolean(defaultCollapsed));
 		const [isOpen, setOpen] = useState(false);
 		const isNarrow = useMediaQuery(`(max-width: ${breakpoint}px)`);
 		const isStacked = useMediaQuery(`(max-width: ${asideBreakpoint}px)`);
@@ -6890,14 +7092,22 @@
 			label,
 			sections: sections || []
 		};
-		function renderSidebar() {
-			return h(SidebarExport, nav, header && h(SidebarExport.Header, null, header.props.children), footer && h(SidebarExport.Footer, null, footer.props.children));
+		function onSidebarCollapsedChange(next) {
+			setCollapsed(next);
+			onCollapsedChange === null || onCollapsedChange === void 0 || onCollapsedChange(next);
+		}
+		function renderSidebar(props) {
+			return h(SidebarExport, props, header && h(SidebarExport.Header, null, header.props.children), footer && h(SidebarExport.Footer, null, footer.props.children));
 		}
 		function onOpenMenu() {
 			setOpen(true);
 		}
 		function onCloseMenu() {
 			setOpen(false);
+		}
+		function onMenuClick(event) {
+			const isLink = event.target instanceof Element && Boolean(event.target.closest("a.gds-side-item"));
+			if (link && isLink && !isModifiedClick(event)) setOpen(false);
 		}
 		function onSkip(event) {
 			var _event$currentTarget$;
@@ -6914,11 +7124,19 @@
 			className: "gds-shell-skip",
 			href: "#" + mainId,
 			onClick: onSkip
-		}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Dialog, {
+		}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar({
+			...nav,
+			collapsed: isCollapsed,
+			showCollapseToggle,
+			onCollapsedChange: onSidebarCollapsedChange
+		})), h(Dialog, {
 			open: isOpen,
 			side: "left",
 			onClose: onCloseMenu
-		}, h(Dialog.Header, null, h(Dialog.Title, null, menuTitle || t("appShell.menu"))), h(Dialog.Content, null, h("div", { className: "gds-shell-nav" }, renderSidebar()))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
+		}, h(Dialog.Header, null, h(Dialog.Title, null, menuTitle || t("appShell.menu"))), h(Dialog.Content, null, h("div", {
+			className: "gds-shell-nav",
+			onClick: onMenuClick
+		}, renderSidebar(nav)))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
 			"aria-haspopup": "dialog",
 			"aria-label": t("appShell.openMenu"),
 			className: "gds-shell-menu",
@@ -10840,7 +11058,8 @@
 		return h(react.Fragment, null, h(ConfirmHost), h(Toaster));
 	}
 	function GridProvider(props) {
-		const { children, locale, masks, shortcuts, strings } = props;
+		const { children, linkComponent, locale, masks, shortcuts, strings } = props;
+		const parentLink = react.useContext(LinkCtx);
 		const parentMasks = react.useContext(MasksCtx);
 		const hasOuterHost = react.useContext(HostCtx);
 		const parentShortcuts = react.useContext(ShortcutsCtx);
@@ -10864,7 +11083,7 @@
 			};
 			return parentShortcuts;
 		}, [shortcuts, parentShortcuts]);
-		return h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, h(ShortcutsCtx.Provider, { value: shortcutsValue }, h(HostCtx.Provider, { value: true }, children), !hasOuterHost && h(FeedbackHost))));
+		return h(LinkCtx.Provider, { value: linkComponent !== null && linkComponent !== void 0 ? linkComponent : parentLink }, h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, h(ShortcutsCtx.Provider, { value: shortcutsValue }, h(HostCtx.Provider, { value: true }, children), !hasOuterHost && h(FeedbackHost)))));
 	}
 	// packages/react/src/components/HoldButton/HoldButton.ts
 	function isHoldActionKey(event) {
@@ -15619,9 +15838,9 @@
 	const ListActions = createPart("ListActions");
 	const ListLeading = createPart("ListLeading");
 	const ListTrailing = createPart("ListTrailing");
-	function renderRow(row, key) {
+	function renderRow(row, link, key) {
 		const { actions, chevron, className, description, href, icon, leading, muted, title, tone, trailing, onClick } = row;
-		const lead = leading || icon && h(Icon, { name: icon });
+		const lead = leading || renderIcon(icon);
 		const inner = [
 			lead && h("span", {
 				key: "l",
@@ -15643,19 +15862,27 @@
 		const isAction = Boolean(onClick || href);
 		const liClass = cx(tone === "danger" && "gds-li--danger", muted && "gds-li--muted", actions && "gds-li--actions", className);
 		const rowClass = cx("gds-li", isAction && "gds-li--action");
-		const body = isAction ? h(href ? "a" : "button", {
-			className: rowClass,
-			href,
-			type: href ? void 0 : "button",
-			onClick
-		}, inner) : h("div", { className: rowClass }, inner);
+		function renderBody() {
+			if (!isAction) return h("div", { className: rowClass }, inner);
+			if (href) return renderLink(link, {
+				className: rowClass,
+				href,
+				onClick
+			}, inner);
+			return h("button", {
+				className: rowClass,
+				type: "button",
+				onClick
+			}, inner);
+		}
 		return h("li", {
 			key,
 			className: liClass || void 0
-		}, body, actions && h("div", { className: "gds-li-actions" }, actions));
+		}, renderBody(), actions && h("div", { className: "gds-li-actions" }, actions));
 	}
 	function ListRow(props) {
 		const { children, ...rest } = props;
+		const link = react.useContext(LinkCtx);
 		warnLooseParts("List.Row", children, [
 			ListActions,
 			ListLeading,
@@ -15673,11 +15900,12 @@
 			actions: actions === null || actions === void 0 ? void 0 : actions.props.children,
 			leading: leading === null || leading === void 0 ? void 0 : leading.props.children,
 			trailing: trailing === null || trailing === void 0 ? void 0 : trailing.props.children
-		});
+		}, link);
 	}
 	function List(props) {
 		const { children, className, items: itemsProp, label, wrap } = props;
 		const items = itemsProp || [];
+		const link = react.useContext(LinkCtx);
 		const { parts } = splitParts(children, ListRow);
 		warnLooseParts("List", children, [ListRow]);
 		return h("ul", {
@@ -15685,7 +15913,7 @@
 			className: cx("gds-listview", wrap && "gds-listview--wrap", className)
 		}, items.map((item, index) => {
 			var _item$id;
-			return renderRow(item, (_item$id = item.id) !== null && _item$id !== void 0 ? _item$id : index);
+			return renderRow(item, link, (_item$id = item.id) !== null && _item$id !== void 0 ? _item$id : index);
 		}), parts);
 	}
 	const ListExport = Object.assign(List, {
@@ -19099,6 +19327,7 @@
 		const { className, defaultValue, fixed, items: itemsProp, label, value: valueProp, onValueChange } = props;
 		const items = itemsProp || [];
 		const t = useT();
+		const link = react.useContext(LinkCtx);
 		const [value, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : (_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value);
 		function onSelect(next) {
 			setValue(next);
@@ -19123,7 +19352,7 @@
 			const isTabbable = isOn || isFirst;
 			function onClick(event) {
 				var _item$onClick;
-				onSelect(item.value);
+				if (!item.href || !isModifiedClick(event)) onSelect(item.value);
 				(_item$onClick = item.onClick) === null || _item$onClick === void 0 || _item$onClick.call(item, event);
 			}
 			const itemProps = {
@@ -19137,10 +19366,7 @@
 			const inner = [h("span", {
 				key: "i",
 				className: "gds-mob-tab-icon"
-			}, h(Icon, {
-				name: item.icon,
-				size: 24
-			}), count > 0 && h("span", {
+			}, renderIcon(item.icon, 24), count > 0 && h("span", {
 				"aria-hidden": true,
 				className: "gds-mob-tab-badge"
 			}, getTabBarCount(count))), h("span", {
@@ -19148,7 +19374,7 @@
 				className: "gds-mob-tab-label"
 			}, item.label)];
 			let control;
-			if (item.href) control = h("a", {
+			if (item.href && !(link && item.disabled)) control = renderLink(link, {
 				href: item.href,
 				...itemProps
 			}, inner);
@@ -20161,98 +20387,6 @@
 			onKeyDown
 		}, decoratedChildren);
 	}
-	// packages/react/src/components/Tooltip/Tooltip.ts
-	const TOOLTIP_GAP = 6;
-	const WINDOW_MARGIN = 8;
-	function renderTooltipPortal(node) {
-		return react_dom.createPortal(node, document.body);
-	}
-	function TooltipField(props, ref) {
-		const { children, content, defaultOpen, delay, open, side, onClose, onOpen } = props;
-		const autoId = useId();
-		const [isOpen, setOpen] = useOpen({
-			defaultOpen,
-			open,
-			onClose,
-			onOpen
-		});
-		const [position, setPosition] = useState(null);
-		const wrapRef = useRef(null);
-		const tipRef = useRef(null);
-		const timerRef = useRef(0);
-		const isBottom = side === "bottom";
-		useOpenHandle(ref, setOpen);
-		useEffect(() => () => clearTimeout(timerRef.current), []);
-		useIsoLayoutEffect(() => {
-			if (!isOpen) return;
-			function place() {
-				var _tipRef$current$offse, _tipRef$current, _tipRef$current$offse2, _tipRef$current2, _densityRoot$getAttri, _themeRoot$getAttribu;
-				const wrapper = wrapRef.current;
-				if (!wrapper) return;
-				const rect = wrapper.getBoundingClientRect();
-				const themeRoot = wrapper.closest("[data-gds-theme]");
-				const densityRoot = wrapper.closest("[data-gds-density]");
-				const root = wrapper.ownerDocument.documentElement;
-				const width = (_tipRef$current$offse = (_tipRef$current = tipRef.current) === null || _tipRef$current === void 0 ? void 0 : _tipRef$current.offsetWidth) !== null && _tipRef$current$offse !== void 0 ? _tipRef$current$offse : 0;
-				const height = (_tipRef$current$offse2 = (_tipRef$current2 = tipRef.current) === null || _tipRef$current2 === void 0 ? void 0 : _tipRef$current2.offsetHeight) !== null && _tipRef$current$offse2 !== void 0 ? _tipRef$current$offse2 : 0;
-				const fitsAbove = rect.top - TOOLTIP_GAP - height >= WINDOW_MARGIN;
-				const fitsBelow = rect.bottom + TOOLTIP_GAP + height <= root.clientHeight - WINDOW_MARGIN;
-				const isBelow = isBottom ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow;
-				const center = rect.left + rect.width / 2;
-				const lowest = WINDOW_MARGIN + width / 2;
-				const highest = root.clientWidth - WINDOW_MARGIN - width / 2;
-				const left = lowest > highest ? center : Math.min(Math.max(center, lowest), highest);
-				setPosition({
-					density: (_densityRoot$getAttri = densityRoot === null || densityRoot === void 0 ? void 0 : densityRoot.getAttribute("data-gds-density")) !== null && _densityRoot$getAttri !== void 0 ? _densityRoot$getAttri : null,
-					isBelow,
-					left,
-					theme: (_themeRoot$getAttribu = themeRoot === null || themeRoot === void 0 ? void 0 : themeRoot.getAttribute("data-gds-theme")) !== null && _themeRoot$getAttribu !== void 0 ? _themeRoot$getAttribu : null,
-					top: isBelow ? rect.bottom + TOOLTIP_GAP : rect.top - TOOLTIP_GAP
-				});
-			}
-			place();
-			window.addEventListener("scroll", place, true);
-			window.addEventListener("resize", place);
-			return () => {
-				window.removeEventListener("scroll", place, true);
-				window.removeEventListener("resize", place);
-			};
-		}, [isOpen, isBottom]);
-		function show() {
-			clearTimeout(timerRef.current);
-			timerRef.current = setTimeout(() => setOpen(true), delay !== null && delay !== void 0 ? delay : 400);
-		}
-		function hide() {
-			clearTimeout(timerRef.current);
-			setOpen(false);
-		}
-		function onKeyDown(event) {
-			if (event.key === "Escape") hide();
-		}
-		const anchor = children;
-		const tip = h("span", {
-			ref: tipRef,
-			"data-gds-density": (position === null || position === void 0 ? void 0 : position.density) || void 0,
-			"data-gds-theme": (position === null || position === void 0 ? void 0 : position.theme) || void 0,
-			className: cx("gds-tip", (position ? position.isBelow : isBottom) && "is-bottom"),
-			id: autoId,
-			role: "tooltip",
-			style: position ? {
-				left: position.left,
-				top: position.top
-			} : { visibility: "hidden" }
-		}, content);
-		return h("span", {
-			ref: wrapRef,
-			className: "gds-tip-wrap",
-			onBlur: hide,
-			onFocus: show,
-			onKeyDown,
-			onMouseEnter: show,
-			onMouseLeave: hide
-		}, react.cloneElement(anchor, { "aria-describedby": isOpen ? autoId : void 0 }), isOpen && renderTooltipPortal(tip));
-	}
-	const Tooltip = react.forwardRef(TooltipField);
 	// packages/react/src/components/Transport/Transport.ts
 	const TRANSPORT_ICONS = {
 		loop: "repeat",

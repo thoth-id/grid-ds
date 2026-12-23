@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=470 -->
+<!-- @dsCard group="Navigation" height=860 -->
 <!doctype html>
 <html lang="en">
 
@@ -29,6 +29,9 @@
       flex-direction: column;
       gap: 16px;
       max-width: 900px;
+    }
+    .logo {
+      font: 600 11px/16px var(--gds-font-mono);
     }
   </style>
 </head>
@@ -135,7 +138,43 @@
       )
     }
 
-    ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, { shortcuts: shortcuts }, h(Demo)))
+    function Rail() {
+      const s = React.useState(true)
+
+      return h('div', { style: { display: 'flex', height: 360, marginTop: 16, border: '1px solid var(--gds-line)' } },
+        h(G.Sidebar, {
+          label: 'Rail',
+          collapsed: s[0],
+          showCollapseToggle: true,
+          onCollapsedChange: s[1],
+          sections: [
+            {
+              items: [
+                { label: 'Home', icon: 'home', active: true },
+                { label: 'Inbox', icon: 'inbox', badge: 12 },
+                { label: 'Releases', icon: 'bolt', badge: h(G.Badge, null, 'New') }
+              ]
+            },
+            {
+              label: 'Workspace',
+              items: [
+                { label: 'Bank', icon: h('span', { className: 'logo' }, 'R$') },
+                { label: 'Members' }
+              ]
+            }
+          ]
+        },
+          h(G.Sidebar.Header, null, h('strong', null, s[0] ? 'A' : 'Acme'))
+        ),
+        h('div', { style: { flex: 1, padding: 24 } }, h('p', { className: 'gds-text' }, 'Collapsible rail'))
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(React.Fragment, null,
+        h(G.GridProvider, { shortcuts: shortcuts }, h(Demo), h(Rail))
+      )
+    )
   </script>
 </body>
 

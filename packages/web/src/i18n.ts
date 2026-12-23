@@ -53,6 +53,8 @@ export const STRINGS = [
   ['otp.label', 'Verification code', 'Código de verificação'],
   ['otp.character', 'Character {i} of {n}', 'Caractere {i} de {n}'],
   ['sidebar.label', 'Main', 'Principal'],
+  ['sidebar.collapse', 'Collapse sidebar', 'Recolher barra lateral'],
+  ['sidebar.expand', 'Expand sidebar', 'Expandir barra lateral'],
   ['carousel.slide', '{i} of {n}', '{i} de {n}'],
   ['carousel.previous', 'Previous slide', 'Slide anterior'],
   ['carousel.next', 'Next slide', 'Próximo slide'],

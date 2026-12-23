@@ -8,6 +8,10 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 
 - `Input.Select`, `Input.Combobox` and `Input.MultiSelect`: options take `group` (labelled sections), `description`, `keywords` (searched, not shown) and `icon` (a name or your own node). `Input.Select` with `native` shows only `label` and `group`.
 - `Input.Select`, `Input.Combobox` and `Input.MultiSelect`: `renderOption` and `renderValue` draw your own content, such as masked names, while screen readers still get `label`.
+- `GridProvider`: `linkComponent` draws the links of `Sidebar`, `AppShell`, `TabBar`, `Breadcrumb` and `List` with a client router; their `onClick` receives the event.
+- `Sidebar`, `TabBar`, `Breadcrumb`, `List` and `AppShell` sections: `icon` also takes your own node, and breadcrumb items have an `icon`.
+- `Sidebar` and `AppShell`: an icon-only rail with `collapsed`, `defaultCollapsed`, `onCollapsedChange` and `showCollapseToggle`. New text keys `sidebar.collapse` and `sidebar.expand`.
+- `Tooltip`: `side="right"`.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

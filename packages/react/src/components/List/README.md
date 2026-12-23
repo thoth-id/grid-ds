@@ -3,11 +3,12 @@
 Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
 
 - `items` (optional): `{title, description?, leading?, trailing?, icon?, chevron?, tone?, muted?, onClick?, href?, id?}[]`. Rows with `onClick` or `href` become buttons or links.
-- `icon`: a leading icon in muted ink. `leading` still works and wins when both are set.
+- `icon`: a leading icon in muted ink, a Material Symbols name or your own node. `leading` still works and wins when both are set.
 - `chevron`: a trailing `chevron_right`, after `trailing`. Use it on rows that open something.
 - `tone="danger"`: colours the title, icon and chevron, for rows that destroy data ("Delete all data"). Only `neutral` and `danger` exist.
 - `muted`: title and description in subtle ink, for an unavailable row. It is not a tone and does not disable the row.
 - `wrap`: descriptions wrap onto several lines instead of one line with an ellipsis.
+- `onClick(event)` gets the click. Rows with `href` use `GridProvider linkComponent` when set.
 - `label` names the list for screen readers.
 - `List.Row` takes the same props as an item (`title`, `description`, `href`, `onClick`, `icon`, `chevron`, `tone`, `muted`) and these parts as children. Rows from `items` render first, then the `List.Row` children, in the order written.
   - `List.Leading` and `List.Trailing` replace `leading` and `trailing`.

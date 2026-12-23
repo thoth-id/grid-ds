@@ -27,16 +27,23 @@ export interface AppShellProps {
    */
   children?: ReactNode;
   className?: string;
+  /** The sidebar as an icon-only rail, controlled. The sidebar of the phone menu is never collapsed. */
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
   height?: number | string;
   label?: string;
   menuTitle?: string;
   sections: SidebarProps['sections'];
+  /** Draws the button that collapses and expands the sidebar */
+  showCollapseToggle?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 ```
 
 Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column. Under 800px the sidebar moves into a left `Dialog`, opened by a menu button in the top bar, or is replaced by a bottom `TabBar`.
 
 - `sections` and `label`: passed to `Sidebar`. `menuTitle` names the sheet (default "Menu").
+- `collapsed`, `defaultCollapsed`, `onCollapsedChange` and `showCollapseToggle`: the sidebar as an icon-only rail (see `Sidebar`). The phone menu is never collapsed. With `GridProvider linkComponent` the phone menu closes when an item's link is followed.
 - `breadcrumb`: `Breadcrumb` items, hidden on narrow screens.
 - Parts as children: `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` (a node such as an `Input`) and `AppShell.Actions` (buttons on the right) fill the top bar, and `AppShell.Content` is the page. The shell has a fixed layout, so each part goes to its own place whatever its order. Flat exports: `AppShellHeader`, `AppShellFooter`, `AppShellSearch`, `AppShellActions`, `AppShellContent`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found. The search is 360px wide (shrinks to 160px) and anchored next to the actions; the breadcrumb takes the free space and cuts the current page with an ellipsis, so the search does not move with the breadcrumb length.
 - `AppShell.Aside` is a column on the right of the content with its own scroll and a left border. Its width is `--gds-shell-aside` (default 320px). `label` names its `<aside>` landmark (default "Side panel"). Under `asideBreakpoint` (px, default 1200) it stacks under the content: both then scroll together in one column and the aside is full width with a top border. Nothing is hidden.

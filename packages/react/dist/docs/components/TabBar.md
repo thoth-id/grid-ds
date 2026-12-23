@@ -29,3 +29,5 @@ Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, 
 
 Do: keep the same 3 to 5 destinations on every screen.
 Don't: use it for actions or for switching views inside a page (`Tabs`, `SegmentedControl`).
+
+`icon` is a Material Symbols name or your own node (24px). With `GridProvider linkComponent`, items with `href` use your router's link; a Cmd, Ctrl or middle click opens a new tab and leaves the selected item as it is.

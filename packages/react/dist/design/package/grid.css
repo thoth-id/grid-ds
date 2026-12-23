@@ -89,7 +89,7 @@
 @keyframes gds-fade{from{opacity:0}}
 /* packages/react/src/shared/icon.css */
 .gds-icon{display:block;flex:none;width:1em;height:1em;overflow:hidden;font-family:'Material Symbols Sharp';font-size:16px;font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
-.gds-icon-node{display:flex;flex:none;align-items:center}
+.gds-icon-node{display:flex;flex:none;align-items:center;justify-content:center;min-width:16px}
 /* packages/react/src/shared/field.css */
 .gds-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .gds-label{color:var(--gds-ink);font:500 13px/16px var(--gds-font-sans)}
@@ -443,6 +443,8 @@ button.gds-agenda-row{transition:none!important}
 .gds-crumb-link:hover{color:var(--gds-ink);text-decoration:underline;text-underline-offset:3px}
 .gds-crumb-link:focus-visible{padding:2px var(--gds-space-1);margin:-2px calc(var(--gds-space-1) * -1);outline:2px solid var(--gds-focus);outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--gds-bg)}
 .gds-crumb-sep{color:var(--gds-ink-subtle)}
+.gds-crumb--icon{display:inline-flex;align-items:center;gap:var(--gds-space-1);min-width:0}
+.gds-crumb-text{overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){
 .gds-crumb-link{transition:none}
 }
@@ -1476,6 +1478,18 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-side-kbd{margin-left:auto}
 .gds-side-badge{color:var(--gds-ink-muted);font:400 12px/1 var(--gds-font-mono)}
 .gds-sidebar-foot{padding:var(--gds-space-3) var(--gds-space-4);border-top:1px solid var(--gds-line)}
+/* The collapsed rail: icons only, names in tooltips. A 16px icon with the padding of an open item
+   on both sides, plus the border, so the icons do not move when it opens. */
+.gds-sidebar.is-collapsed{width:calc(var(--gds-space-4) * 2 + 17px)}
+.gds-sidebar.is-collapsed .gds-sidebar-head,.gds-sidebar.is-collapsed .gds-sidebar-foot{display:flex;justify-content:center;padding-right:var(--gds-space-2);padding-left:var(--gds-space-2);overflow:hidden}
+.gds-sidebar.is-collapsed .gds-sidebar-section+.gds-sidebar-section{padding-top:var(--gds-space-2);border-top:1px solid var(--gds-line)}
+.gds-sidebar .gds-tip-wrap{display:flex}
+.gds-sidebar.is-collapsed .gds-side-item{position:relative;justify-content:center;padding:0}
+.gds-sidebar.is-collapsed .gds-side-badge{position:absolute;top:2px;right:2px;max-width:24px;overflow:hidden;font-size:10px;white-space:nowrap}
+.gds-side-dot{position:absolute;top:6px;right:8px;width:6px;height:6px;background:var(--gds-ink)}
+.gds-side-initial{font-weight:500;text-transform:uppercase}
+.gds-side-tip-badge{margin-left:var(--gds-space-2)}
+.gds-sidebar-toggle{border-top:1px solid var(--gds-line)}
 @media (prefers-reduced-motion:reduce){
 .gds-side-item{transition:none}
 }
@@ -1743,6 +1757,9 @@ button.gds-step-in{transition:none}
 .gds-tip-wrap{display:inline-flex}
 .gds-tip{position:fixed;z-index:60;padding:4px 8px;background:var(--gds-ink);color:var(--gds-bg);font:400 12px/16px var(--gds-font-sans);white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:gds-fade var(--gds-fast) var(--gds-ease)}
 .gds-tip.is-bottom{transform:translateX(-50%)}
+/* The fade animates `transform`, so it must not replace the placement. */
+.gds-tip.is-right{transform:translateY(-50%)}
+.gds-tip.is-left{transform:translate(-100%,-50%)}
 @media (prefers-reduced-motion:reduce){
 .gds-tip{animation:none}
 }

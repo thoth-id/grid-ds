@@ -19,6 +19,15 @@
   transform: translateX(-50%);
 }
 
+/* The fade animates `transform`, so it must not replace the placement. */
+.gds-tip.is-right {
+  transform: translateY(-50%);
+}
+
+.gds-tip.is-left {
+  transform: translate(-100%, -50%);
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .gds-tip {

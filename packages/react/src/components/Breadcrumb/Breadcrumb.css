@@ -45,6 +45,18 @@
   color: var(--gds-ink-subtle);
 }
 
+.gds-crumb--icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gds-space-1);
+  min-width: 0;
+}
+
+.gds-crumb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .gds-crumb-link {

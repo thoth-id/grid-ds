@@ -1,9 +1,10 @@
-import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
-import { Icon } from '../../shared/icon'
-import { h } from '../../shared/react'
+import { renderIcon } from '../../shared/icon'
+import type { IconSource } from '../../shared/icon'
+import { LinkCtx, isModifiedClick, renderLink } from '../../shared/link'
+import { React, h } from '../../shared/react'
 import type {
   HTMLAttributes,
   KeyboardEvent as ReactKeyboardEvent,
@@ -20,7 +21,7 @@ export interface TabBarItem {
   badgeLabel?: string
   disabled?: boolean
   href?: string
-  icon: IconName
+  icon: IconSource
   label: string
   value: string
   onClick?: (event: ReactMouseEvent) => void
@@ -84,6 +85,7 @@ function TabBar(props: TabBarProps): ReactElement {
   } = props
   const items = itemsProp || []
   const t = useT()
+  const link = React.useContext(LinkCtx)
   const [value, setValue] = useControlled(
     valueProp,
     defaultValue ?? items[0]?.value
@@ -121,7 +123,11 @@ function TabBar(props: TabBarProps): ReactElement {
     const isTabbable = isOn || isFirst
 
     function onClick(event: ReactMouseEvent<HTMLElement>): void {
-      onSelect(item.value)
+      // A link opened in a new tab leaves this page where it is.
+      if (!item.href || !isModifiedClick(event)) {
+        onSelect(item.value)
+      }
+
       item.onClick?.(event)
     }
 
@@ -140,10 +146,7 @@ function TabBar(props: TabBarProps): ReactElement {
         key: 'i',
         className: 'gds-mob-tab-icon'
       },
-        h(Icon, {
-          name: item.icon,
-          size: 24
-        }),
+        renderIcon(item.icon, 24),
         count > 0 && h('span', {
           'aria-hidden': true,
           className: 'gds-mob-tab-badge'
@@ -160,8 +163,8 @@ function TabBar(props: TabBarProps): ReactElement {
     ]
     let control: ReactElement
 
-    if (item.href) {
-      control = h('a', {
+    if (item.href && !(link && item.disabled)) {
+      control = renderLink(link, {
         href: item.href,
         ...itemProps
       },

@@ -82,7 +82,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Open and close: every layer (`Dialog`, `Confirm`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `Menu`, `Tooltip`, `HoverCard`, `Command`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. The element that opens a layer is a part, `X.Trigger` with the one element inside (`Dialog.Trigger`, `Confirm.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `KeyboardShortcuts.Trigger`, `Command.Trigger`, `Anchor.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`, `Menu.Trigger`), never a `trigger` prop; its own `onClick` still runs and `preventDefault()` keeps the layer closed (`HoverCard` opens on hover and focus instead). To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Anchor` is the unstyled base to build your own floating panel (a swatch picker, a mention list) with the open state, Esc, outside press, focus return and flip near the edge of the screen, `Dialog` blocks the page for a decision (`dismissible={false}` when Esc, a press outside and the close button must not close it), `Dialog side="right"` or `"left"` slides in a panel for filters and details, `Confirm` confirms a destructive action (not dismissible, focus on Cancel, announced as `alertdialog`; from code `await Confirm.ask({...})`, and `Confirm.alert({...})` for a message with one button), `BottomSheet` is the phone version with a drag handle and snap points and `ActionSheet` a short list of actions with Cancel; every modal layer makes the rest of the page `inert` while it is open. Every floating panel (menus, pickers, `Popover`, `HoverCard`, `NotificationCenter`, `Anchor`) opens on the opposite side and shifts along the edge when it does not fit in the window.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
-- Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
+- Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables. With a client router set `linkComponent` on `GridProvider` (React), so the links of `Sidebar`, `AppShell`, `TabBar`, `Breadcrumb` and `List` use it. A `Sidebar` or `AppShell` that needs room collapses to an icon rail (`collapsed`, `showCollapseToggle`): give every item an `icon`; the app stores the state.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push (the app provides its own manifest and `/sw.js`). In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
 - Status: `Badge` in lists and tables, `Alert` for the page, `Toast.show()` for results of actions (drawn by `GridProvider`), `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
@@ -1355,11 +1355,12 @@ export interface ListProps {
 Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
 
 - `items` (optional): `{title, description?, leading?, trailing?, icon?, chevron?, tone?, muted?, onClick?, href?, id?}[]`. Rows with `onClick` or `href` become buttons or links.
-- `icon`: a leading icon in muted ink. `leading` still works and wins when both are set.
+- `icon`: a leading icon in muted ink, a Material Symbols name or your own node. `leading` still works and wins when both are set.
 - `chevron`: a trailing `chevron_right`, after `trailing`. Use it on rows that open something.
 - `tone="danger"`: colours the title, icon and chevron, for rows that destroy data ("Delete all data"). Only `neutral` and `danger` exist.
 - `muted`: title and description in subtle ink, for an unavailable row. It is not a tone and does not disable the row.
 - `wrap`: descriptions wrap onto several lines instead of one line with an ellipsis.
+- `onClick(event)` gets the click. Rows with `href` use `GridProvider linkComponent` when set.
 - `label` names the list for screen readers.
 - `List.Row` takes the same props as an item (`title`, `description`, `href`, `onClick`, `icon`, `chevron`, `tone`, `muted`) and these parts as children. Rows from `items` render first, then the `List.Row` children, in the order written.
   - `List.Leading` and `List.Trailing` replace `leading` and `trailing`.
@@ -2716,6 +2717,11 @@ Props:
 export interface GridProviderProps {
   children?: ReactNode;
   /**
+   * Draws the links of `Sidebar`, `AppShell`, `TabBar`, `Breadcrumb` and `List`, to use a client router.
+   * Keep it outside the component that renders the provider. A nested provider inherits it.
+   */
+  linkComponent?: GridLinkComponent;
+  /**
    * BCP 47 tag used by date, number and chart components that have no locale prop of their own,
    * e.g. 'pt-BR'.
    */
@@ -2749,6 +2755,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 - Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
 - A text prop (`placeholder`, `label`, `previousLabel`...) on a component always wins over the dictionary.
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
+- `linkComponent`: draws the links of `Sidebar`, `AppShell`, `TabBar`, `Breadcrumb` and `List` (items with `href`), so a client router handles them. It gets `href`, `children`, `onClick`, `className` and the ARIA props (`GridLinkProps`) and must render an `<a>` with them. With TanStack Router: `function AppLink({ href, ...props }) { return h(Link, { to: href, activeOptions: { exact: true }, ...props }) }`. Keep `exact`: by default `Link` is also active under its path and then sets `aria-current="page"` over yours, so a `Breadcrumb` parent would be announced as the current page. Every `href` goes through it, external ones too. Cmd, Ctrl and middle clicks stay with the browser. A nested provider inherits it.
 - `masks`: masks of your app for `Input.Mask`, built with `defineMasks` and listed in the IDE through `interface Register { masks: typeof masks }` (see the `Input.Mask` README). A nested provider adds to the masks of its parent.
 - `shortcuts`: the shortcuts of your app for `useShortcuts`, built with `defineShortcuts` and listed in the IDE through `interface Register { shortcuts: typeof shortcuts }` (see `KeyboardShortcuts`). A nested provider adds to the shortcuts of its parent.
 - With more than one provider on the page only one draws them: the outermost, and of providers side by side the first one mounted.
@@ -2801,16 +2808,23 @@ export interface AppShellProps {
    */
   children?: ReactNode;
   className?: string;
+  /** The sidebar as an icon-only rail, controlled. The sidebar of the phone menu is never collapsed. */
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
   height?: number | string;
   label?: string;
   menuTitle?: string;
   sections: SidebarProps['sections'];
+  /** Draws the button that collapses and expands the sidebar */
+  showCollapseToggle?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 ```
 
 Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column. Under 800px the sidebar moves into a left `Dialog`, opened by a menu button in the top bar, or is replaced by a bottom `TabBar`.
 
 - `sections` and `label`: passed to `Sidebar`. `menuTitle` names the sheet (default "Menu").
+- `collapsed`, `defaultCollapsed`, `onCollapsedChange` and `showCollapseToggle`: the sidebar as an icon-only rail (see `Sidebar`). The phone menu is never collapsed. With `GridProvider linkComponent` the phone menu closes when an item's link is followed.
 - `breadcrumb`: `Breadcrumb` items, hidden on narrow screens.
 - Parts as children: `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` (a node such as an `Input`) and `AppShell.Actions` (buttons on the right) fill the top bar, and `AppShell.Content` is the page. The shell has a fixed layout, so each part goes to its own place whatever its order. Flat exports: `AppShellHeader`, `AppShellFooter`, `AppShellSearch`, `AppShellActions`, `AppShellContent`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found. The search is 360px wide (shrinks to 160px) and anchored next to the actions; the breadcrumb takes the free space and cuts the current page with an ellipsis, so the search does not move with the breadcrumb length.
 - `AppShell.Aside` is a column on the right of the content with its own scroll and a left border. Its width is `--gds-shell-aside` (default 320px). `label` names its `<aside>` landmark (default "Side panel"). Under `asideBreakpoint` (px, default 1200) it stacks under the content: both then scroll together in one column and the aside is full width with a top border. Nothing is hidden.
@@ -3273,6 +3287,8 @@ Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, 
 Do: keep the same 3 to 5 destinations on every screen.
 Don't: use it for actions or for switching views inside a page (`Tabs`, `SegmentedControl`).
 
+`icon` is a Material Symbols name or your own node (24px). With `GridProvider linkComponent`, items with `href` use your router's link; a Cmd, Ctrl or middle click opens a new tab and leaves the selected item as it is.
+
 # Component: Breadcrumb
 
 Group: Navigation
@@ -3291,7 +3307,7 @@ export interface BreadcrumbProps {
 
 Path from the top of the app to the current page, separated by `/`.
 
-- `items`: `{label, href?, onClick?}[]`; the last one is the current page and is not a link. `label` names the nav.
+- `items`: `{label, icon?, href?, onClick?}[]` (`icon` is a Material Symbols name or a node, `onClick(event)` gets the click); the last one is the current page and is not a link. `label` names the nav. Links use `GridProvider linkComponent` when set.
 
 Do: use from the third level of depth.
 Don't: repeat the page title right under it.
@@ -3453,14 +3469,22 @@ export interface SidebarProps {
   /** `Sidebar.Header` above the sections and `Sidebar.Footer` below them. */
   children?: ReactNode;
   className?: string;
+  /** Icon-only rail, controlled. Item names stay announced and show as tooltips. */
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
   label?: string;
   sections: SidebarSection[];
+  /** Draws the button that collapses and expands the sidebar */
+  showCollapseToggle?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 ```
 
 Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
 
-- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `label`.
+- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `label`. `icon` is a Material Symbols name or your own node (16px, hidden from screen readers). `onClick(event)` gets the click event.
+- `GridProvider linkComponent` draws the items with `href` through your router's link (see `GridProvider`).
+- Collapsed rail: `collapsed` with `onCollapsedChange`, or `defaultCollapsed`; `showCollapseToggle` draws the button. Only icons show (an item without one shows its first letter), names stay announced and appear in a tooltip on the right, a count badge sits on the icon and any other badge node becomes a dot (read by screen readers, drawn in the tooltip). Section names stay for screen readers. Grid does not save the state: persist it in the app. `Sidebar.Header` and `Sidebar.Footer` are clipped to the rail, so draw a compact version when you control `collapsed`.
 - Parts as children: `Sidebar.Header` above the sections and `Sidebar.Footer` below them. The sidebar has a fixed layout, so they sit there whatever their order. Flat exports: `SidebarHeader`, `SidebarFooter`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found.
 - `shortcut` (for example `G D`) is drawn at the end of the item as one `gds-kbd` per key, split like the menus'; it is hidden from screen readers and only labels the keys, you bind them.
 - Fills the height of its parent; the list scrolls on its own. When the active item changes or the list changes length (a filter), the list scrolls just enough to show the active item; a click on a visible item does not move it.
@@ -3822,7 +3846,8 @@ export interface TooltipProps {
   delay?: number;
   /** Controlled state. The tooltip asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  side?: 'top' | 'bottom';
+  /** `right` opens on the left when it does not fit */
+  side?: 'top' | 'bottom' | 'right';
   onClose?: () => void;
   onOpen?: () => void;
 }
@@ -3830,7 +3855,7 @@ export interface TooltipProps {
 
 Short `ink` label that names a control on hover or focus.
 
-- `children`: one focusable element. `content`: a few words. `side`: `top` (default) or `bottom`. `delay` in ms (400). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
+- `children`: one focusable element. `content`: a few words. `side`: `top` (default), `bottom` or `right` (beside the element, as in the `Sidebar` rail). `delay` in ms (400). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
 - It renders in `document.body`, so a parent with `overflow: hidden` does not clip it. When its `side` has no room, it opens on the other side, and it shifts sideways to stay 8px inside the window. It copies `data-gds-theme` and `data-gds-density` from the nearest ancestor of the trigger that sets them, so a themed section still applies.
 
 Do: use it for icon-only buttons.

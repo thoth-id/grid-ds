@@ -126,14 +126,6 @@
             renderValue: (option) => mask(option.label),
             renderOption: (option) => mask(option.label)
           })
-        ),
-        h('div', { className: 'col' },
-          h(G.InputCombobox, {
-            label: 'Pay from',
-            placeholder: 'Search an account',
-            defaultOpen: true,
-            options: accounts
-          })
         )
       )
     )

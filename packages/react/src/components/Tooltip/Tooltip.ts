@@ -11,7 +11,8 @@ export interface TooltipProps {
   delay?: number
   /** Controlled state. The tooltip asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  side?: 'top' | 'bottom'
+  /** `right` opens on the left when it does not fit */
+  side?: 'top' | 'bottom' | 'right'
   onClose?: () => void
   onOpen?: () => void
 }
@@ -20,6 +21,8 @@ interface TooltipPosition {
   density: string | null
   isBelow: boolean
   left: number
+  /** Beside the element, for `side="right"` */
+  side: 'right' | 'left' | null
   theme: string | null
   top: number
 }
@@ -88,10 +91,26 @@ function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): React
       const highest = root.clientWidth - WINDOW_MARGIN - width / 2
       const left = lowest > highest ? center : Math.min(Math.max(center, lowest), highest)
 
+      if (side === 'right') {
+        const fitsRight = rect.right + TOOLTIP_GAP + width <= root.clientWidth - WINDOW_MARGIN
+
+        setPosition({
+          density: densityRoot?.getAttribute('data-gds-density') ?? null,
+          isBelow: false,
+          left: fitsRight ? rect.right + TOOLTIP_GAP : rect.left - TOOLTIP_GAP,
+          side: fitsRight ? 'right' : 'left',
+          theme: themeRoot?.getAttribute('data-gds-theme') ?? null,
+          top: rect.top + rect.height / 2
+        })
+
+        return
+      }
+
       setPosition({
         density: densityRoot?.getAttribute('data-gds-density') ?? null,
         isBelow,
         left,
+        side: null,
         theme: themeRoot?.getAttribute('data-gds-theme') ?? null,
         top: isBelow ? rect.bottom + TOOLTIP_GAP : rect.top - TOOLTIP_GAP
       })
@@ -105,7 +124,7 @@ function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): React
       window.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
     }
-  }, [isOpen, isBottom])
+  }, [isOpen, side])
 
   function show(): void {
     clearTimeout(timerRef.current)
@@ -128,7 +147,11 @@ function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): React
     ref: tipRef,
     'data-gds-density': position?.density || undefined,
     'data-gds-theme': position?.theme || undefined,
-    className: cx('gds-tip', (position ? position.isBelow : isBottom) && 'is-bottom'),
+    className: cx(
+      'gds-tip',
+      (position ? position.isBelow : isBottom) && 'is-bottom',
+      position?.side && `is-${position.side}`
+    ),
     id: autoId,
     role: 'tooltip',
     style: position ? { left: position.left, top: position.top } : { visibility: 'hidden' }

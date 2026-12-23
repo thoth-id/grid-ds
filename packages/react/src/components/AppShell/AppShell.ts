@@ -5,8 +5,9 @@ import { Dialog } from '../Dialog/Dialog'
 import { IconButton } from '../IconButton/IconButton'
 import { Sidebar } from '../Sidebar/Sidebar'
 import type { SidebarProps } from '../Sidebar/Sidebar'
-import { useIsoLayoutEffect, useMediaQuery } from '../../shared/hooks'
+import { useControlled, useIsoLayoutEffect, useMediaQuery } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
+import { LinkCtx, isModifiedClick } from '../../shared/link'
 import { createPart, findPart, warnLooseParts } from '../../shared/parts'
 import { React, h, useId, useState } from '../../shared/react'
 import type { MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from 'react'
@@ -31,10 +32,16 @@ export interface AppShellProps {
    */
   children?: ReactNode
   className?: string
+  /** The sidebar as an icon-only rail, controlled. The sidebar of the phone menu is never collapsed. */
+  collapsed?: boolean
+  defaultCollapsed?: boolean
   height?: number | string
   label?: string
   menuTitle?: string
   sections: SidebarProps['sections']
+  /** Draws the button that collapses and expands the sidebar */
+  showCollapseToggle?: boolean
+  onCollapsedChange?: (collapsed: boolean) => void
 }
 
 export interface AppShellPartProps {
@@ -113,13 +120,19 @@ function AppShell(props: AppShellProps): ReactElement {
     breakpoint = APP_SHELL_BREAKPOINT,
     children,
     className,
+    collapsed,
+    defaultCollapsed,
     height,
     label,
     menuTitle,
-    sections
+    sections,
+    showCollapseToggle,
+    onCollapsedChange
   } = props
   const t = useT()
   const mainId = useId()
+  const link = React.useContext(LinkCtx)
+  const [isCollapsed, setCollapsed] = useControlled(collapsed, Boolean(defaultCollapsed))
   const [isOpen, setOpen] = useState(false)
   const isNarrow = useMediaQuery(`(max-width: ${breakpoint}px)`)
   const isStacked = useMediaQuery(`(max-width: ${asideBreakpoint}px)`)
@@ -147,8 +160,13 @@ function AppShell(props: AppShellProps): ReactElement {
     sections: sections || []
   }
 
-  function renderSidebar(): ReactElement {
-    return h(Sidebar, nav,
+  function onSidebarCollapsedChange(next: boolean): void {
+    setCollapsed(next)
+    onCollapsedChange?.(next)
+  }
+
+  function renderSidebar(props: SidebarProps): ReactElement {
+    return h(Sidebar, props,
       header && h(Sidebar.Header, null, header.props.children),
       footer && h(Sidebar.Footer, null, footer.props.children)
     )
@@ -160,6 +178,15 @@ function AppShell(props: AppShellProps): ReactElement {
 
   function onCloseMenu(): void {
     setOpen(false)
+  }
+
+  // A client router changes the page without a reload, so the phone menu closes itself.
+  function onMenuClick(event: ReactMouseEvent<HTMLDivElement>): void {
+    const isLink = event.target instanceof Element && Boolean(event.target.closest('a.gds-side-item'))
+
+    if (link && isLink && !isModifiedClick(event)) {
+      setOpen(false)
+    }
   }
 
   function onSkip(event: ReactMouseEvent<HTMLAnchorElement>): void {
@@ -191,7 +218,14 @@ function AppShell(props: AppShellProps): ReactElement {
       href: '#' + mainId,
       onClick: onSkip
     }, t('appShell.skip')),
-    h('div', { className: 'gds-shell-side' }, renderSidebar()),
+    h('div', { className: 'gds-shell-side' },
+      renderSidebar({
+        ...nav,
+        collapsed: isCollapsed,
+        showCollapseToggle,
+        onCollapsedChange: onSidebarCollapsedChange
+      })
+    ),
     h(Dialog, {
       open: isOpen,
       side: 'left',
@@ -201,7 +235,7 @@ function AppShell(props: AppShellProps): ReactElement {
         h(Dialog.Title, null, menuTitle || t('appShell.menu'))
       ),
       h(Dialog.Content, null,
-        h('div', { className: 'gds-shell-nav' }, renderSidebar())
+        h('div', { className: 'gds-shell-nav', onClick: onMenuClick }, renderSidebar(nav))
       )
     ),
     h('div', { className: 'gds-shell-main' },

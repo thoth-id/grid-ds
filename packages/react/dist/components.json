@@ -1035,6 +1035,7 @@
       "import": "import { GridProvider } from '@thoth-dev/grid-ds'",
       "props": [
         "children",
+        "linkComponent",
         "locale",
         "masks",
         "shortcuts",
@@ -1061,10 +1062,14 @@
         "breadcrumb",
         "children",
         "className",
+        "collapsed",
+        "defaultCollapsed",
         "height",
         "label",
         "menuTitle",
-        "sections"
+        "sections",
+        "showCollapseToggle",
+        "onCollapsedChange"
       ],
       "doc": "docs/components/AppShell.md"
     },
@@ -1361,8 +1366,12 @@
       "props": [
         "children",
         "className",
+        "collapsed",
+        "defaultCollapsed",
         "label",
-        "sections"
+        "sections",
+        "showCollapseToggle",
+        "onCollapsedChange"
       ],
       "doc": "docs/components/Sidebar.md"
     },

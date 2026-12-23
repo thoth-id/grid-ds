@@ -167,6 +167,7 @@ export { WeekView } from './components/WeekView/WeekView'
 export { XYPad } from './components/XYPad/XYPad'
 
 export type { InputOptionState } from './shared/options'
+export type { GridLinkComponent, GridLinkProps } from './shared/link'
 export type { FormatVars, GridStringKey, GridStrings, GridStringsInput, Translate } from '../../web/src/i18n'
 export type { IconProps, IconSource } from './shared/icon'
 export type { IconName } from '../../web/src/icons'

@@ -78,6 +78,8 @@ export const fontIconNames = [
   'lan',
   'laptop_mac',
   'layers',
+  'left_panel_close',
+  'left_panel_open',
   'list',
   'local_shipping',
   'lock',

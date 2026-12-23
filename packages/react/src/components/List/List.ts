@@ -1,11 +1,13 @@
-import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
 import type { RowId } from '../Table/Table'
-import { Icon } from '../../shared/icon'
+import { Icon, renderIcon } from '../../shared/icon'
+import type { IconSource } from '../../shared/icon'
+import { LinkCtx, renderLink } from '../../shared/link'
+import type { GridLinkComponent } from '../../shared/link'
 import { createPart, splitParts, warnLooseParts } from '../../shared/parts'
-import { h } from '../../shared/react'
+import { React, h } from '../../shared/react'
 import type { ActionTone } from '../../shared/types'
-import type { ReactElement, ReactNode } from 'react'
+import type { MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from 'react'
 
 export interface ListItem {
   description?: ReactNode
@@ -13,7 +15,7 @@ export interface ListItem {
   /** Trailing `chevron_right` icon, after `trailing`. For rows that open something. */
   chevron?: boolean
   /** Leading icon in muted ink. `leading` wins when both are set. */
-  icon?: IconName
+  icon?: IconSource
   id?: RowId
   leading?: ReactNode
   /** Title and description in subtle ink, for an unavailable or inactive row. */
@@ -22,7 +24,7 @@ export interface ListItem {
   tone?: ActionTone
   title: ReactNode
   trailing?: ReactNode
-  onClick?: () => void
+  onClick?: (event: ReactMouseEvent<HTMLElement>) => void
 }
 
 export interface ListProps {
@@ -43,11 +45,11 @@ export interface ListRowProps {
   chevron?: boolean
   description?: ReactNode
   href?: string
-  icon?: IconName
+  icon?: IconSource
   muted?: boolean
   tone?: ActionTone
   title: ReactNode
-  onClick?: () => void
+  onClick?: (event: ReactMouseEvent<HTMLElement>) => void
 }
 
 export interface ListPartProps {
@@ -72,7 +74,11 @@ const ListActions = createPart('ListActions')
 const ListLeading = createPart('ListLeading')
 const ListTrailing = createPart('ListTrailing')
 
-function renderRow(row: ListItem & RowParts & { className?: string }, key?: RowId): ReactElement {
+function renderRow(
+  row: ListItem & RowParts & { className?: string },
+  link: GridLinkComponent | null,
+  key?: RowId
+): ReactElement {
   const {
     actions,
     chevron,
@@ -87,7 +93,7 @@ function renderRow(row: ListItem & RowParts & { className?: string }, key?: RowI
     trailing,
     onClick
   } = row
-  const lead = leading || (icon && h(Icon, { name: icon }))
+  const lead = leading || renderIcon(icon)
   const inner = [
     lead && h('span', {
       key: 'l',
@@ -123,22 +129,23 @@ function renderRow(row: ListItem & RowParts & { className?: string }, key?: RowI
     className
   )
   const rowClass = cx('gds-li', isAction && 'gds-li--action')
-  const body = isAction
-    ? h(href ? 'a' : 'button', {
-      className: rowClass,
-      href,
-      type: href ? undefined : 'button',
-      onClick
-    },
-      inner
-    )
-    : h('div', { className: rowClass }, inner)
+  function renderBody(): ReactElement {
+    if (!isAction) {
+      return h('div', { className: rowClass }, inner)
+    }
+
+    if (href) {
+      return renderLink(link, { className: rowClass, href, onClick }, inner)
+    }
+
+    return h('button', { className: rowClass, type: 'button', onClick }, inner)
+  }
 
   return h('li', {
     key,
     className: liClass || undefined
   },
-    body,
+    renderBody(),
     actions && h('div', { className: 'gds-li-actions' }, actions)
   )
 }
@@ -148,6 +155,7 @@ function ListRow(props: ListRowProps): ReactElement {
     children,
     ...rest
   } = props
+  const link = React.useContext(LinkCtx)
 
   warnLooseParts(
     'List.Row',
@@ -165,7 +173,7 @@ function ListRow(props: ListRowProps): ReactElement {
     actions: actions?.props.children,
     leading: leading?.props.children,
     trailing: trailing?.props.children
-  })
+  }, link)
 }
 
 function List(props: ListProps): ReactElement {
@@ -177,6 +185,7 @@ function List(props: ListProps): ReactElement {
     wrap
   } = props
   const items = itemsProp || []
+  const link = React.useContext(LinkCtx)
   const { parts } = splitParts(children, ListRow)
 
   warnLooseParts('List', children, [ListRow])
@@ -185,7 +194,7 @@ function List(props: ListProps): ReactElement {
     'aria-label': label,
     className: cx('gds-listview', wrap && 'gds-listview--wrap', className)
   },
-    items.map((item, index) => renderRow(item, item.id ?? index)),
+    items.map((item, index) => renderRow(item, link, item.id ?? index)),
     parts
   )
 }

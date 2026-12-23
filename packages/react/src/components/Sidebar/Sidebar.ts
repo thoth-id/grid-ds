@@ -1,21 +1,24 @@
-import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
 import { useT } from '../../shared/i18n'
-import { Icon } from '../../shared/icon'
+import { Icon, renderIcon } from '../../shared/icon'
+import type { IconSource } from '../../shared/icon'
+import { LinkCtx, renderLink } from '../../shared/link'
+import type { GridLinkComponent } from '../../shared/link'
 import { renderShortcut } from '../../shared/menu'
 import { findPart, warnLooseParts } from '../../shared/parts'
-import { useIsoLayoutEffect } from '../../shared/hooks'
-import { h, useRef } from '../../shared/react'
-import type { ReactElement, ReactNode } from 'react'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { React, h, useRef } from '../../shared/react'
+import { Tooltip } from '../Tooltip/Tooltip'
+import type { MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from 'react'
 
 export interface SidebarItem {
   active?: boolean
   badge?: ReactNode
   href?: string
-  icon?: IconName
+  icon?: IconSource
   label: ReactNode
   shortcut?: string
-  onClick?: () => void
+  onClick?: (event: ReactMouseEvent<HTMLElement>) => void
 }
 
 export interface SidebarSection {
@@ -27,8 +30,14 @@ export interface SidebarProps {
   /** `Sidebar.Header` above the sections and `Sidebar.Footer` below them. */
   children?: ReactNode
   className?: string
+  /** Icon-only rail, controlled. Item names stay announced and show as tooltips. */
+  collapsed?: boolean
+  defaultCollapsed?: boolean
   label?: string
   sections: SidebarSection[]
+  /** Draws the button that collapses and expands the sidebar */
+  showCollapseToggle?: boolean
+  onCollapsedChange?: (collapsed: boolean) => void
 }
 
 export interface SidebarPartProps {
@@ -57,44 +66,95 @@ function SidebarFooter(props: SidebarPartProps): ReactElement {
   return h('div', { className: 'gds-sidebar-foot' }, children)
 }
 
-function renderSidebarItem(item: SidebarItem, index: number): ReactElement {
+interface SidebarRender {
+  isCollapsed: boolean
+  link: GridLinkComponent | null
+}
+
+function renderSidebarLead(item: SidebarItem, isCollapsed: boolean): ReactNode {
+  if (item.icon || !isCollapsed) {
+    return renderIcon(item.icon)
+  }
+
+  const initial = typeof item.label === 'string' ? item.label.charAt(0) : '\u00b7'
+
+  return h('span', {
+    'aria-hidden': true,
+    className: 'gds-side-initial'
+  },
+    initial
+  )
+}
+
+function renderSidebarBadge(badge: ReactNode, isCollapsed: boolean): ReactNode {
+  const isCount = typeof badge === 'string' || typeof badge === 'number'
+
+  if (!isCollapsed || isCount) {
+    return h('span', { className: 'gds-side-badge' }, badge)
+  }
+
+  // A node does not fit the rail: a dot shows there is one, the tooltip and screen readers get it.
+  return [
+    h('span', {
+      key: 'd',
+      'aria-hidden': true,
+      className: 'gds-side-dot'
+    }),
+    h('span', { key: 'b', className: 'gds-sr' }, badge)
+  ]
+}
+
+function renderSidebarItem(item: SidebarItem, index: number, render: SidebarRender): ReactElement {
+  const {
+    isCollapsed,
+    link
+  } = render
   const hasBadge = item.badge !== undefined && item.badge !== null
-  const tag = item.href ? 'a' : 'button'
-  const type = item.href ? undefined : 'button'
+  const props = {
+    'aria-current': item.active ? 'page' as const : undefined,
+    className: 'gds-side-item',
+    onClick: item.onClick
+  }
+  const content = [
+    renderSidebarLead(item, isCollapsed),
+    h('span', { className: isCollapsed ? 'gds-sr' : 'gds-menu-text' },
+      item.label
+    ),
+    hasBadge && renderSidebarBadge(item.badge, isCollapsed),
+    !isCollapsed && item.shortcut && renderShortcut(item.shortcut, 'gds-side-kbd')
+  ]
+  const control = item.href
+    ? renderLink(link, { ...props, href: item.href }, ...content)
+    : h('button', { ...props, type: 'button' }, ...content)
+
+  if (!isCollapsed) {
+    return h('li', { key: index }, control)
+  }
+
+  const tip = h(React.Fragment, null,
+    item.label,
+    hasBadge && h('span', { className: 'gds-side-tip-badge' }, item.badge)
+  )
 
   return h('li', { key: index },
-    h(tag, {
-      'aria-current': item.active ? 'page' : undefined,
-      className: 'gds-side-item',
-      href: item.href,
-      type,
-      onClick: item.onClick
-    },
-      item.icon && h(Icon, { name: item.icon }),
-      h('span', { className: 'gds-menu-text' },
-        item.label
-      ),
-      hasBadge && h('span', { className: 'gds-side-badge' },
-        item.badge
-      ),
-      item.shortcut && renderShortcut(item.shortcut, 'gds-side-kbd')
-    )
+    h(Tooltip, { content: tip, side: 'right', children: control })
   )
 }
 
 function renderSidebarSection(
   section: SidebarSection,
-  index: number
+  index: number,
+  render: SidebarRender
 ): ReactElement {
   return h('div', {
     key: index,
     className: 'gds-sidebar-section'
   },
-    section.label && h('div', { className: 'gds-menu-label' },
+    section.label && h('div', { className: render.isCollapsed ? 'gds-sr' : 'gds-menu-label' },
       section.label
     ),
     h('ul', null,
-      section.items.map(renderSidebarItem)
+      section.items.map((item, position) => renderSidebarItem(item, position, render))
     )
   )
 }
@@ -115,11 +175,17 @@ function Sidebar(props: SidebarProps): ReactElement {
   const {
     children,
     className,
+    collapsed,
+    defaultCollapsed,
     label,
-    sections: sectionsProp
+    sections: sectionsProp,
+    showCollapseToggle,
+    onCollapsedChange
   } = props
   const sections = sectionsProp || []
   const t = useT()
+  const link = React.useContext(LinkCtx)
+  const [isCollapsed, setCollapsed] = useControlled(collapsed, Boolean(defaultCollapsed))
   const bodyRef = useRef<HTMLDivElement>(null)
   const items = sections.flatMap((section) => section.items)
   const activeIndex = items.findIndex((item) => item.active)
@@ -135,14 +201,43 @@ function Sidebar(props: SidebarProps): ReactElement {
 
   warnLooseParts('Sidebar', children, [SidebarHeader, SidebarFooter], [SidebarHeader, SidebarFooter])
 
+  function renderToggle(): ReactElement {
+    const text = isCollapsed ? t('sidebar.expand') : t('sidebar.collapse')
+
+    function onToggle(): void {
+      setCollapsed(!isCollapsed)
+      onCollapsedChange?.(!isCollapsed)
+    }
+
+    const button = h('button', {
+      className: 'gds-side-item',
+      type: 'button',
+      onClick: onToggle
+    },
+      h(Icon, { name: isCollapsed ? 'left_panel_open' : 'left_panel_close' }),
+      h('span', { className: isCollapsed ? 'gds-sr' : 'gds-menu-text' }, text)
+    )
+
+    // The same tree in both states, so the button keeps the focus.
+    return h('div', { className: 'gds-sidebar-toggle' },
+      h(Tooltip, {
+        content: text,
+        open: isCollapsed ? undefined : false,
+        side: 'right',
+        children: button
+      })
+    )
+  }
+
   return h('nav', {
     'aria-label': label || t('sidebar.label'),
-    className: cx('gds-sidebar', className)
+    className: cx('gds-sidebar', isCollapsed && 'is-collapsed', className)
   },
     findPart(children, SidebarHeader),
     h('div', { ref: bodyRef, className: 'gds-sidebar-body gds-scroll' },
-      sections.map(renderSidebarSection)
+      sections.map((section, index) => renderSidebarSection(section, index, { isCollapsed, link }))
     ),
+    showCollapseToggle && renderToggle(),
     findPart(children, SidebarFooter)
   )
 }

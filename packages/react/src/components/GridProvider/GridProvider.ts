@@ -6,12 +6,19 @@ import { Toaster } from '../Toast/Toast'
 import { MasksCtx } from '../../shared/brazil'
 import { HostCtx, useActiveHost } from '../../shared/host'
 import { StringsCtx } from '../../shared/i18n'
+import { LinkCtx } from '../../shared/link'
+import type { GridLinkComponent } from '../../shared/link'
 import { React, h } from '../../shared/react'
 import { ShortcutsCtx } from '../../shared/shortcuts'
 import type { ReactElement, ReactNode } from 'react'
 
 export interface GridProviderProps {
   children?: ReactNode
+  /**
+   * Draws the links of `Sidebar`, `AppShell`, `TabBar`, `Breadcrumb` and `List`, to use a client router.
+   * Keep it outside the component that renders the provider. A nested provider inherits it.
+   */
+  linkComponent?: GridLinkComponent
   /**
    * BCP 47 tag used by date, number and chart components that have no locale prop of their own,
    * e.g. 'pt-BR'.
@@ -50,11 +57,13 @@ function FeedbackHost(): ReactElement | null {
 function GridProvider(props: GridProviderProps): ReactElement {
   const {
     children,
+    linkComponent,
     locale,
     masks,
     shortcuts,
     strings
   } = props
+  const parentLink = React.useContext(LinkCtx)
   const parentMasks = React.useContext(MasksCtx)
   const hasOuterHost = React.useContext(HostCtx)
   const parentShortcuts = React.useContext(ShortcutsCtx)
@@ -86,11 +95,13 @@ function GridProvider(props: GridProviderProps): ReactElement {
     return parentShortcuts
   }, [shortcuts, parentShortcuts])
 
-  return h(MasksCtx.Provider, { value: masksValue },
-    h(StringsCtx.Provider, { value: stringsValue },
-      h(ShortcutsCtx.Provider, { value: shortcutsValue },
-        h(HostCtx.Provider, { value: true }, children),
-        !hasOuterHost && h(FeedbackHost)
+  return h(LinkCtx.Provider, { value: linkComponent ?? parentLink },
+    h(MasksCtx.Provider, { value: masksValue },
+      h(StringsCtx.Provider, { value: stringsValue },
+        h(ShortcutsCtx.Provider, { value: shortcutsValue },
+          h(HostCtx.Provider, { value: true }, children),
+          !hasOuterHost && h(FeedbackHost)
+        )
       )
     )
   )

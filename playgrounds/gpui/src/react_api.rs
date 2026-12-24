@@ -437,7 +437,7 @@ pub const REACT_API: &[ReactApi] = &[
                 rows: &[
                     ApiRow { default: Some("false"), is_required: false, name: "block", text: "Fills the width of the container, for stacked actions on phones.", types: &["boolean"] },
                     ApiRow { default: None, is_required: false, name: "icon", text: "Material Symbols glyph before the label.", types: &["IconName"] },
-                    ApiRow { default: Some("false"), is_required: false, name: "loading", text: "Shows the spinner and disables the button.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "loading", text: "Shows the spinner and ignores presses. The button keeps the focus.", types: &["boolean"] },
                     ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "Height and padding. The density changes what md means.", types: &["'sm'", "'md'", "'lg'"] },
                     ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "Danger only for actions that cannot be undone.", types: &["'neutral'", "'danger'"] },
                     ApiRow { default: Some("'secondary'"), is_required: false, name: "variant", text: "Weight of the action in the view.", types: &["'primary'", "'secondary'", "'ghost'"] },

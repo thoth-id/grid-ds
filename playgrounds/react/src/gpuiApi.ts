@@ -328,7 +328,7 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "focus_handle", text: "Uses this handle, for an app that moves focus to the button.", types: ["&FocusHandle"] },
           { name: "icon", text: "Material Symbols glyph before the label.", types: ["IconName"] },
           { def: "false", name: "icon_only", text: "Draws only the icon. The label still names it for screen readers.", types: ["bool"] },
-          { def: "false", name: "loading", text: "Shows the spinner and blocks clicks.", types: ["bool"] },
+          { def: "false", name: "loading", text: "Shows the spinner and blocks clicks. The button keeps the focus.", types: ["bool"] },
           { name: "on_click", text: "Runs on click, and on Enter or Space when the button has focus.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
           { def: "Size::Md", name: "size", text: "Height and padding. The density changes what Md means.", types: ["Size"] },
           { def: "ActionTone::Neutral", name: "tone", text: "Danger only for actions that cannot be undone.", types: ["ActionTone"] },

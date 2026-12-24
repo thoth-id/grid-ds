@@ -54,7 +54,7 @@ pub const DOC: Doc = Doc {
                 "loading",
                 &["bool"],
                 Some("false"),
-                "Shows the spinner and blocks clicks.",
+                "Shows the spinner and blocks clicks. The button keeps the focus.",
             ),
             api(
                 "on_click",
@@ -124,7 +124,7 @@ pub const DOC: Doc = Doc {
         Example {
             is_wide: false,
             rust: include_str!("../../../../examples/button/loading.rs"),
-            text: "The button is disabled while it loads. Change the label to say what is happening.",
+            text: "The button ignores presses while it loads. Change the label to say what is happening.",
             title: "Loading",
             tsx: include_str!("../../../../examples/button/loading.tsx"),
             view: |_, cx| stateless(loading::example, cx),

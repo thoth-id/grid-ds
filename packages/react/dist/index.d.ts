@@ -862,6 +862,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Fills the width of the container, for stacked actions on phones */
   block?: boolean;
   icon?: IconName;
+  /** Shows the spinner and ignores presses. The button keeps the focus. */
   loading?: boolean;
   size?: ButtonSize;
   /** `danger` only for actions that cannot be undone */

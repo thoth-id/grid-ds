@@ -40,7 +40,7 @@ const page: PageDoc = {
         {
           def: 'false',
           name: 'loading',
-          text: 'Shows the spinner and disables the button.',
+          text: 'Shows the spinner and ignores presses. The button keeps the focus.',
           types: ['boolean']
         },
         {
@@ -90,7 +90,7 @@ const page: PageDoc = {
       title: 'Loading',
       code: { rust: loadingRust, tsx: loadingTsx },
       component: Loading,
-      text: 'The button is disabled while it loads. Change the label to say what is happening.'
+      text: 'The button ignores presses while it loads. Change the label to say what is happening.'
     },
     {
       title: 'Joined in a group',

@@ -492,3 +492,54 @@ window.__tests['sortabledragstable'] = async function () {
     sameSlotStyleWrites: writes
   }
 }
+
+window.__tests['buttonLoading'] = async function () {
+  const win = frame('Button')
+  const doc = win.document
+  const h = win.React.createElement
+  const host = doc.createElement('div')
+  const root = win.ReactDOM.createRoot(host)
+  const out = {}
+  let clicks = 0
+  let submits = 0
+
+  function wait() {
+    return new Promise((resolve) => {
+      setTimeout(resolve, 60)
+    })
+  }
+
+  function onSubmit(event) {
+    event.preventDefault()
+    submits++
+  }
+
+  function render(loading) {
+    root.render(h('form', { onSubmit }, h(win.Grid.Button, {
+      loading,
+      type: 'submit',
+      onClick() {
+        clicks++
+      }
+    }, 'Save')))
+  }
+
+  doc.body.appendChild(host)
+  render(false)
+  await wait()
+  const button = host.querySelector('button')
+
+  button.focus()
+  button.click()
+  out.idle = clicks === 1 && submits === 1 && !button.hasAttribute('aria-disabled')
+  render(true)
+  await wait()
+  button.click()
+  out.keepsFocus = doc.activeElement === button
+  out.ignoresPress = clicks === 1 && submits === 1
+  out.announced = button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === 'true'
+  root.unmount()
+  host.remove()
+
+  return out
+}

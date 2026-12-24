@@ -88,3 +88,30 @@ fn disabled_button_is_not_a_tab_stop(cx: &mut TestAppContext) {
         assert!(window.focused(cx).is_none());
     });
 }
+
+#[gpui::test]
+fn a_button_keeps_the_focus_when_it_starts_loading(cx: &mut TestAppContext) {
+    let (counter, cx) = open(cx, false, false);
+
+    cx.update(|window, _| window.activate_window());
+    cx.update(|window, cx| window.focus_next(cx));
+
+    let before = cx.update(|window, cx| window.focused(cx));
+
+    assert!(before.is_some());
+    counter.update(cx, |counter, cx| {
+        counter.loading = true;
+        cx.notify();
+    });
+    cx.run_until_parked();
+    cx.simulate_keystrokes("enter");
+
+    assert_eq!(cx.update(|window, cx| window.focused(cx)), before);
+    assert_eq!(counter.read_with(cx, |counter, _| counter.clicks), 0);
+
+    // It is still a stop for Tab.
+    cx.update(|window, cx| window.blur(cx));
+    cx.update(|window, cx| window.focus_next(cx));
+
+    assert_eq!(cx.update(|window, cx| window.focused(cx)), before);
+}

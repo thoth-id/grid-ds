@@ -88,7 +88,7 @@ impl Button {
         self
     }
 
-    /// Shows the spinner and blocks clicks. Change the label to the ongoing verb, such as "Saving".
+    /// Shows the spinner and blocks clicks, and keeps the focus. Change the label to the ongoing verb, such as "Saving".
     pub fn loading(mut self, loading: bool) -> Self {
         self.loading = loading;
         self
@@ -152,7 +152,7 @@ impl RenderOnce for Button {
         };
         let is_enabled = !self.disabled && !self.loading;
         let shows_focus =
-            is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+            !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
         let fade = Fade::new(self.id.clone(), window, cx);
 
@@ -181,9 +181,11 @@ impl RenderOnce for Button {
             .whitespace_nowrap()
             .when(is_enabled, |button| {
                 fade.track(button)
-                    .track_focus(&focus.tab_stop(true))
                     .cursor_pointer()
                     .when_some(self.on_click, |button, handler| button.on_click(handler))
+            })
+            .when(!self.disabled, |button| {
+                button.track_focus(&focus.tab_stop(true))
             })
             .when(!is_enabled, |button| {
                 button.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

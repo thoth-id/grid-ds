@@ -1,4 +1,9 @@
 window.__tests = window.__tests || {}
+
+// A loading button stays enabled, to keep the focus.
+function isLoading(button) {
+  return button.getAttribute('aria-disabled') === 'true'
+}
 window.__expectFalse = window.__expectFalse || {}
 
 window.__expectFalse['form'] = ['initial_summary']
@@ -121,14 +126,14 @@ function registerFormsTests() {
 
     submitOf(doc).click()
     await wait(60)
-    out.submitting_locked = submitOf(doc).disabled &&
+    out.submitting_locked = isLoading(submitOf(doc)) &&
       submitOf(doc).classList.contains('is-loading') &&
       !!submitOf(doc).querySelector('.gds-spinner') &&
       nome.disabled &&
       termos.disabled
     await wait(800)
     out.server_field_error = errorOf(win, email)
-    out.enabled_again = !submitOf(doc).disabled && !nome.disabled
+    out.enabled_again = !isLoading(submitOf(doc)) && !nome.disabled
     out.focused_server_field = doc.activeElement === email
 
     edit(win, email, 'outra@exemplo.com')
@@ -545,7 +550,7 @@ function registerFormsTests() {
     await wait(20)
     go.click()
     await wait(60)
-    out.validating_locked = code.disabled && go.disabled
+    out.validating_locked = code.disabled && isLoading(go)
     edit(win, code, 'xyz')
     await wait(300)
     out.submits_snapshot = sent.join(',')
@@ -841,7 +846,7 @@ function registerFormsTests() {
     await wait(100)
     submitOf(m.host).click()
     await wait(100)
-    out.throw_unlocks = !submitOf(m.host).disabled &&
+    out.throw_unlocks = !isLoading(submitOf(m.host)) &&
       !submitOf(m.host).classList.contains('is-loading') &&
       !labelled(win, 'A', m.host).disabled
     out.throw_message = !!m.host.querySelector('.gds-form-summary')
@@ -866,7 +871,7 @@ function registerFormsTests() {
     await wait(100)
     submitOf(m2.host).click()
     await wait(100)
-    out.validate_throw_unlocks = !submitOf(m2.host).disabled && !!m2.host.querySelector('.gds-form-summary')
+    out.validate_throw_unlocks = !isLoading(submitOf(m2.host)) && !!m2.host.querySelector('.gds-form-summary')
     m2.unmount()
 
     const phones = G.createForm({

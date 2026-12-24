@@ -4400,16 +4400,26 @@ function getButtonLeading(isLoading, icon) {
 	return null;
 }
 function Button(props) {
-	const { block, children, className, disabled, icon, loading, size: sizeProp, tone, variant: variantProp, ...rest } = props;
+	const { block, children, className, disabled, icon, loading, size: sizeProp, tone, variant: variantProp, onClick, ...rest } = props;
 	const size = sizeProp || "md";
 	const variant = variantProp || "secondary";
 	const leading = getButtonLeading(loading, icon);
+	function onButtonClick(event) {
+		if (loading) {
+			event.preventDefault();
+			event.stopPropagation();
+			return;
+		}
+		onClick === null || onClick === void 0 || onClick(event);
+	}
 	return h("button", {
 		type: "button",
 		...rest,
 		"aria-busy": loading || void 0,
+		"aria-disabled": loading || rest["aria-disabled"],
 		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", block && "gds-btn--block", loading && "is-loading", className),
-		disabled: disabled || loading
+		disabled,
+		onClick: onButtonClick
 	}, leading, children);
 }
 // packages/react/src/components/IconButton/IconButton.ts

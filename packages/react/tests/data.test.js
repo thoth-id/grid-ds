@@ -77,7 +77,7 @@ window.__tests['extras'] = async function () {
   await wait(100)
   r.ad.busy = {
     spinner: !!act.querySelector('.gds-spinner'),
-    disabled: act.disabled,
+    disabled: act.getAttribute('aria-disabled') === 'true',
     stillOpen: !!dlg()
   }
   key(wa, dlg(), 'Escape')

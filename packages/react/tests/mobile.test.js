@@ -369,3 +369,36 @@ window.__tests['mobile'] = async function () {
 
   return out
 }
+
+window.__tests['tabBarStop'] = async function () {
+  const win = frame('TabBar')
+  const h = win.React.createElement
+  const host = win.document.createElement('div')
+  const root = win.ReactDOM.createRoot(host)
+  const items = ['a', 'b', 'c'].map((value) => ({ value, label: value, icon: 'home' }))
+
+  win.document.body.appendChild(host)
+
+  async function stops(props) {
+    root.render(h(win.Grid.TabBar, { fixed: false, items, ...props }))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 60)
+    })
+
+    return Array.from(host.querySelectorAll('.gds-mob-tab'), (tab) => tab.tabIndex).join()
+  }
+
+  const firstDisabled = items.map((item, index) => ({ ...item, disabled: index === 0 }))
+  const out = {
+    selected: await stops({ value: 'b' }) === '-1,0,-1',
+    unknownValue: await stops({ value: 'other' }) === '0,-1,-1',
+    disabledFirst: await stops({ value: 'other', items: firstDisabled }) === '-1,0,-1',
+    disabledSelected: await stops({ value: 'a', items: firstDisabled }) === '-1,0,-1',
+    noneMarked: !host.querySelector('.gds-mob-tab:not(:disabled)[aria-current]')
+  }
+
+  root.unmount()
+  host.remove()
+
+  return out
+}

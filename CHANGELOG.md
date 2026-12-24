@@ -23,6 +23,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - React: `Dialog`: a `width` wider than the screen is capped to it, so the footer buttons stay reachable.
 - React: `Input.OTP`: Tab leaves an incomplete code instead of getting stuck on its first empty cell.
 - React: `Dialog` and `BottomSheet`: Tab stays inside when their first or last control has `tabindex="-1"`.
+- React: `TabBar`: it can be reached with Tab when `value` matches no enabled item.
 - The 0.5.0 upgrade guide: the old `Dialog` `alert` closed with Esc, which `dismissible={false}` blocks too; a confirmation becomes `Confirm`.
 - `grid-gpui`: the lists of `InputSelect`, `InputCombobox` and `InputMultiSelect`, and its tags, no longer cut the bottom of letters such as "g".
 - `grid-gpui`: `Toast` no longer panics when its `on_close` updates the entity that closed the toast or pushed it out. `on_close` now runs after the current update.

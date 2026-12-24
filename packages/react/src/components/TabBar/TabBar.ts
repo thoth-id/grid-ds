@@ -84,12 +84,17 @@ function TabBar(props: TabBarProps): ReactElement {
     onValueChange
   } = props
   const items = itemsProp || []
+  const shownItems = items.slice(0, 5)
   const t = useT()
   const link = React.useContext(LinkCtx)
   const [value, setValue] = useControlled(
     valueProp,
     defaultValue ?? items[0]?.value
   )
+
+  const enabledItems = shownItems.filter((item) => !item.disabled)
+  // A page that is not in the bar selects no item: Tab still has to reach the bar.
+  const tabStop = enabledItems.find((item) => item.value === value) ?? enabledItems[0]
 
   function onSelect(next: string): void {
     setValue(next)
@@ -118,9 +123,6 @@ function TabBar(props: TabBarProps): ReactElement {
     const isOn = item.value === value
     const badge = item.badge ?? 0
     const count = badge > 0 ? badge : 0
-    const hasNoValue = value === undefined || value === null
-    const isFirst = hasNoValue && item === items[0]
-    const isTabbable = isOn || isFirst
 
     function onClick(event: ReactMouseEvent<HTMLElement>): void {
       // A link opened in a new tab leaves this page where it is.
@@ -138,7 +140,7 @@ function TabBar(props: TabBarProps): ReactElement {
         : undefined,
       className: cx('gds-mob-tab', isOn && 'is-on'),
       disabled: item.disabled,
-      tabIndex: isTabbable ? 0 : -1,
+      tabIndex: item === tabStop ? 0 : -1,
       onClick
     }
     const inner = [
@@ -193,7 +195,7 @@ function TabBar(props: TabBarProps): ReactElement {
     onKeyDown
   },
     h('ul', { className: 'gds-mob-tabs' },
-      items.slice(0, 5).map(renderItem)
+      shownItems.map(renderItem)
     )
   )
 }

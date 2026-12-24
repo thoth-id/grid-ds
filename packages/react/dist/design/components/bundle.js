@@ -19499,12 +19499,15 @@
 		return null;
 	}
 	function TabBar(props) {
-		var _items$;
+		var _items$, _enabledItems$find;
 		const { className, defaultValue, fixed, items: itemsProp, label, value: valueProp, onValueChange } = props;
 		const items = itemsProp || [];
+		const shownItems = items.slice(0, 5);
 		const t = useT();
 		const link = react.useContext(LinkCtx);
 		const [value, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : (_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value);
+		const enabledItems = shownItems.filter((item) => !item.disabled);
+		const tabStop = (_enabledItems$find = enabledItems.find((item) => item.value === value)) !== null && _enabledItems$find !== void 0 ? _enabledItems$find : enabledItems[0];
 		function onSelect(next) {
 			setValue(next);
 			onValueChange === null || onValueChange === void 0 || onValueChange(next);
@@ -19524,8 +19527,6 @@
 			const isOn = item.value === value;
 			const badge = (_item$badge = item.badge) !== null && _item$badge !== void 0 ? _item$badge : 0;
 			const count = badge > 0 ? badge : 0;
-			const isFirst = (value === void 0 || value === null) && item === items[0];
-			const isTabbable = isOn || isFirst;
 			function onClick(event) {
 				var _item$onClick;
 				if (!item.href || !isModifiedClick(event)) onSelect(item.value);
@@ -19536,7 +19537,7 @@
 				"aria-label": count ? `${item.label}, ${item.badgeLabel || count}` : void 0,
 				className: cx("gds-mob-tab", isOn && "is-on"),
 				disabled: item.disabled,
-				tabIndex: isTabbable ? 0 : -1,
+				tabIndex: item === tabStop ? 0 : -1,
 				onClick
 			};
 			const inner = [h("span", {
@@ -19567,7 +19568,7 @@
 			"aria-label": label || t("mobile.tabbar.label", "Main navigation"),
 			className: cx("gds-mob-tabbar", fixed === false && "is-static", className),
 			onKeyDown
-		}, h("ul", { className: "gds-mob-tabs" }, items.slice(0, 5).map(renderItem)));
+		}, h("ul", { className: "gds-mob-tabs" }, shownItems.map(renderItem)));
 	}
 	// packages/react/src/components/ToggleGroup/ToggleGroup.ts
 	function getToggleGroupValues(value) {

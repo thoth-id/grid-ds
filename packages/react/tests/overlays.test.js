@@ -4154,3 +4154,60 @@ window.__tests['dialogSkipsNonStops'] = async function () {
 
   return out
 }
+
+window.__tests['toastHold'] = async function () {
+  const k = overlaysKit(frame('Dialog'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const m = k.mount(h(G.GridProvider, null, h('button', { id: 'th-page' }, 'Page')))
+
+  function count() {
+    return d.querySelectorAll('.gds-toast').length
+  }
+
+  function pointer(type, target, relatedTarget, pointerType) {
+    target.dispatchEvent(new k.w.PointerEvent(type, {
+      bubbles: true,
+      pointerType: pointerType || 'mouse',
+      relatedTarget
+    }))
+  }
+
+  await k.wait()
+  G.Toast.show({ title: 'Hover', duration: 300 })
+  await k.wait()
+  pointer('pointermove', d.querySelector('.gds-toast'), null)
+  await k.wait(500)
+  out.staysWhileHovered = count() === 1
+  pointer('pointerout', d.querySelector('.gds-toast'), d.body)
+  await k.wait(500)
+  out.closesAfterHover = count() === 0
+
+  G.Toast.show({ title: 'Focus', duration: 300 })
+  await k.wait()
+  d.querySelector('.gds-toast button').focus()
+  await k.wait(500)
+  out.staysWhileFocused = count() === 1
+  d.getElementById('th-page').focus()
+  await k.wait(500)
+  out.closesAfterFocus = count() === 0
+
+  G.Toast.show({ title: 'First', duration: Infinity })
+  G.Toast.show({ title: 'Second', duration: 300 })
+  await k.wait()
+  d.querySelector('.gds-toast button').focus()
+  d.querySelector('.gds-toast button').click()
+  await k.wait(500)
+  out.closingTheFocusedOneFreesTheRest = count() === 0
+
+  G.Toast.show({ title: 'Touch', duration: 300 })
+  await k.wait()
+  pointer('pointermove', d.querySelector('.gds-toast'), null, 'touch')
+  await k.wait(500)
+  out.aTapDoesNotHold = count() === 0
+  m.unmount()
+
+  return out
+}

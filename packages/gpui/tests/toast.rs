@@ -300,3 +300,57 @@ fn on_close_can_show_a_toast_when_pushed_out_of_a_full_stack(cx: &mut TestAppCon
 
     assert_eq!(closed.get(), 3);
 }
+
+#[gpui::test]
+fn the_time_stops_while_the_pointer_is_over_a_toast(cx: &mut TestAppContext) {
+    let cx = start(cx);
+    let closed = Rc::new(Cell::new(0));
+
+    cx.update(|_, cx| Toast::show(cx, Toast::new("Saved").on_close(counted(&closed))));
+    settle(cx);
+    cx.executor().advance_clock(Duration::from_millis(3000));
+
+    let size = cx.update(|window, _| window.viewport_size());
+    let over = point(size.width - px(200.0), size.height - px(40.0));
+
+    cx.simulate_mouse_move(over, None, Modifiers::default());
+    settle(cx);
+    settle(cx);
+    cx.executor().advance_clock(Duration::from_secs(60));
+    settle(cx);
+    assert_eq!(closed.get(), 0);
+
+    cx.simulate_mouse_move(point(px(5.0), px(5.0)), None, Modifiers::default());
+    settle(cx);
+    settle(cx);
+    cx.executor().advance_clock(Duration::from_millis(1900));
+    settle(cx);
+    assert_eq!(closed.get(), 0);
+
+    cx.executor().advance_clock(Duration::from_millis(200));
+    settle(cx);
+    assert_eq!(closed.get(), 1);
+}
+
+#[gpui::test]
+fn the_time_stops_while_the_focus_is_in_a_toast(cx: &mut TestAppContext) {
+    let cx = start(cx);
+    let closed = Rc::new(Cell::new(0));
+
+    cx.update(|_, cx| Toast::show(cx, Toast::new("Saved").on_close(counted(&closed))));
+    settle(cx);
+    cx.update(|window, _| window.activate_window());
+    cx.update(|window, cx| window.focus_next(cx));
+    settle(cx);
+    settle(cx);
+    cx.executor().advance_clock(Duration::from_secs(60));
+    settle(cx);
+    assert_eq!(closed.get(), 0);
+
+    cx.update(|window, cx| window.blur(cx));
+    settle(cx);
+    settle(cx);
+    cx.executor().advance_clock(Duration::from_secs(6));
+    settle(cx);
+    assert_eq!(closed.get(), 1);
+}

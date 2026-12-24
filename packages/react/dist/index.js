@@ -11053,6 +11053,28 @@ const toasts = {
 	items: [],
 	subs: []
 };
+const timers = /* @__PURE__ */ new Map();
+let isHeld = false;
+function startTimer(id, timer) {
+	timer.startedAt = Date.now();
+	timer.id = setTimeout(() => {
+		closeToast(id);
+	}, timer.left);
+}
+function dropTimer(id) {
+	var _timers$get;
+	clearTimeout((_timers$get = timers.get(id)) === null || _timers$get === void 0 ? void 0 : _timers$get.id);
+	timers.delete(id);
+}
+/** Stops the time of every toast while someone reads or uses one, and goes on with what was left. */
+function holdToasts(held) {
+	if (held === isHeld) return;
+	isHeld = held;
+	for (const [id, timer] of timers) if (held) {
+		clearTimeout(timer.id);
+		timer.left = Math.max(0, timer.left - (Date.now() - timer.startedAt));
+	} else startTimer(id, timer);
+}
 function emitToasts() {
 	for (const subscriber of toasts.subs) subscriber();
 }
@@ -11066,6 +11088,7 @@ function closeToast(id) {
 	var _gone$0$onClose, _gone$;
 	const gone = toasts.items.filter((item) => item.id === id);
 	if (!gone.length) return;
+	dropTimer(id);
 	toasts.items = toasts.items.filter((item) => item.id !== id);
 	emitToasts();
 	(_gone$0$onClose = (_gone$ = gone[0]).onClose) === null || _gone$0$onClose === void 0 || _gone$0$onClose.call(_gone$);
@@ -11083,11 +11106,17 @@ function toast(options) {
 	emitToasts();
 	for (const old of all.slice(0, -3)) {
 		var _old$onClose;
+		dropTimer(old.id);
 		(_old$onClose = old.onClose) === null || _old$onClose === void 0 || _old$onClose.call(old);
 	}
-	if (item.duration !== 1e400) setTimeout(() => {
-		closeToast(id);
-	}, item.duration);
+	if (item.duration !== 1e400) {
+		const timer = {
+			left: item.duration,
+			startedAt: 0
+		};
+		timers.set(id, timer);
+		if (!isHeld) startTimer(id, timer);
+	}
 	return id;
 }
 // packages/react/src/components/Toast/Toast.ts
@@ -11160,6 +11189,7 @@ function Toaster() {
 	const regionRef = React.useRef(null);
 	const [clearance, setClearance] = React.useState(0);
 	const hasItems = items.length > 0;
+	const isHoveredRef = React.useRef(false);
 	useIsoLayoutEffect(() => {
 		var _regionRef$current;
 		const doc = (_regionRef$current = regionRef.current) === null || _regionRef$current === void 0 ? void 0 : _regionRef$current.ownerDocument;
@@ -11167,6 +11197,36 @@ function Toaster() {
 		if (!doc || !view || !hasItems) return;
 		return watchToastClearance(view, setClearance);
 	}, [hasItems]);
+	function updateHold(isFocused) {
+		holdToasts(isHoveredRef.current || isFocused);
+	}
+	function isFocusInside() {
+		const region = regionRef.current;
+		return Boolean(region === null || region === void 0 ? void 0 : region.contains(region.ownerDocument.activeElement));
+	}
+	useIsoLayoutEffect(() => {
+		isHoveredRef.current = false;
+		updateHold(isFocusInside());
+	}, [items]);
+	useIsoLayoutEffect(() => () => {
+		holdToasts(false);
+	}, []);
+	function onPointerMove(event) {
+		if (event.pointerType !== "touch") {
+			isHoveredRef.current = true;
+			updateHold(isFocusInside());
+		}
+	}
+	function onPointerLeave() {
+		isHoveredRef.current = false;
+		updateHold(isFocusInside());
+	}
+	function onFocus() {
+		updateHold(true);
+	}
+	function onBlur(event) {
+		updateHold(event.currentTarget.contains(event.relatedTarget));
+	}
 	function renderToast(item) {
 		const tone = item.tone;
 		const description = item.description;
@@ -11198,7 +11258,11 @@ function Toaster() {
 		className: cx("gds-toaster", clearance > 0 && "is-raised"),
 		ref: regionRef,
 		role: "region",
-		style: clearance > 0 ? { bottom: clearance } : void 0
+		style: clearance > 0 ? { bottom: clearance } : void 0,
+		onBlur,
+		onFocus,
+		onPointerLeave,
+		onPointerMove
 	}, items.map(renderToast));
 }
 // packages/react/src/shared/brazil.ts

@@ -33,10 +33,50 @@ export interface ToastStore {
   subs: (() => void)[]
 }
 
+interface ToastTimer {
+  id?: ReturnType<typeof setTimeout>
+  left: number
+  startedAt: number
+}
+
 export const toasts: ToastStore = {
   id: 0,
   items: [],
   subs: []
+}
+
+const timers = new Map<number, ToastTimer>()
+
+let isHeld = false
+
+function startTimer(id: number, timer: ToastTimer): void {
+  timer.startedAt = Date.now()
+  timer.id = setTimeout(() => {
+    closeToast(id)
+  }, timer.left)
+}
+
+function dropTimer(id: number): void {
+  clearTimeout(timers.get(id)?.id)
+  timers.delete(id)
+}
+
+/** Stops the time of every toast while someone reads or uses one, and goes on with what was left. */
+export function holdToasts(held: boolean): void {
+  if (held === isHeld) {
+    return
+  }
+
+  isHeld = held
+
+  for (const [id, timer] of timers) {
+    if (held) {
+      clearTimeout(timer.id)
+      timer.left = Math.max(0, timer.left - (Date.now() - timer.startedAt))
+    } else {
+      startTimer(id, timer)
+    }
+  }
 }
 
 function emitToasts(): void {
@@ -60,6 +100,7 @@ export function closeToast(id: number): void {
     return
   }
 
+  dropTimer(id)
   toasts.items = toasts.items.filter((item) => item.id !== id)
   emitToasts()
 
@@ -80,13 +121,18 @@ export function toast(options: string | ToastOptions): number {
   emitToasts()
 
   for (const old of all.slice(0, -TOAST_LIMIT)) {
+    dropTimer(old.id)
     old.onClose?.()
   }
 
   if (item.duration !== Infinity) {
-    setTimeout(() => {
-      closeToast(id)
-    }, item.duration)
+    const timer: ToastTimer = { left: item.duration, startedAt: 0 }
+
+    timers.set(id, timer)
+
+    if (!isHeld) {
+      startTimer(id, timer)
+    }
   }
 
   return id

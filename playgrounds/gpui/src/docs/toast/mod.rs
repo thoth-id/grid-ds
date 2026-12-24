@@ -46,7 +46,7 @@ pub const DOC: Doc = Doc {
                     "duration",
                     &["Duration"],
                     Some("5 seconds"),
-                    "How long it stays.",
+                    "How long it stays. The time stops while the pointer or the focus is in a toast.",
                 ),
                 api(
                     "persistent",

@@ -3485,7 +3485,7 @@ pub const REACT_API: &[ReactApi] = &[
                     ApiRow { default: None, is_required: false, name: "description", text: "More about it, under the title.", types: &["ReactNode"] },
                     ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "State of the result.", types: &["'neutral'", "'info'", "'success'", "'warning'", "'danger'"] },
                     ApiRow { default: None, is_required: false, name: "action", text: "One button for a next step. The toast closes after it runs.", types: &["{ label, onClick }"] },
-                    ApiRow { default: Some("5000"), is_required: false, name: "duration", text: "Milliseconds it stays. Infinity keeps it until it is closed.", types: &["number"] },
+                    ApiRow { default: Some("5000"), is_required: false, name: "duration", text: "Milliseconds it stays, not counting while the pointer or the focus is in a toast. Infinity keeps it.", types: &["number"] },
                     ApiRow { default: None, is_required: false, name: "onClose", text: "Runs once when it closes: by the user, the timeout, Toast.close, a newer toast or after the action.", types: &["() => void"] },
                 ],
             },

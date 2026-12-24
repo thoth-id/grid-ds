@@ -1,4 +1,4 @@
-import { closeToast, subscribeToasts, toast, toasts } from '../../../../web/src/toast'
+import { closeToast, holdToasts, subscribeToasts, toast, toasts } from '../../../../web/src/toast'
 import type { ToastItem, ToastOptions as CoreToastOptions } from '../../../../web/src/toast'
 import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
@@ -10,7 +10,12 @@ import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h } from '../../shared/react'
 import type { Tone } from '../../shared/types'
-import type { ReactElement, ReactNode } from 'react'
+import type {
+  FocusEvent as ReactFocusEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
 const TOAST_PHONE_WIDTH = 800
 const TOAST_BAR_GAP = 48
@@ -113,6 +118,7 @@ function Toaster(): ReactElement {
   const regionRef = React.useRef<HTMLDivElement>(null)
   const [clearance, setClearance] = React.useState(0)
   const hasItems = items.length > 0
+  const isHoveredRef = React.useRef(false)
 
   useIsoLayoutEffect(() => {
     const doc = regionRef.current?.ownerDocument
@@ -124,6 +130,47 @@ function Toaster(): ReactElement {
 
     return watchToastClearance(view, setClearance)
   }, [hasItems])
+
+  function updateHold(isFocused: boolean): void {
+    holdToasts(isHoveredRef.current || isFocused)
+  }
+
+  function isFocusInside(): boolean {
+    const region = regionRef.current
+
+    return Boolean(region?.contains(region.ownerDocument.activeElement))
+  }
+
+  // A toast that closes under the pointer or with the focus sends no leave or blur event.
+  useIsoLayoutEffect(() => {
+    isHoveredRef.current = false
+    updateHold(isFocusInside())
+  }, [items])
+
+  useIsoLayoutEffect(() => () => {
+    holdToasts(false)
+  }, [])
+
+  // A tap has no end to its hover.
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (event.pointerType !== 'touch') {
+      isHoveredRef.current = true
+      updateHold(isFocusInside())
+    }
+  }
+
+  function onPointerLeave(): void {
+    isHoveredRef.current = false
+    updateHold(isFocusInside())
+  }
+
+  function onFocus(): void {
+    updateHold(true)
+  }
+
+  function onBlur(event: ReactFocusEvent<HTMLDivElement>): void {
+    updateHold(event.currentTarget.contains(event.relatedTarget))
+  }
 
   function renderToast(item: ToastItem): ReactElement {
     const tone = item.tone as Tone
@@ -174,7 +221,11 @@ function Toaster(): ReactElement {
     className: cx('gds-toaster', clearance > 0 && 'is-raised'),
     ref: regionRef,
     role: 'region',
-    style: clearance > 0 ? { bottom: clearance } : undefined
+    style: clearance > 0 ? { bottom: clearance } : undefined,
+    onBlur,
+    onFocus,
+    onPointerLeave,
+    onPointerMove
   },
     items.map(renderToast)
   )

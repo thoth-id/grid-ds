@@ -38,7 +38,12 @@ const page: PageDoc = {
       { name: 'description', text: 'More about it, under the title.', types: ['ReactNode'] },
       { def: "'neutral'", name: 'tone', text: 'State of the result.', types: ["'neutral'", "'info'", "'success'", "'warning'", "'danger'"] },
       { name: 'action', text: 'One button for a next step. The toast closes after it runs.', types: ['{ label, onClick }'] },
-      { def: '5000', name: 'duration', text: 'Milliseconds it stays. Infinity keeps it until it is closed.', types: ['number'] },
+      {
+        def: '5000',
+        name: 'duration',
+        text: 'Milliseconds it stays, not counting while the pointer or the focus is in a toast. Infinity keeps it.',
+        types: ['number']
+      },
       {
         name: 'onClose',
         text: 'Runs once when it closes: by the user, the timeout, Toast.close, a newer toast or after the action.',

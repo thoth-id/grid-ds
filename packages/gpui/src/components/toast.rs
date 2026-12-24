@@ -10,12 +10,12 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, Context, FontWeight, Global, IntoElement, Render, Role, SharedString, Task, Window, div,
+    App, Context, FocusHandle, FontWeight, Global, IntoElement, MouseButton, Render, Role, SharedString, Task, Window, div,
     prelude::*, px,
 };
 use gpui_base::RootPlugin;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const DURATION: Duration = Duration::from_millis(5000);
 const LIMIT: usize = 3;
@@ -94,18 +94,19 @@ impl Toast {
         state.next += 1;
 
         let id = ToastId(state.next);
-        let duration = toast.duration;
-        let timer = duration.map(|duration| {
-            cx.spawn(async move |cx| {
-                cx.background_executor().timer(duration).await;
-                cx.update(|cx| Self::close(cx, id));
-            })
-        });
+        let is_held = state.is_held;
+        let left = toast.duration;
+        let started = cx.background_executor().now();
+        let timer = left
+            .filter(|_| !is_held)
+            .map(|left| closing_timer(id, left, cx));
         let pushed_out = cx.update_global(|state: &mut Toasts, _| {
             state.entries.push(Entry {
                 id,
+                left,
+                started,
+                timer,
                 toast,
-                _timer: timer,
             });
 
             let extra = state.entries.len().saturating_sub(LIMIT);
@@ -142,8 +143,11 @@ impl From<&str> for Toast {
 
 struct Entry {
     id: ToastId,
+    /// The time it has left, counted from `started`. `None` when it is persistent.
+    left: Option<Duration>,
+    started: Instant,
+    timer: Option<Task<()>>,
     toast: Toast,
-    _timer: Option<Task<()>>,
 }
 
 impl Entry {
@@ -159,18 +163,55 @@ impl Entry {
 struct Toasts {
     next: u64,
     entries: Vec<Entry>,
+    is_held: bool,
 }
 
 impl Global for Toasts {}
 
+fn closing_timer(id: ToastId, left: Duration, cx: &App) -> Task<()> {
+    cx.spawn(async move |cx| {
+        cx.background_executor().timer(left).await;
+        cx.update(|cx| Toast::close(cx, id));
+    })
+}
+
+/// Stops the time of every toast while someone reads or uses one, and goes on with what was left.
+fn hold(is_held: bool, cx: &mut App) {
+    let now = cx.background_executor().now();
+
+    cx.update_global(|state: &mut Toasts, cx| {
+        state.is_held = is_held;
+
+        for entry in &mut state.entries {
+            let Some(left) = entry.left else {
+                continue;
+            };
+
+            if is_held {
+                entry.left = Some(left.saturating_sub(now.duration_since(entry.started)));
+                entry.timer = None;
+            } else {
+                entry.started = now;
+                entry.timer = Some(closing_timer(entry.id, left, cx));
+            }
+        }
+    });
+}
+
 /// The corner of the window where toasts show. [`crate::init`] adds it to every window.
-pub(crate) struct Toaster;
+pub(crate) struct Toaster {
+    focus: FocusHandle,
+    hovered: Option<ToastId>,
+}
 
 impl Toaster {
     pub(crate) fn build(_window: &mut Window, cx: &mut Context<Self>) -> Self {
         cx.observe_global::<Toasts>(|_, cx| cx.notify()).detach();
 
-        Self
+        Self {
+            focus: cx.focus_handle(),
+            hovered: None,
+        }
     }
 }
 
@@ -190,18 +231,11 @@ impl Render for Toaster {
         let density = theme.density;
         let width = px(360.0).min(window.viewport_size().width - px(32.0));
         let mut stack = div()
-            .id("toaster")
-            .role(Role::Region)
-            .aria_label(region)
-            .absolute()
-            .right_0()
-            .bottom_0()
             .flex()
             .flex_col()
             .items_end()
             .gap(tokens::SPACE_2)
-            .p(tokens::SPACE_4)
-            .child(pointer_tracker());
+            .track_focus(&self.focus);
 
         let entries = match cx.try_global::<Toasts>() {
             Some(state) => state
@@ -219,6 +253,19 @@ impl Render for Toaster {
                 .collect::<Vec<_>>(),
             None => Vec::new(),
         };
+
+        // A toast that closes under the pointer sends no end of its hover.
+        if !entries.iter().any(|entry| Some(entry.0) == self.hovered) {
+            self.hovered = None;
+        }
+
+        let is_held = !entries.is_empty()
+            && (self.hovered.is_some() || self.focus.contains_focused(window, cx));
+
+        // Only on a change: writing the global draws the toasts again.
+        if cx.try_global::<Toasts>().is_some_and(|state| state.is_held != is_held) {
+            cx.defer(move |cx| hold(is_held, cx));
+        }
 
         for (id, title, description, tone, action) in entries {
             let (icon, icon_color) = match tone {
@@ -239,6 +286,17 @@ impl Render for Toaster {
             let toast = floating(cx)
                 .id(toast_id)
                 .role(role)
+                .on_hover(cx.listener(move |toaster, is_hovered: &bool, _, cx| {
+                    if *is_hovered {
+                        toaster.hovered = Some(id);
+                    } else if toaster.hovered == Some(id) {
+                        toaster.hovered = None;
+                    }
+
+                    cx.notify();
+                }))
+                // A press on the text must not take the focus from the page.
+                .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
                 .flex()
                 .items_start()
                 .gap(tokens::SPACE_3)
@@ -285,6 +343,15 @@ impl Render for Toaster {
             stack = stack.child(animate(toast, ("toast-enter", id.0), Enter::POP, cx));
         }
 
-        stack
+        div()
+            .id("toaster")
+            .role(Role::Region)
+            .aria_label(region)
+            .absolute()
+            .right_0()
+            .bottom_0()
+            .p(tokens::SPACE_4)
+            .child(pointer_tracker())
+            .child(stack)
     }
 }

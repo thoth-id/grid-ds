@@ -2704,7 +2704,7 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "description", text: "More about it, under the title.", types: ["impl Into<SharedString>"] },
           { def: "Tone::Neutral", name: "tone", text: "State of the result.", types: ["Tone"] },
           { name: "action", text: "One button for a next step. The toast closes after it runs.", types: ["impl Into<SharedString>", "Fn(&mut Window, &mut App)"] },
-          { def: "5 seconds", name: "duration", text: "How long it stays.", types: ["Duration"] },
+          { def: "5 seconds", name: "duration", text: "How long it stays. The time stops while the pointer or the focus is in a toast.", types: ["Duration"] },
           { name: "persistent", text: "Keeps it until the user or the app closes it.", types: [] },
           { name: "on_close", text: "Runs once when it closes, whoever closed it, also after the action.", types: ["Fn(&mut App)"] },
         ]

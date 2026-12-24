@@ -2,6 +2,7 @@ use gpui::{
     Context, Entity, FocusHandle, IntoElement, Render, TestAppContext, VisualTestContext, Window,
     div, prelude::*,
 };
+use gpui_base::Root;
 use grid_gpui::{Appearance, Date, DateRange, Density, InputDateRange, OpenHandle, Theme};
 
 struct View {
@@ -217,4 +218,57 @@ fn delete_clears_and_a_locked_field_does_not_open(cx: &mut TestAppContext) {
 
     assert!(!is_open(&view, cx));
     assert!(changes(&view, cx).is_empty());
+}
+
+fn press_and_release(cx: &mut VisualTestContext, key: &'static str) {
+    let keystroke = gpui::Keystroke::parse(key).expect("a key");
+
+    cx.simulate_event(gpui::KeyDownEvent {
+        keystroke: keystroke.clone(),
+        is_held: false,
+        prefer_character_input: false,
+    });
+    cx.simulate_event(gpui::KeyUpEvent { keystroke });
+    settle(cx);
+}
+
+#[gpui::test]
+fn tab_goes_from_the_days_to_the_presets_and_enter_picks_one(cx: &mut TestAppContext) {
+    // The root of the window moves the focus on Tab.
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let handle = cx.update(OpenHandle::new);
+    let view = cx.update(|cx| {
+        cx.new(|_| View {
+            handle,
+            value: None,
+            changes: Vec::new(),
+            locked: false,
+            limits: false,
+        })
+    });
+    let window = cx.add_window(|window, cx| Root::new(view.clone(), window, cx));
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    cx.update(|window, _| window.activate_window());
+    focus_trigger(cx);
+    press(cx, "enter");
+
+    let days = focused(cx);
+
+    press(cx, "tab");
+    assert!(is_open(&view, cx));
+    assert_ne!(focused(cx), days);
+
+    press(cx, "shift-tab");
+    assert_eq!(focused(cx), days);
+
+    press(cx, "tab");
+    press_and_release(cx, "backspace");
+    assert!(view.read_with(cx, |view, _| view.changes.is_empty()));
+
+    press_and_release(cx, "enter");
+    assert!(!is_open(&view, cx));
+    assert_eq!(view.read_with(cx, |view, _| view.changes.len()), 1);
 }

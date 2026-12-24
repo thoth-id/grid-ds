@@ -8,12 +8,13 @@ use super::picker::{
 };
 use crate::core::search;
 use crate::icon_name::IconName;
+use crate::shared::focus_ring;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, AppContext, Context, ElementId, Entity, FontWeight, InteractiveElement,
+    AnyElement, App, AppContext, Context, ElementId, Entity, Focusable, FontWeight, InteractiveElement,
     IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Window, div, prelude::*, px,
 };
@@ -125,6 +126,12 @@ impl Model {
         let Some(layer) = self.layer.clone() else {
             return false;
         };
+
+        // The remove button of a tag has the focus, and takes its own keys.
+        if !self.input.read(cx).focus_handle(cx).is_focused(window) {
+            return false;
+        }
+
         let typed = self.input.read(cx).value();
         let is_open = layer.is_open(cx) && self.values.len() < self.max;
         let last = candidates.len().saturating_sub(1);
@@ -297,8 +304,17 @@ fn tag(
     removable: bool,
     disabled: bool,
     model: &Entity<Model>,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> AnyElement {
+    let focus = window
+        .use_keyed_state((id.clone(), format!("remove-{value}-focus")), cx, |_, cx| {
+            cx.focus_handle()
+        })
+        .read(cx)
+        .clone();
+    let shows_focus =
+        !disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let theme = cx.theme();
     let colors = &theme.colors;
     let remove = model.clone();
@@ -340,6 +356,7 @@ fn tag(
                     .id((id.clone(), format!("remove-{value}")))
                     .role(Role::Button)
                     .aria_label(label)
+                    .relative()
                     .flex()
                     .items_center()
                     .justify_center()
@@ -347,6 +364,7 @@ fn tag(
                     .text_color(colors.ink_muted)
                     .when(!disabled, |button| {
                         button
+                            .track_focus(&focus.tab_stop(true))
                             .cursor_pointer()
                             .hover(|style| style.bg(colors.surface_pressed).text_color(colors.ink))
                             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -355,6 +373,7 @@ fn tag(
                             })
                     })
                     .child(Icon::new(IconName::Close).size(px(12.0)))
+                    .when(shows_focus, |button| button.child(focus_ring(px(0.0), cx)))
                     .a11y_disabled(disabled),
             )
         })
@@ -476,7 +495,9 @@ impl RenderOnce for InputMultiSelect {
                     (None, None) => None,
                 });
 
-                tag(&self.id, value, text, content, !locked, disabled, &model, cx)
+                tag(
+                    &self.id, value, text, content, !locked, disabled, &model, window, cx,
+                )
             })
             .collect();
         let surround = {

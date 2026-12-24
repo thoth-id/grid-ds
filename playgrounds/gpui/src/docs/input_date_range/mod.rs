@@ -182,6 +182,8 @@ pub const DOC: Doc = Doc {
         key(&["PageUp", "PageDown"], "Moves a month."),
         key(&["Home", "End"], "Goes to the start or end of the week."),
         key(&["Enter", "Space"], "Picks the first day, then the second."),
+        key(&["Tab"], "Goes from the days to the presets, then closes the calendars."),
+        key(&["Enter", "Space"], "On a preset: picks it."),
         key(&["Esc"], "Closes the calendars."),
     ],
     mouse: &[],

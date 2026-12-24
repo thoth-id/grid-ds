@@ -50,6 +50,8 @@ fn open<'a>(
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
     let handle = cx.update(OpenHandle::new);
+    // Tab stops on the tags before the field.
+    let stops = if locked { 1 } else { values.len() + 1 };
     let values: Vec<SharedString> = values.iter().map(|value| (*value).into()).collect();
     let (view, cx) = cx.add_window_view(|_, _| View {
         handle,
@@ -61,7 +63,11 @@ fn open<'a>(
 
     settle(cx);
     cx.update(|window, _| window.activate_window());
-    cx.update(|window, cx| window.focus_next(cx));
+
+    for _ in 0..stops {
+        cx.update(|window, cx| window.focus_next(cx));
+    }
+
     settle(cx);
 
     (view, cx)
@@ -211,4 +217,34 @@ fn a_locked_field_keeps_its_tags_and_ignores_keys(cx: &mut TestAppContext) {
 
     assert_eq!(values(&view, cx), ["design"]);
     assert!(!is_open(&view, cx));
+}
+
+fn press_and_release(cx: &mut VisualTestContext, key: &'static str) {
+    let keystroke = gpui::Keystroke::parse(key).expect("a key");
+
+    cx.simulate_event(gpui::KeyDownEvent {
+        keystroke: keystroke.clone(),
+        is_held: false,
+        prefer_character_input: false,
+    });
+    cx.simulate_event(gpui::KeyUpEvent { keystroke });
+    settle(cx);
+}
+
+#[gpui::test]
+fn the_tags_take_the_focus_and_enter_removes_the_focused_one(cx: &mut TestAppContext) {
+    let (view, cx) = open(&["design", "finance"], false, false, None, cx);
+
+    cx.update(|window, cx| window.focus_prev(cx));
+    cx.update(|window, cx| window.focus_prev(cx));
+    settle(cx);
+    press_and_release(cx, "backspace");
+    assert_eq!(values(&view, cx), ["design", "finance"]);
+
+    press_and_release(cx, "enter");
+    assert_eq!(values(&view, cx), ["finance"]);
+
+    // The focus goes to the field, where Backspace removes the last tag.
+    press(cx, "backspace");
+    assert!(values(&view, cx).is_empty());
 }

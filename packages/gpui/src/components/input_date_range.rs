@@ -12,9 +12,9 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, SPACE_3, SPACE_4};
 use gpui::{
-    AnyElement, App, Edges, ElementId, Entity, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, accesskit::Toggled,
-    div, prelude::*, px,
+    AnyElement, App, Edges, ElementId, Entity, FocusHandle, InteractiveElement, IntoElement,
+    ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window,
+    accesskit::Toggled, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -289,6 +289,7 @@ fn month_view(
 
 fn preset_button(
     id: ElementId,
+    focus: FocusHandle,
     label: SharedString,
     pressed: bool,
     disabled: bool,
@@ -299,10 +300,6 @@ fn preset_button(
     cx: &mut App,
 ) -> AnyElement {
     let fade = Fade::keyed(id.clone(), usize::from(pressed), window, cx);
-    let focus = window
-        .use_keyed_state((id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
-        .read(cx)
-        .clone();
     let shows_focus =
         !disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let theme = cx.theme();
@@ -469,6 +466,8 @@ impl RenderOnce for InputDateRange {
                     )
                 })
                 .collect::<Vec<_>>();
+            // The last preset that Tab reaches: past it the panel closes.
+            let mut last_stop = None;
             let presets = self.show_presets.then(|| {
                 let presets = self.presets.clone().unwrap_or_else(|| {
                     range_presets(today)
@@ -487,11 +486,23 @@ impl RenderOnce for InputDateRange {
                             Rc::new(move |window, cx| commit(range, window, cx))
                         };
 
+                        let id: ElementId = (self.id.clone(), format!("preset-{index}")).into();
+                        let is_blocked = blocked(range.start) || blocked(range.end);
+                        let focus = window
+                            .use_keyed_state((id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
+                            .read(cx)
+                            .clone();
+
+                        if !is_blocked {
+                            last_stop = Some(focus.clone());
+                        }
+
                         preset_button(
-                            (self.id.clone(), format!("preset-{index}")).into(),
+                            id,
+                            focus,
                             preset.label,
                             self.value == Some(range),
-                            blocked(range.start) || blocked(range.end),
+                            is_blocked,
                             narrow,
                             // Same sides as the React presets: the column has no line past its left
                             // edge, the row of a narrow window none above it.
@@ -521,6 +532,7 @@ impl RenderOnce for InputDateRange {
                     .children(buttons)
             });
             let keys_layer = layer.clone();
+            let days = grid_focus.clone();
             let (key_draft, key_pick) = (draft.clone(), pick);
             let week_start = self.week_start;
             let separators = months.len();
@@ -540,13 +552,35 @@ impl RenderOnce for InputDateRange {
                 .when(narrow, |panel| panel.flex_col())
                 .on_key_down(move |event, window, cx| {
                     let key = event.keystroke.key.as_str();
+                    let on_days = days.is_focused(window);
+
+                    // Tab goes from the days to the presets, and out of the panel at either end.
+                    if key == "tab" {
+                        let is_end = if event.keystroke.modifiers.shift {
+                            on_days
+                        } else {
+                            last_stop.as_ref().is_none_or(|stop| stop.is_focused(window))
+                        };
+
+                        if is_end {
+                            keys_layer.set(false, window, cx);
+                        }
+
+                        return;
+                    }
+
+                    // A preset takes its own keys, and the field must not get them.
+                    if !on_days {
+                        if key != "escape" {
+                            cx.stop_propagation();
+                        }
+
+                        return;
+                    }
+
                     let current = key_draft.read(cx).focus;
 
                     match key {
-                        "tab" => {
-                            keys_layer.set(false, window, cx);
-                            return;
-                        }
                         "enter" | "space" => key_pick(current, window, cx),
                         _ => {
                             let Some(target) = calendar_target(key, current, week_start) else {

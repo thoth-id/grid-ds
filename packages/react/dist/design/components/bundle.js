@@ -7204,7 +7204,6 @@
 		const { asideBreakpoint = APP_SHELL_ASIDE_BREAKPOINT, breadcrumb, breakpoint = APP_SHELL_BREAKPOINT, children, className, collapsed, defaultCollapsed, height, label, menuTitle, sections, showCollapseToggle, onCollapsedChange } = props;
 		const t = useT();
 		const mainId = useId();
-		const link = react.useContext(LinkCtx);
 		const [isCollapsed, setCollapsed] = useControlled(collapsed, Boolean(defaultCollapsed));
 		const [isOpen, setOpen] = useState(false);
 		const isNarrow = useMediaQuery(`(max-width: ${breakpoint}px)`);
@@ -7244,8 +7243,7 @@
 			setOpen(false);
 		}
 		function onMenuClick(event) {
-			const isLink = event.target instanceof Element && Boolean(event.target.closest("a.gds-side-item"));
-			if (link && isLink && !isModifiedClick(event)) setOpen(false);
+			if (event.target instanceof Element && Boolean(event.target.closest("a.gds-side-item")) && !isModifiedClick(event)) setOpen(false);
 		}
 		function onSkip(event) {
 			var _event$currentTarget$;

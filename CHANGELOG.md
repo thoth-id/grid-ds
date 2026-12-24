@@ -31,6 +31,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - `Button`: a `loading` button keeps the focus and ignores presses, instead of being disabled. In React it has `aria-disabled` and not `disabled`, so a style or a test that looks for `:disabled` has to change.
 - `Toast`: the time stops while the pointer is over a toast or the focus is in one, then goes on with what was left.
 - React: `PixPayment`: the code field is as tall as the code, so its last line is not cut off.
+- React: `AppShell`: the phone menu closes after a link also without `linkComponent`, and hidden text in the content no longer makes the whole page scroll.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

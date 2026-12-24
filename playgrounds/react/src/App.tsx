@@ -11,7 +11,6 @@ export function App(): ReactElement {
   const {
     entry,
     query,
-    shellKey,
     visit
   } = useRoute()
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set([entry.group]))
@@ -55,7 +54,6 @@ export function App(): ReactElement {
 
   return (
     <AppShell
-      key={shellKey}
       breadcrumb={[{ label: 'Components' }, { label: entry.group }, { label: entry.name }]}
       label={'Components'}
       sections={getSections(entry.name, openGroups, onToggleGroup)}

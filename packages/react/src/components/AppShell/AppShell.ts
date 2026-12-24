@@ -7,7 +7,7 @@ import { Sidebar } from '../Sidebar/Sidebar'
 import type { SidebarProps } from '../Sidebar/Sidebar'
 import { useControlled, useIsoLayoutEffect, useMediaQuery } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
-import { LinkCtx, isModifiedClick } from '../../shared/link'
+import { isModifiedClick } from '../../shared/link'
 import { createPart, findPart, warnLooseParts } from '../../shared/parts'
 import { React, h, useId, useState } from '../../shared/react'
 import type { MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from 'react'
@@ -131,7 +131,6 @@ function AppShell(props: AppShellProps): ReactElement {
   } = props
   const t = useT()
   const mainId = useId()
-  const link = React.useContext(LinkCtx)
   const [isCollapsed, setCollapsed] = useControlled(collapsed, Boolean(defaultCollapsed))
   const [isOpen, setOpen] = useState(false)
   const isNarrow = useMediaQuery(`(max-width: ${breakpoint}px)`)
@@ -180,11 +179,11 @@ function AppShell(props: AppShellProps): ReactElement {
     setOpen(false)
   }
 
-  // A client router changes the page without a reload, so the phone menu closes itself.
+  // A client router or a hash link changes the page without a reload, so the phone menu closes itself.
   function onMenuClick(event: ReactMouseEvent<HTMLDivElement>): void {
     const isLink = event.target instanceof Element && Boolean(event.target.closest('a.gds-side-item'))
 
-    if (link && isLink && !isModifiedClick(event)) {
+    if (isLink && !isModifiedClick(event)) {
       setOpen(false)
     }
   }

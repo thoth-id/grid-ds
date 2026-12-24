@@ -4,11 +4,6 @@ body {
   color: var(--gds-ink);
 }
 
-/* AppShell bug: hidden absolute text in the content makes the whole document scroll. */
-.gds-shell-content {
-  position: relative;
-}
-
 .page {
   display: grid;
   grid-template-columns: minmax(0, 860px) 184px;

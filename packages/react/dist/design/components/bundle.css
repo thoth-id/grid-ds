@@ -1823,9 +1823,10 @@ button.gds-step-in{transition:none}
 .gds-shell-skip{position:absolute;top:0;left:0;z-index:100;box-sizing:border-box;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;background:var(--gds-bg);color:var(--gds-ink);font:inherit;text-decoration:none}
 .gds-shell-skip:focus{width:auto;height:auto;overflow:visible;clip:auto;padding:var(--gds-space-2) var(--gds-space-4);border:1px solid var(--gds-line);outline:2px solid var(--gds-focus);outline-offset:-2px;box-shadow:inset 0 0 0 2px var(--gds-bg)}
 .gds-shell-body{display:flex;flex:1;min-height:0}
-.gds-shell-content{flex:1;min-width:0;min-height:0;overflow:auto}
+/* Positioned, so hidden absolute text inside scrolls with it and not with the document. */
+.gds-shell-content{position:relative;flex:1;min-width:0;min-height:0;overflow:auto}
 .gds-shell-content:focus{outline:0}
-.gds-shell-aside{flex:none;box-sizing:border-box;width:var(--gds-shell-aside,320px);min-height:0;overflow:auto;border-left:1px solid var(--gds-line)}
+.gds-shell-aside{position:relative;flex:none;box-sizing:border-box;width:var(--gds-shell-aside,320px);min-height:0;overflow:auto;border-left:1px solid var(--gds-line)}
 .gds-shell-tabs{display:none;flex:none}
 .gds-shell-tabs .gds-mob-tabbar{position:relative}
 .gds-sidebar .gds-menu-label{padding-left:var(--gds-space-4);padding-right:var(--gds-space-4)}

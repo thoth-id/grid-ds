@@ -213,6 +213,7 @@ window.__tests['appShellLayout'] = async function () {
             items: [
               {
                 label: 'Home',
+                href: '#home',
                 icon: 'home'
               }
             ]
@@ -291,6 +292,13 @@ window.__tests['appShellLayout'] = async function () {
   out.noTabs = getComputedStyle(host.querySelector('.gds-shell-tabs')).display === 'none' &&
     !!host.querySelector('.gds-sidebar')
 
+  await mountAt(1200, h(G.AppShell, { sections: [], height: 300 },
+    h(G.AppShell.Content, null,
+      h('div', { style: { height: 5000 } }),
+      h('span', { className: 'gds-sr' }, 'Hidden')
+    )))
+  out.hiddenTextStaysInside = doc.documentElement.scrollHeight < 5000
+
   await mountAt(800, tree(true))
   out.stacked = shell().classList.contains('is-stacked') && !shell().classList.contains('is-narrow')
   out.under = box('aside').top >= box('main').bottom - 1 &&
@@ -316,6 +324,14 @@ window.__tests['appShellLayout'] = async function () {
   menu.click()
   await wait(150)
   out.sheetOpen = !!doc.querySelector('[role=dialog]')
+  const link = doc.querySelector('[role=dialog] a.gds-side-item')
+
+  link.addEventListener('click', (event) => event.preventDefault())
+  link.click()
+  await wait(500)
+  out.linkClosesTheMenu = !doc.querySelector('[role=dialog]')
+  menu.click()
+  await wait(150)
   root.render(tree(false, 300))
   await wait(500)
   out.sheetClosed = !doc.querySelector('[role=dialog]') && !shell().classList.contains('is-narrow')

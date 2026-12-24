@@ -128,7 +128,9 @@
   min-height: 0;
 }
 
+/* Positioned, so hidden absolute text inside scrolls with it and not with the document. */
 .gds-shell-content {
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -140,6 +142,7 @@
 }
 
 .gds-shell-aside {
+  position: relative;
   flex: none;
   box-sizing: border-box;
   width: var(--gds-shell-aside, 320px);

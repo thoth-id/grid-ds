@@ -132,33 +132,14 @@ fn language_head(
     window: &mut Window,
     cx: &mut App,
 ) -> impl IntoElement + use<> {
-    // Holds the timer while the button says "Copied".
-    let copied = window.use_keyed_state((id.clone(), "copied"), cx, |_, _| None::<Task<()>>);
-    let is_copied = copied.read(cx).is_some();
-    let (label, icon) = if is_copied {
-        ("Copied", IconName::Check)
-    } else {
-        ("Copy", IconName::ContentCopy)
-    };
-    let copy = Button::new((id, "copy-example"), label)
-        .icon(icon)
-        .size(Size::Sm)
-        .variant(ButtonVariant::Ghost)
-        .on_click(move |_, _, cx| {
-            cx.write_to_clipboard(ClipboardItem::new_string(source.to_string()));
-            copied.update(cx, |timer, cx| {
-                *timer = Some(cx.spawn(async move |copied, cx| {
-                    cx.background_executor().timer(COPIED_FOR).await;
-                    copied
-                        .update(cx, |timer, cx| {
-                            *timer = None;
-                            cx.notify();
-                        })
-                        .ok();
-                }));
-                cx.notify();
-            });
-        });
+    let copy = copy_button(
+        (id, "copy-example").into(),
+        "Copy",
+        ButtonVariant::Ghost,
+        move || source.to_string(),
+        window,
+        cx,
+    );
 
     dense(
         Density::Compact,
@@ -173,4 +154,43 @@ fn language_head(
             .child(languages)
             .child(copy),
     )
+}
+
+/// A button that copies the text of `source` and says "Copied" for a moment.
+pub fn copy_button(
+    id: ElementId,
+    label: &'static str,
+    variant: ButtonVariant,
+    source: impl Fn() -> String + 'static,
+    window: &mut Window,
+    cx: &mut App,
+) -> Button {
+    // Holds the timer while the button says "Copied".
+    let copied = window.use_keyed_state((id.clone(), "copied"), cx, |_, _| None::<Task<()>>);
+    let is_copied = copied.read(cx).is_some();
+    let (label, icon) = if is_copied {
+        ("Copied", IconName::Check)
+    } else {
+        (label, IconName::ContentCopy)
+    };
+
+    Button::new(id, label)
+        .icon(icon)
+        .size(Size::Sm)
+        .variant(variant)
+        .on_click(move |_, _, cx| {
+            cx.write_to_clipboard(ClipboardItem::new_string(source()));
+            copied.update(cx, |timer, cx| {
+                *timer = Some(cx.spawn(async move |copied, cx| {
+                    cx.background_executor().timer(COPIED_FOR).await;
+                    copied
+                        .update(cx, |timer, cx| {
+                            *timer = None;
+                            cx.notify();
+                        })
+                        .ok();
+                }));
+                cx.notify();
+            });
+        })
 }

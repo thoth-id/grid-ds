@@ -9,12 +9,18 @@ use gpui::{
 use grid_gpui::{
     ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, AppShellSearch,
     Appearance, BreadcrumbItem, Button, Command, CommandGroup, CommandItem, Density, IconName,
-    SegmentedControl, SegmentedControlItem, SidebarItem, SidebarSection, StyledExt, Theme, tokens,
+    Kbd, SegmentedControl, SegmentedControlItem, SidebarItem, SidebarSection, StyledExt, Theme, tokens,
 };
 use std::collections::{HashMap, HashSet};
 
 /// Sets the children of a group apart from its title, which starts after the arrow.
 const INDENT: &str = "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}";
+
+const SEARCH_KEYS: &str = if cfg!(target_os = "macos") {
+    "⌘K"
+} else {
+    "Ctrl K"
+};
 
 pub struct Gallery {
     /// Every catalog entry in order, with its group.
@@ -165,9 +171,23 @@ impl Gallery {
             .label("Components")
             .placeholder("Search components")
             .trigger(
-                Button::new("search-trigger", "Search components")
-                    .block(true)
-                    .icon(IconName::Search),
+                div()
+                    .relative()
+                    .child(
+                        Button::new("search-trigger", "Search components")
+                            .block(true)
+                            .icon(IconName::Search),
+                    )
+                    .child(
+                        div()
+                            .absolute()
+                            .top_0()
+                            .bottom_0()
+                            .right(tokens::SPACE_3)
+                            .flex()
+                            .items_center()
+                            .child(Kbd::new(SEARCH_KEYS)),
+                    ),
             )
             .hotkey("k")
     }

@@ -16,6 +16,7 @@ mod catalog;
 mod code_block;
 mod density;
 mod docs;
+mod markdown;
 mod page;
 mod pages;
 mod playground;

@@ -1,15 +1,16 @@
 //! The page of a component: its sections in one scroll, with "On this page" beside them.
 
 use crate::catalog::{Entry, Support};
-use crate::code_block::{Code, Language, language_control};
+use crate::code_block::{Code, Language, copy_button, language_control};
 use crate::density::dense;
 use crate::docs::{self, Doc, Example};
+use crate::markdown;
 use crate::react_api;
 use crate::reference;
 use crate::shell::Gallery;
 use crate::{OVERVIEW, page};
 use gpui::{
-    AnyElement, AnyView, App, Context, Div, FontWeight, IntoElement, SharedString, Window, div,
+    AnyElement, AnyView, App, Context, Div, ElementId, FontWeight, IntoElement, SharedString, Window, div,
     prelude::*, px,
 };
 use grid_gpui::{
@@ -19,6 +20,7 @@ use grid_gpui::{
 
 const COLUMN_WIDTH: f32 = 860.0;
 const TOC_WIDTH: f32 = 184.0;
+const SOURCE: &str = "https://github.com/thoth-id/grid-ds/tree/main/packages/gpui/src/components";
 /// How far under the top of the page a section starts to count as the one in view.
 const IN_VIEW: f32 = 96.0;
 /// Sets the title of an example apart from the sections in "On this page".
@@ -58,7 +60,7 @@ impl Gallery {
     pub fn component_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let (_, entry) = self.all[self.current];
         let doc = entry.page.and_then(docs::find);
-        let mut parts = vec![Part::new(self.header(entry, doc, cx), tokens::SPACE_8)];
+        let mut parts = vec![Part::new(self.header(entry, doc, window, cx), tokens::SPACE_8)];
 
         match doc {
             Some(doc) => self.full_page(doc, &mut parts, window, cx),
@@ -172,6 +174,7 @@ impl Gallery {
         &self,
         entry: &'static Entry,
         doc: Option<&'static Doc>,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let colors = cx.theme().colors.clone();
@@ -194,6 +197,19 @@ impl Gallery {
                     .child(format!("{side}: {note}"))
             },
         );
+        let copy = doc.map(|doc| {
+            copy_button(
+                ElementId::from(SharedString::from(format!("{}-copy-page", doc.name))),
+                "Copy page",
+                ButtonVariant::Secondary,
+                move || markdown::page(entry.label, doc),
+                window,
+                cx,
+            )
+        });
+        let source = entry
+            .page
+            .map(|page| Link::new("source", "Source").href(source_url(page)));
         let instead = doc.map(|doc| {
             let gallery = cx.entity();
             let items = doc.instead.iter().map(move |&(name, text)| {
@@ -237,7 +253,24 @@ impl Gallery {
         div()
             .flex()
             .flex_col()
-            .child(div().text_style(tokens::TEXT_H1).child(entry.label))
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .justify_between()
+                    .gap(tokens::SPACE_3)
+                    .child(div().text_style(tokens::TEXT_H1).child(entry.label))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(tokens::SPACE_4)
+                            .text_size(px(13.0))
+                            .children(copy)
+                            .children(source),
+                    ),
+            )
             .when(limited.clone().next().is_some(), |header| {
                 header
                     .child(
@@ -512,6 +545,17 @@ impl Gallery {
     }
 }
 
+fn source_url(page: &str) -> String {
+    format!("{SOURCE}/{}.rs", source_file(page))
+}
+
+fn source_file(page: &str) -> &str {
+    match page {
+        "channel_strip" => "strip",
+        page => page,
+    }
+}
+
 fn heading(title: impl Into<SharedString>) -> Div {
     div().text_style(tokens::TEXT_H2).child(title.into())
 }
@@ -541,4 +585,24 @@ fn section_with(
         .child(content);
 
     Part::new(block, tokens::SPACE_12).titled(title)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::source_file;
+    use crate::catalog::GROUPS;
+    use std::path::Path;
+
+    #[test]
+    fn every_source_link_is_a_file_of_the_crate() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/gpui/src/components");
+        let pages = GROUPS
+            .iter()
+            .flat_map(|group| group.entries)
+            .filter_map(|entry| entry.page);
+
+        for page in pages {
+            assert!(folder.join(format!("{}.rs", source_file(page))).is_file(), "{page}");
+        }
+    }
 }

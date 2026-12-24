@@ -141,7 +141,11 @@ function useDismiss(
   }, [isOpen])
 }
 
-/** Dismisses when the focus lands outside `ref`, without moving it back. */
+/**
+ * Dismisses when the focus lands outside `ref`, without moving it back.
+ * Safari does not focus a pressed button: the focus goes to the nearest focusable ancestor, maybe outside `ref`.
+ * A press that starts inside is not leaving, or the click would find the layer closed and open it again.
+ */
 function useDismissOnFocusOut(
   ref: { current: Node | null },
   isOpen: boolean,
@@ -152,10 +156,20 @@ function useDismissOnFocusOut(
       return
     }
 
+    let isPressInside = false
+
+    function onPointerDown(event: PointerEvent): void {
+      isPressInside = event.target instanceof Node && Boolean(ref.current?.contains(event.target))
+    }
+
+    function onPressEnd(): void {
+      isPressInside = false
+    }
+
     function onFocusIn(event: FocusEvent): void {
       const { target } = event
 
-      if (!ref.current || !(target instanceof Node)) {
+      if (isPressInside || !ref.current || !(target instanceof Node)) {
         return
       }
 
@@ -165,9 +179,15 @@ function useDismissOnFocusOut(
     }
 
     document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('click', onPressEnd, true)
+    document.addEventListener('keydown', onPressEnd, true)
 
     return () => {
       document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('click', onPressEnd, true)
+      document.removeEventListener('keydown', onPressEnd, true)
     }
   }, [isOpen])
 }

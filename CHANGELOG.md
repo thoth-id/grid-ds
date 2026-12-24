@@ -30,6 +30,7 @@ All commits: https://github.com/thoth-id/grid-ds/compare/v0.5.0...v0.6.0
 - React: `Toast`: on a phone width the toasts show above the `TabBar` and the `ChatComposer` instead of covering them.
 - React: `CodeEditor`: the text is 16px in the comfortable density, so iOS does not zoom the page when the field gets focus.
 - React: `Menu`, `Popover`, the pickers and other floating panels are no longer cut off by a scrolling ancestor, such as a `Table` row near the bottom; they follow the trigger on scroll while it is in view.
+- React: in Safari, a second click on the trigger of `Popover`, `Anchor`, `Menu`, `NotificationCenter`, `Input.Select`, `Input.Date`, `Input.DateRange` and `Input.Time` closes it instead of opening it again.
 - React: `Dialog`: a `width` wider than the screen is capped to it, so the footer buttons stay reachable.
 - React: `Input.OTP`: Tab leaves an incomplete code instead of getting stuck on its first empty cell.
 - React: `Dialog` and `BottomSheet`: Tab stays inside when their first or last control has `tabindex="-1"`.

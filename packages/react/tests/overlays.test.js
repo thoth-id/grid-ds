@@ -2351,11 +2351,23 @@ window.__tests['anchorDismiss'] = async function () {
     }
   ]
 
+  const TOGGLES = [
+    'Menu',
+    'Popover',
+    'NotificationCenter',
+    'Select',
+    'Color',
+    'Date',
+    'DateRange',
+    'Time'
+  ]
+
   async function run(c, how) {
     const m = k.mount(h(
       'div',
       {
-        id: 'fd-app'
+        id: 'fd-app',
+        tabIndex: -1
       },
       c.el,
       h(
@@ -2392,6 +2404,24 @@ window.__tests['anchorDismiss'] = async function () {
       other.focus()
     }
 
+    // Safari: pressing a button moves the focus to its nearest focusable ancestor.
+    if (how === 'press' || how === 'pressThenKey') {
+      inner.dispatchEvent(new k.w.PointerEvent('pointerdown', {
+        bubbles: true
+      }))
+      d.querySelector('#fd-app').focus()
+      await k.wait()
+    }
+
+    if (how === 'press') {
+      inner.click()
+    }
+
+    if (how === 'pressThenKey') {
+      k.key(d.activeElement, 'Tab')
+      other.focus()
+    }
+
     await k.wait(100)
     const closed = !c.isOpen()
     const active = d.activeElement
@@ -2414,6 +2444,11 @@ window.__tests['anchorDismiss'] = async function () {
     out[cases[i].name + '_escape'] = await run(cases[i], 'escape')
     out[cases[i].name + '_pointerOutside'] = await run(cases[i], 'pointer')
     out[cases[i].name + '_focusOutside'] = await run(cases[i], 'focus')
+
+    if (TOGGLES.includes(cases[i].name)) {
+      out[cases[i].name + '_triggerPress'] = await run(cases[i], 'press')
+      out[cases[i].name + '_focusOutsideAfterPress'] = await run(cases[i], 'pressThenKey')
+    }
   }
 
   return out

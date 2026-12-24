@@ -391,3 +391,33 @@ window.__tests['toast-close'] = async function () {
 
   return out
 }
+
+window.__tests['progressRange'] = async function () {
+  const win = frame('Progress')
+  const h = win.React.createElement
+  const host = win.document.createElement('div')
+  const root = win.ReactDOM.createRoot(host)
+
+  win.document.body.appendChild(host)
+
+  async function now(value) {
+    root.render(h(win.Grid.Progress, { label: 'Quota', value }))
+    await new Promise((resolve) => {
+      setTimeout(resolve, 60)
+    })
+
+    return host.querySelector('[role=progressbar]').getAttribute('aria-valuenow')
+  }
+
+  const out = {
+    above: await now(140) === '100',
+    below: await now(-5) === '0',
+    inside: await now(64) === '64',
+    unknown: await now(undefined) === null
+  }
+
+  root.unmount()
+  host.remove()
+
+  return out
+}

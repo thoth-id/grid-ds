@@ -12787,23 +12787,27 @@ Input.Email = InputEmail;
 function hasProgressValue(value) {
 	return value !== void 0 && value !== null;
 }
-function getProgressBarStyle(value) {
+function getProgressPercent(value) {
 	if (!hasProgressValue(value)) return;
-	return { width: Math.max(0, Math.min(100, value)) + "%" };
+	return Math.max(0, Math.min(100, value));
+}
+function getProgressBarStyle(percent) {
+	if (percent === void 0) return;
+	return { width: percent + "%" };
 }
 function Progress(props) {
 	const { className, label, tone, value } = props;
-	const isIndeterminate = !hasProgressValue(value);
+	const percent = getProgressPercent(value);
 	return h("div", {
 		"aria-label": label,
 		"aria-valuemax": 100,
 		"aria-valuemin": 0,
-		"aria-valuenow": value !== null && value !== void 0 ? value : void 0,
-		className: cx("gds-progress", isIndeterminate && "is-indeterminate", tone && "gds-progress--" + tone, className),
+		"aria-valuenow": percent,
+		className: cx("gds-progress", percent === void 0 && "is-indeterminate", tone && "gds-progress--" + tone, className),
 		role: "progressbar"
 	}, h("div", {
 		className: "gds-progress-bar",
-		style: getProgressBarStyle(value)
+		style: getProgressBarStyle(percent)
 	}));
 }
 // packages/react/src/components/InputFile/InputFile.ts

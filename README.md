@@ -43,7 +43,7 @@ python3 -I scripts/parity.py              # harness/parity/index.html: React pre
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
 python3 -I scripts/gallery.py             # component lists of both playgrounds from the previews, and a check that both show the same components and examples
 python3 -I scripts/playground.py          # React playground app in harness/playgrounds/react/
-python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`
+python3 -I scripts/site.py                # the site in harness/site/: the landing page of site/ and the React playground (after the four build scripts and playground.py); serve it with `python3 -m http.server -d harness/site`
 ```
 
 Playgrounds: for React, run `python3 -I scripts/playground.py`, then `python3 -m http.server` from the repo root and open `http://localhost:8000/playgrounds/react/` (needs the build scripts above and the network for React from jsDelivr). `#Button?size=lg` opens a component with its playground values; `?only=<Name>&theme=dark&density=compact` renders one page alone, for screenshots, and `#<section>` scrolls to a section. For GPUI, `cd playgrounds/gpui && cargo run`; `--page <name>` opens a component (with `--shot`, renders its Overview page; add `--tab <label>` for a specimen tab), `--dark` and `--density compact|comfortable` set the look, and `--shot <file.png>` writes a picture without a window (`--gallery` takes the whole window).

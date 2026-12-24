@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta
+    content="width=device-width,initial-scale=1"
+    name="viewport"
+  >
+  <meta
+    content="A square, quiet design system for React and GPUI. One core and three densities."
+    name="description"
+  >
+  <title>
+    Grid design system
+  </title>
+  <link
+    href="data:,"
+    rel="icon"
+  >
+  <link
+    href="packages/react/dist/grid.css"
+    rel="stylesheet"
+  >
+  <link
+    href="site.css"
+    rel="stylesheet"
+  >
+  <script src="theme.js"></script>
+</head>
+
+<body>
+  <header class="bar">
+    <strong>
+      Grid
+    </strong>
+    <nav aria-label="Main">
+      <a href="playgrounds/react/">
+        Playground
+      </a>
+      <a href="https://github.com/thoth-id/grid-ds">
+        GitHub
+      </a>
+    </nav>
+    <div id="theme"></div>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>
+        A square, quiet design system
+      </h1>
+      <p>
+        {{components}} components for React, with a Rust version for GPUI, drawn on one grid of 1px lines. Neutral by default: colour only means state.
+      </p>
+      <div class="actions">
+        <a
+          class="gds-btn gds-btn--primary gds-btn--lg"
+          href="playgrounds/react/"
+        >
+          Open the playground
+        </a>
+        <a
+          class="gds-btn gds-btn--secondary gds-btn--lg"
+          href="https://github.com/thoth-id/grid-ds"
+        >
+          View on GitHub
+        </a>
+      </div>
+    </section>
+    <section aria-labelledby="samples-title">
+      <div class="section-head">
+        <h2 id="samples-title">
+          One core, three densities
+        </h2>
+        <div id="density"></div>
+      </div>
+      <div
+        id="samples"
+        class="samples"
+      ></div>
+    </section>
+    <section aria-labelledby="install-title">
+      <h2 id="install-title">
+        Install
+      </h2>
+      <div
+        id="install"
+        data-command="{{install}}"
+      ></div>
+      <p class="note">
+        For Rust and GPUI, see <a href="https://github.com/thoth-id/grid-ds/tree/main/packages/gpui">grid-gpui</a>.
+      </p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="packages/react/dist/design/components/bundle.js"></script>
+  <script src="site.js"></script>
+</body>
+
+</html>

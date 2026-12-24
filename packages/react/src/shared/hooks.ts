@@ -1,6 +1,11 @@
 import { React, useEffect, useRef, useState } from './react'
 import type { OpenHandle } from './types'
-import type { FocusEvent as ReactFocusEvent, ForwardedRef, KeyboardEvent as ReactKeyboardEvent } from 'react'
+import type {
+  FocusEvent as ReactFocusEvent,
+  ForwardedRef,
+  KeyboardEvent as ReactKeyboardEvent,
+  RefObject
+} from 'react'
 
 export interface RovingItem<V> {
   disabled?: boolean
@@ -10,6 +15,66 @@ export interface RovingItem<V> {
 const useIsoLayoutEffect = typeof window === 'undefined'
   ? useEffect
   : React.useLayoutEffect
+
+// An empty box is one line: its scroll height would count a wrapped placeholder.
+function fitHeight(element: HTMLTextAreaElement, maxRows: number): void {
+  element.style.height = 'auto'
+
+  if (!element.value) {
+    element.style.overflowY = 'hidden'
+
+    return
+  }
+
+  const style = getComputedStyle(element)
+  const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+  const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+  const lineHeight = parseFloat(style.lineHeight) || 20
+  const maxHeight = lineHeight * maxRows + paddings + borders
+  const fullHeight = element.scrollHeight + borders
+
+  element.style.height = Math.min(fullHeight, maxHeight) + 'px'
+  element.style.overflowY = fullHeight > maxHeight ? 'auto' : 'hidden'
+}
+
+/** Keeps a text area as tall as its text, up to `maxRows`, also when its width changes. */
+function useFitHeight(ref: RefObject<HTMLTextAreaElement | null>, value: string, maxRows = Infinity): void {
+  useIsoLayoutEffect(() => {
+    const element = ref.current
+
+    if (!element) {
+      return
+    }
+
+    let width = element.offsetWidth
+    let frame = 0
+
+    fitHeight(element, maxRows)
+
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    // The text wraps again when the width changes, such as when the shell switches to phone mode.
+    // Only the width counts: the height set here would otherwise call back without end.
+    const observer = new ResizeObserver(() => {
+      if (element.offsetWidth === width) {
+        return
+      }
+
+      width = element.offsetWidth
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => fitHeight(element, maxRows))
+    })
+
+    observer.observe(element)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [value, maxRows])
+}
 
 /** Follows a media query. It is false on the server and on the first render, then set before paint. */
 function useMediaQuery(query: string): boolean {
@@ -262,6 +327,7 @@ export {
   useControlled,
   useDismiss,
   useDismissOnFocusOut,
+  useFitHeight,
   useFocusWithin,
   useIsoLayoutEffect,
   useMediaQuery,

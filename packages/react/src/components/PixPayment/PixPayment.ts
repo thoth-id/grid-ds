@@ -6,6 +6,7 @@ import { Button } from '../Button/Button'
 import { InputTextArea } from '../InputTextArea/InputTextArea'
 import { QrCode } from '../QrCode/QrCode'
 import { Spinner } from '../Spinner/Spinner'
+import { useFitHeight } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useRef, useState } from '../../shared/react'
@@ -68,6 +69,30 @@ function getPixStatus(
   }
 
   return 'waiting'
+}
+
+// It mounts with the waiting state, when its height has to be measured.
+function PixCode(props: { code: string }): ReactElement {
+  const {
+    code
+  } = props
+  const t = useT()
+  const ref = useRef<HTMLTextAreaElement>(null)
+
+  useFitHeight(ref, code)
+
+  function onFocus(event: ReactFocusEvent<HTMLTextAreaElement>): void {
+    event.target.select()
+  }
+
+  return h(InputTextArea, {
+    ref,
+    className: 'gds-pix-code',
+    label: t('pix.code.label', 'Pix copy and paste code'),
+    locked: true,
+    value: code,
+    onFocus
+  })
 }
 
 function PixPayment(props: PixPaymentProps): ReactElement {
@@ -186,10 +211,6 @@ function PixPayment(props: PixPaymentProps): ReactElement {
     })
   }
 
-  function onCodeFocus(event: ReactFocusEvent<HTMLTextAreaElement>): void {
-    event.target.select()
-  }
-
   const size = sizeProp || 192
   const isAmountSet = amount !== undefined && amount !== null
   const hasAmount = isAmountSet && amount !== ''
@@ -298,14 +319,7 @@ function PixPayment(props: PixPaymentProps): ReactElement {
           h(Alert.Actions, null, regenerate)
         ),
         isReady && isWaiting && h('div', { className: 'gds-pix-copy' },
-          h(InputTextArea, {
-            className: 'gds-pix-code',
-            label: t('pix.code.label', 'Pix copy and paste code'),
-            locked: true,
-            nativeProps: { rows: 4 },
-            value: built.code,
-            onFocus: onCodeFocus
-          }),
+          h(PixCode, { code: built.code ?? '' }),
           h(Button, {
             icon: isCopied ? 'check' : 'content_copy',
             onClick: onCopyClick

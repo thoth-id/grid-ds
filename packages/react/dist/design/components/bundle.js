@@ -3990,6 +3990,42 @@
 	}
 	// packages/react/src/shared/hooks.ts
 	const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : react.useLayoutEffect;
+	function fitHeight(element, maxRows) {
+		element.style.height = "auto";
+		if (!element.value) {
+			element.style.overflowY = "hidden";
+			return;
+		}
+		const style = getComputedStyle(element);
+		const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+		const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+		const maxHeight = (parseFloat(style.lineHeight) || 20) * maxRows + paddings + borders;
+		const fullHeight = element.scrollHeight + borders;
+		element.style.height = Math.min(fullHeight, maxHeight) + "px";
+		element.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
+	}
+	/** Keeps a text area as tall as its text, up to `maxRows`, also when its width changes. */
+	function useFitHeight(ref, value, maxRows = 1e400) {
+		useIsoLayoutEffect(() => {
+			const element = ref.current;
+			if (!element) return;
+			let width = element.offsetWidth;
+			let frame = 0;
+			fitHeight(element, maxRows);
+			if (typeof ResizeObserver === "undefined") return;
+			const observer = new ResizeObserver(() => {
+				if (element.offsetWidth === width) return;
+				width = element.offsetWidth;
+				cancelAnimationFrame(frame);
+				frame = requestAnimationFrame(() => fitHeight(element, maxRows));
+			});
+			observer.observe(element);
+			return () => {
+				cancelAnimationFrame(frame);
+				observer.disconnect();
+			};
+		}, [value, maxRows]);
+	}
 	/** Follows a media query. It is false on the server and on the first render, then set before paint. */
 	function useMediaQuery(query) {
 		const [isMatch, setMatch] = useState(false);
@@ -8867,20 +8903,6 @@
 		}
 		return slots;
 	}
-	function fitChatComposerInput(element, maxRows) {
-		element.style.height = "auto";
-		if (!element.value) {
-			element.style.overflowY = "hidden";
-			return;
-		}
-		const style = getComputedStyle(element);
-		const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
-		const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-		const maxHeight = (parseFloat(style.lineHeight) || 20) * (maxRows || 6) + paddings + borders;
-		const fullHeight = element.scrollHeight + borders;
-		element.style.height = Math.min(fullHeight, maxHeight) + "px";
-		element.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
-	}
 	function ChatComposer(props) {
 		const { autoFocus, children, className, defaultValue: defaultValueProp, disabled, label, maxRows, placeholder, textareaRef, value: valueProp, onAttach, onSend, onValueChange } = props;
 		const defaultValue = defaultValueProp || "";
@@ -8891,25 +8913,7 @@
 		const isEmpty = !value.trim();
 		const isDisabled = Boolean(disabled);
 		const isBlocked = isDisabled || isEmpty || !onSend;
-		useIsoLayoutEffect(() => {
-			const element = inputRef.current;
-			if (!element) return;
-			let width = element.offsetWidth;
-			let frame = 0;
-			fitChatComposerInput(element, maxRows);
-			if (typeof ResizeObserver === "undefined") return;
-			const observer = new ResizeObserver(() => {
-				if (element.offsetWidth === width) return;
-				width = element.offsetWidth;
-				cancelAnimationFrame(frame);
-				frame = requestAnimationFrame(() => fitChatComposerInput(element, maxRows));
-			});
-			observer.observe(element);
-			return () => {
-				cancelAnimationFrame(frame);
-				observer.disconnect();
-			};
-		}, [value, maxRows]);
+		useFitHeight(inputRef, value, maxRows || 6);
 		function setRefs(element) {
 			inputRef.current = element;
 			if (typeof textareaRef === "function") textareaRef(element);
@@ -18370,7 +18374,25 @@
 		if (status === "expired" || left === 0) return "expired";
 		return "waiting";
 	}
+	function PixCode(props) {
+		const { code } = props;
+		const t = useT();
+		const ref = useRef(null);
+		useFitHeight(ref, code);
+		function onFocus(event) {
+			event.target.select();
+		}
+		return h(InputTextArea, {
+			ref,
+			className: "gds-pix-code",
+			label: t("pix.code.label", "Pix copy and paste code"),
+			locked: true,
+			value: code,
+			onFocus
+		});
+	}
 	function PixPayment(props) {
+		var _built$code2;
 		const { amount, city, className, description, expiresAt, name, now: nowProp, payload, pixKey, size: sizeProp, status: statusProp, txid, onCopy, onExpire, onRegenerate } = props;
 		const t = useT();
 		const [tickNow, setTickNow] = useState(Date.now);
@@ -18445,9 +18467,6 @@
 				onCopy === null || onCopy === void 0 || onCopy(code);
 			});
 		}
-		function onCodeFocus(event) {
-			event.target.select();
-		}
 		const size = sizeProp || 192;
 		const amountText = amount !== void 0 && amount !== null && amount !== "" ? PIX_BRL.format(pixRound(amount)) : null;
 		const copyLabel = isCopied ? t("pix.copied", "Copied") : t("pix.copy", "Copy");
@@ -18493,14 +18512,7 @@
 		}, h(Spinner, {
 			label: "",
 			size: "sm"
-		}), t("pix.waiting", "Waiting for payment")), isReady && status === "paid" && h(AlertExport, { tone: "success" }, h(AlertExport.Title, null, t("pix.paid", "Payment received")), h(AlertExport.Content, null, t("pix.paidHint", "Your Pix payment was confirmed."))), isReady && status === "expired" && h(AlertExport, { tone: "warning" }, h(AlertExport.Title, null, t("pix.expired", "This code expired")), h(AlertExport.Content, null, t("pix.expiredHint", "Generate a new code to pay with Pix.")), h(AlertExport.Actions, null, regenerate)), isReady && isWaiting && h("div", { className: "gds-pix-copy" }, h(InputTextArea, {
-			className: "gds-pix-code",
-			label: t("pix.code.label", "Pix copy and paste code"),
-			locked: true,
-			nativeProps: { rows: 4 },
-			value: built.code,
-			onFocus: onCodeFocus
-		}), h(Button, {
+		}), t("pix.waiting", "Waiting for payment")), isReady && status === "paid" && h(AlertExport, { tone: "success" }, h(AlertExport.Title, null, t("pix.paid", "Payment received")), h(AlertExport.Content, null, t("pix.paidHint", "Your Pix payment was confirmed."))), isReady && status === "expired" && h(AlertExport, { tone: "warning" }, h(AlertExport.Title, null, t("pix.expired", "This code expired")), h(AlertExport.Content, null, t("pix.expiredHint", "Generate a new code to pay with Pix.")), h(AlertExport.Actions, null, regenerate)), isReady && isWaiting && h("div", { className: "gds-pix-copy" }, h(PixCode, { code: (_built$code2 = built.code) !== null && _built$code2 !== void 0 ? _built$code2 : "" }), h(Button, {
 			icon: isCopied ? "check" : "content_copy",
 			onClick: onCopyClick
 		}, copyLabel), h("span", {

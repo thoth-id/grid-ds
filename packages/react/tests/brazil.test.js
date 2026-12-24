@@ -209,6 +209,10 @@ window.__tests['pix'] = async function () {
     status: text('.gds-pix-status'),
     field: doc.querySelector('.gds-pix-code textarea').readOnly
   }
+
+  const code = doc.querySelector('.gds-pix-code textarea')
+
+  out.showsTheWholeCode = code.scrollHeight <= code.clientHeight
   out.qrInPreview = !!doc.querySelector('svg.gds-qr[role=img]')
   const t1 = text('.gds-pix-time')
   const clip = []

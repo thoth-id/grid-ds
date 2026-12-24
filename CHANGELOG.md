@@ -30,6 +30,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - `grid-gpui`: `Toast` no longer panics when its `on_close` updates the entity that closed the toast or pushed it out. `on_close` now runs after the current update.
 - `Button`: a `loading` button keeps the focus and ignores presses, instead of being disabled. In React it has `aria-disabled` and not `disabled`, so a style or a test that looks for `:disabled` has to change.
 - `Toast`: the time stops while the pointer is over a toast or the focus is in one, then goes on with what was left.
+- React: `PixPayment`: the code field is as tall as the code, so its last line is not cut off.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

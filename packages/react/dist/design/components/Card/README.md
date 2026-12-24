@@ -8,7 +8,7 @@ Bordered container with optional header, content and footer, each split by `line
 - `headingLevel` (2 to 6, default 3) sets the heading of `Card.Title`.
 - Each part also has a flat export (`CardHeader`, `CardTitle`, `CardDescription`, `CardActions`, `CardContent`, `CardFooter`), which Next.js Server Components need.
 - Parts are matched by type: a part wrapped in your own component is not found by the container. `Card.Header` only finds `Card.Actions` among its direct children.
-- No shadow and no radius. Inside `CardGrid` it loses its own border and shares the grid's lines.
+- No shadow and no radius. Inside `Group layout="grid"` it loses its own border and shares the grid's lines.
 
 ```js
 h(Card, null,

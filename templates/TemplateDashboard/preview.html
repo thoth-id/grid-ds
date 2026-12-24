@@ -255,8 +255,9 @@
             )
           ),
           h('div', { className: 'gds-shell-page gds-shell-stack' },
-            h(G.CardGrid, {
+            h(G.Group, {
               className: 'kpi',
+              layout: 'grid',
               minWidth: 160
             },
               metrics.map((m) =>

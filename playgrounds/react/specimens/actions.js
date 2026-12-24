@@ -65,12 +65,24 @@
     })
   ]);
 
+  function metric(title, value) {
+    return h(G.Card, {key: title},
+      h(G.Card.Header, null, h(G.Card.Title, null, title)),
+      h(G.Card.Content, null, h('div', {style: {font: '600 24px/30px var(--gds-font-sans)'}}, value)));
+  }
+
   gallery.add('Group', [
     tab('Layouts', function () {
       return stack(
         block('Horizontal', h(G.Group, {label: 'View'}, h(G.Button, null, 'Day'), h(G.Button, null, 'Week'), h(G.Button, {variant: 'primary'}, 'Month'))),
-        block('Vertical', h(G.Group, {label: 'Stack', orientation: 'vertical'}, h(G.Button, null, 'Top'), h(G.Button, null, 'Middle'), h(G.Button, null, 'Bottom'))),
+        block('Vertical', h(G.Group, {label: 'Stack', layout: 'vertical'}, h(G.Button, null, 'Top'), h(G.Button, null, 'Middle'), h(G.Button, null, 'Bottom'))),
         block('Icons', h(G.Group, {label: 'Align'}, h(G.IconButton, {icon: 'plus', 'aria-label': 'Add'}), h(G.IconButton, {icon: 'search', 'aria-label': 'Search'}), h(G.IconButton, {icon: 'close', 'aria-label': 'Close'}))));
+    }),
+    tab('Grid', function () {
+      return matrix(['preview'], [130, 190, 280], function (minWidth) {
+        return wide(600, h(G.Group, {layout: 'grid', minWidth: minWidth},
+          metric('Revenue', 'R$ 48.2k'), metric('Customers', '1,284'), metric('Churn', '2.1%'), metric('Open tickets', '37')));
+      });
     }),
     tab('Sizes', function () {
       return stack.apply(null, SIZES.map(function (size) {
@@ -156,13 +168,13 @@
           props.shortcut = 'Q';
           props.meta = '0:06';
         }
-        return wide(170, h(G.PadGrid, {label: 'Sample', minWidth: 150}, h(G.Pad, props)));
+        return wide(170, h(G.Group, {label: 'Sample', layout: 'grid', minWidth: 150}, h(G.Pad, props)));
       });
     }),
     tab('Grids', function () {
       var names = ['Intro', 'Interview', 'Screen share', 'Break', 'Outro', 'Q and A'];
       return stack.apply(null, [120, 200].map(function (minWidth) {
-        return block('Min width ' + minWidth, wide(640, h(G.PadGrid, {label: 'Scenes ' + minWidth, minWidth: minWidth}, names.map(function (name) {
+        return block('Min width ' + minWidth, wide(640, h(G.Group, {label: 'Scenes ' + minWidth, layout: 'grid', minWidth: minWidth}, names.map(function (name) {
           return h(G.Pad, {key: name, label: name, icon: 'videocam', onTrigger: function () {}});
         }))));
       }));

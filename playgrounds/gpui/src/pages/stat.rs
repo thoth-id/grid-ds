@@ -1,6 +1,6 @@
 use super::{matrix, still};
 use gpui::{AnyElement, AnyView, App, Window, div, prelude::*, px};
-use grid_gpui::{CardGrid, Sparkline, Stat, StatGood, StatTrend, Tone};
+use grid_gpui::{Group, GroupLayout, Sparkline, Stat, StatGood, StatTrend, Tone};
 
 fn spark(label: &'static str, data: [f64; 10]) -> Sparkline {
     Sparkline::new(label).label(label).data(data).height(32.0)
@@ -71,7 +71,8 @@ fn tones(_window: &mut Window, cx: &mut App) -> AnyView {
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(
         |_, _| {
-            div().child(CardGrid::new("kpi")
+            div().child(Group::new("kpi")
+                .layout(GroupLayout::Grid)
                 .min_width(px(430.0))
                 .child(
                     Stat::new("Revenue", "R$ 248,310")

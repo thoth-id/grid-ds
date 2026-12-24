@@ -14,7 +14,6 @@ import breadcrumb from '../docs/Breadcrumb'
 import button from '../docs/Button'
 import calendar from '../docs/Calendar'
 import card from '../docs/Card'
-import cardGrid from '../docs/CardGrid'
 import carousel from '../docs/Carousel'
 import channelStrip from '../docs/ChannelStrip'
 import chatComposer from '../docs/ChatComposer'
@@ -127,7 +126,6 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Button: button,
   Calendar: calendar,
   Card: card,
-  CardGrid: cardGrid,
   Carousel: carousel,
   ChannelStrip: channelStrip,
   ChatComposer: chatComposer,

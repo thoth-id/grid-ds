@@ -3,7 +3,7 @@ use gpui::{
     MouseDownEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext, Window, div, point,
     prelude::*, px,
 };
-use grid_gpui::{Appearance, Density, Pad, PadGrid, Theme};
+use grid_gpui::{Appearance, Density, Group, GroupLayout, Pad, Theme};
 
 #[derive(Default)]
 struct View {
@@ -27,7 +27,13 @@ impl Render for View {
 
         div()
             .size_full()
-            .child(PadGrid::new("grid", "Grid").min_width(150.0).pads(pads))
+            .child(
+                Group::new("grid")
+                    .label("Grid")
+                    .layout(GroupLayout::Grid)
+                    .min_width(px(150.0))
+                    .pads(pads),
+            )
     }
 }
 

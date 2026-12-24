@@ -389,18 +389,6 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
-  CardGrid: {
-    api: [
-      {
-        name: "CardGrid",
-        note: "Made with CardGrid::new(id).",
-        rows: [
-          { name: "child", text: "Adds a card.", types: ["impl IntoElement"] },
-          { def: "200px", name: "min_width", text: "Narrowest column before the cards wrap.", types: ["Pixels"] },
-        ]
-      },
-    ]
-  },
   Carousel: {
     api: [
       {
@@ -976,11 +964,13 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
     api: [
       {
         name: "Group",
-        note: "Made with Group::new(id). Controls are children.",
+        note: "Made with Group::new(id). Controls and cells are children.",
         rows: [
-          { name: "child", text: "A button, a field or another control with a 1px border.", types: ["impl IntoElement"] },
+          { name: "child", text: "A control with a 1px border, such as a button or a field. In a grid: a Card, a Stat or another cell.", types: ["impl IntoElement"] },
           { name: "label", text: "Accessible name of the group.", types: ["impl Into<SharedString>"] },
-          { def: "Orientation::Horizontal", name: "orientation", text: "Side by side or stacked.", types: ["Orientation"] },
+          { def: "GroupLayout::Horizontal", name: "layout", text: "Controls side by side or stacked, or a grid of cells in equal columns.", types: ["GroupLayout"] },
+          { def: "200px", name: "min_width", text: "In a grid: narrowest column before the cells wrap.", types: ["Pixels"] },
+          { name: "pads", text: "Adds pads that are one tab stop, with arrow keys between them.", types: ["impl IntoIterator<Item = Pad>"] },
         ]
       },
     ]
@@ -2080,14 +2070,6 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "active", text: "Marks a pad that is playing and shows progress.", types: ["bool"] },
           { def: "0.0", name: "progress", text: "0 to 100, while active.", types: ["f32"] },
           { def: "false", name: "disabled", text: "Dims it and takes it out of the arrow order.", types: ["bool"] },
-        ]
-      },
-      {
-        name: "PadGrid",
-        note: "Made with PadGrid::new(id, label). The label is required.",
-        rows: [
-          { name: "pads", text: "The pads, in order.", types: ["impl IntoIterator<Item = Pad>"] },
-          { def: "190.0", name: "min_width", text: "Least width of a cell, in px.", types: ["f32"] },
         ]
       },
     ]

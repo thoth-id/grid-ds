@@ -48,7 +48,7 @@ CORE_RULES = [
     'Borders, not shadows: separate things with a 1px line. The only shadow is on floating layers (popovers, menus, dialogs).',
     'Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.',
     'Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.',
-    'Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.',
+    'Neighbours share borders: put related buttons or inputs in `Group`, and cards, metrics or pads in `Group layout="grid"`, so there is one line between them, not two.',
     'One `primary` Button per view; the rest are `secondary` or `ghost`; `tone="danger"` only for actions that cannot be undone.',
     'Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.',
     'Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.',

@@ -34,3 +34,24 @@
   margin-left: 0;
   margin-top: -1px;
 }
+
+.gds-group--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--gds-min, 200px), 1fr));
+  align-items: stretch;
+  border-top: 1px solid var(--gds-line);
+  border-left: 1px solid var(--gds-line);
+}
+
+.gds-group.gds-group--grid>* {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--gds-line);
+  border-bottom: 1px solid var(--gds-line);
+}
+
+.gds-group[hidden] {
+  display: none;
+}

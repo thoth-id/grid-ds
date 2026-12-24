@@ -1,5 +1,5 @@
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px};
-use grid_gpui::{IconName, Pad, PadGrid, tokens};
+use grid_gpui::{Group, GroupLayout, IconName, Pad, tokens};
 
 struct Scenes {
     last: &'static str,
@@ -46,8 +46,10 @@ impl Render for Scenes {
             .w_full()
             .max_w(px(680.0))
             .child(
-                PadGrid::new("scenes", "Scenes")
-                    .min_width(160.0)
+                Group::new("scenes")
+                    .label("Scenes")
+                    .layout(GroupLayout::Grid)
+                    .min_width(px(160.0))
                     .pads(pads.into_iter().chain([outro])),
             )
             .child(format!(

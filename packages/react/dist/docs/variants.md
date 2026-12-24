@@ -10,7 +10,7 @@ One core, three variants. A variant changes density and type scale, never colour
 
 ## Product
 
-- Tables and forms lead. Metrics go in a `CardGrid`, filters in a `Group`.
+- Tables and forms lead. Metrics go in a `Group` with `layout="grid"`, filters in a horizontal `Group`.
 - Page padding `space-6`, gap between sections `space-6`.
 
 ## App

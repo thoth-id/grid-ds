@@ -70,7 +70,14 @@ export function controlsMove(
   event: { key: string; preventDefault(): void },
   shouldWrap?: boolean
 ): HTMLElement | null {
-  const candidates = Array.from(root.querySelectorAll<Control>(selector))
+  return moveBetween(Array.from(root.querySelectorAll<Control>(selector)), event, shouldWrap)
+}
+
+export function moveBetween(
+  candidates: Control[],
+  event: { key: string; preventDefault(): void },
+  shouldWrap?: boolean
+): HTMLElement | null {
   const elements = candidates.filter((element) => !element.disabled)
   const index = elements.findIndex((element) => element === document.activeElement)
 
@@ -94,7 +101,10 @@ export function controlsMove(
 }
 
 export function controlsRove(root: ParentNode, selector: string, active?: Element | null): void {
-  const elements = Array.from(root.querySelectorAll<Control>(selector))
+  roveBetween(Array.from(root.querySelectorAll<Control>(selector)), active)
+}
+
+export function roveBetween(elements: Control[], active?: Element | null): void {
   let current: Control | undefined = elements.find((element) => element === active)
 
   if (!current) {

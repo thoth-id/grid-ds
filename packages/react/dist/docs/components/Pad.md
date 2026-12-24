@@ -29,7 +29,7 @@ Trigger tile for soundboards, scene launchers and shortcut grids; a real button 
 - `selected` uses `surface-pressed`. It also sets `aria-current`.
 - `active` marks a pad that is playing or running: it sets `aria-pressed` and shows `progress` (0 to 100) as a thin `Progress` bar along the bottom edge. Leave `active` unset for a pad that only fires.
 - `disabled` dims it and removes it from the arrow-key order.
-- `PadGrid` (`label`, `minWidth` per cell, default 190) lays pads in a grid with shared 1px `line` borders. It has one tab stop: arrow keys (left and right wrap, up and down move by row), Home and End move focus.
+- Put several in a `Group` with `layout="grid"` and a `label`: they share 1px `line` borders and one tab stop, and the arrow keys, Home and End move between them. A pad alone has its own border.
 - Hover uses `surface-hover`. Transitions take 120ms and stop under reduced motion.
 
 Do: put the key on the pad so people learn it, and keep labels to one or two words.

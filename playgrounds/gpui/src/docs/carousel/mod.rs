@@ -66,7 +66,7 @@ pub const DOC: Doc = Doc {
         },
     ],
     instead: &[
-        ("CardGrid", "Cards that must all be seen."),
+        ("Group", "Cards that must all be seen, with GroupLayout::Grid."),
         ("Tabs", "Views the user picks by name."),
         ("List", "Many items of the same kind."),
     ],

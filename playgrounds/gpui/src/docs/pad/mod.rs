@@ -59,30 +59,13 @@ pub const DOC: Doc = Doc {
                 ),
             ],
         },
-        ApiPart {
-            name: "PadGrid",
-            note: "Made with PadGrid::new(id, label). The label is required.",
-            rows: &[
-                api(
-                    "pads",
-                    &["impl IntoIterator<Item = Pad>"],
-                    None,
-                    "The pads, in order.",
-                ),
-                api(
-                    "min_width",
-                    &["f32"],
-                    Some("190.0"),
-                    "Least width of a cell, in px.",
-                ),
-            ],
-        },
     ],
     donts: &[
         "Use a pad for a setting that stays on.",
         "Show a key that does nothing.",
     ],
     dos: &[
+        "Put several in the pads of a Group with GroupLayout::Grid and a label.",
         "Put the key on the pad so people learn it.",
         "Keep labels to one or two words.",
     ],
@@ -110,7 +93,7 @@ pub const DOC: Doc = Doc {
         ("TilePicker", "Picking an option rather than firing an action."),
     ],
     keyboard: &[
-        key(&["Tab"], "Enters the grid on one pad and leaves it."),
+        key(&["Tab"], "Enters the group on one pad and leaves it."),
         key(&["Left", "Right"], "Move to the previous or next pad, wrapping around."),
         key(&["Up", "Down"], "Move between rows."),
         key(&["Home"], "Moves to the first pad."),

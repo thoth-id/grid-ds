@@ -14,7 +14,6 @@ pub mod breadcrumb;
 pub mod button;
 pub mod calendar;
 pub mod card;
-pub mod card_grid;
 pub mod carousel;
 pub mod chart;
 pub mod chat_composer;

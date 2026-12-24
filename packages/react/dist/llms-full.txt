@@ -8,7 +8,7 @@
 - Borders, not shadows: separate things with a 1px line. The only shadow is on floating layers (popovers, menus, dialogs).
 - Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.
 - Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.
-- Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
+- Neighbours share borders: put related buttons or inputs in `Group`, and cards, metrics or pads in `Group layout="grid"`, so there is one line between them, not two.
 - One `primary` Button per view; the rest are `secondary` or `ghost`; `tone="danger"` only for actions that cannot be undone.
 - Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
 - Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
@@ -57,7 +57,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 ## Grid and borders
 
 - Put related buttons or inputs in `Group`: neighbours overlap by 1px, so there is one line between them, not two.
-- Put card collections in `CardGrid`: one shared `line` between cards instead of gaps.
+- Put collections of cards, metrics or pads in `Group layout="grid"`: one shared `line` between cells instead of gaps.
 - Options, list rows, calendar days and time slots are cells split by `line`.
 - Never put a coloured border on one side of a card.
 - Avatars are square too. The only round shape is the radio dot.
@@ -75,7 +75,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Dates and codes: `Input.Date` in forms, `Input.DateRange` for periods with presets, `Calendar` always visible, `Input.Time`, `Input.Color` for user colours, `InputOTP` (`Input.OTP`) for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
 - Brazilian fields: `Input.Mask` with `cpf`, `cnpj` (also the alphanumeric CNPJ) or `cep`, and `Input.Tel`, format while typing and check digits; `Input.Mask` also takes masks the app registers with `defineMasks` and `GridProvider masks`, or a one-off string, for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
 - Whole forms: `createForm(schema)` returns `Form`, `Input` (every variation), `Scope`, `List`, `Submit`, `Reset` and `Error` typed from the schema (an object, JSON or a Standard Schema such as zod). An `Input.X` with a `name` registers itself in the `Form`, values submit nested like the API JSON, and typing re-renders only that field. Rules come from the field props (`required`, `min`, `max`, `minLength`, `maxLength`, async `validate`) or the schema; `useField(name)` binds a custom widget. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
-- Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
+- Triggers: `Pad` in a `Group layout="grid"` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
 - Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `Menu` (`Menu.Trigger` and `Menu.Content`); the same actions on right-click by spreading `menuContextProps(ref)` on the element and rendering a `Menu` with that ref; every page and action in `Command` (a modal that opens with `hotkey="k"`, Cmd+K, or `Command.Trigger`; `inline` puts it in the page), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
@@ -86,7 +86,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push (the app provides its own manifest and `/sw.js`). In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
 - Status: `Badge` in lists and tables, `Alert` for the page, `Toast.show()` for results of actions (drawn by `GridProvider`), `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
-- Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people, settings and mobile rows (`List.Actions` for a second action on a clickable row), `Card` and `CardGrid` for summaries.
+- Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people, settings and mobile rows (`List.Actions` for a second action on a clickable row), `Card` in a `Group layout="grid"` for summaries.
 - More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `LogView` for a streaming log (follow-tail, level filter; `Table` for records you sort or select, `Timeline` for a few titled events), `ChatThread` with `ChatMessage` and `ChatComposer` for conversations (`ChatThread.Footer` for a typing indicator, status or suggestions after the last message, `ChatThread.Empty` for the empty state, `maxWidth` for a centered column in wide layouts).
 - Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
 - Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
@@ -149,7 +149,7 @@ One core, three variants. A variant changes density and type scale, never colour
 
 ## Product
 
-- Tables and forms lead. Metrics go in a `CardGrid`, filters in a `Group`.
+- Tables and forms lead. Metrics go in a `Group` with `layout="grid"`, filters in a horizontal `Group`.
 - Page padding `space-6`, gap between sections `space-6`.
 
 ## App
@@ -260,18 +260,23 @@ export interface GroupProps {
   children?: ReactNode;
   className?: string;
   label?: string;
-  orientation?: 'horizontal' | 'vertical';
+  /** `horizontal` and `vertical` join controls in one row or column. `grid` puts cells in as many equal columns as fit. Defaults to `horizontal`. */
+  layout?: GroupLayout;
+  /** Narrowest column of `layout="grid"` in px, before the cells wrap. Defaults to 200. */
+  minWidth?: number;
 }
 ```
 
-Joins neighbouring controls so they share one border line, the core of the grid look.
+Joins neighbouring controls or cells so they share one border line, the core of the grid look.
 
-- Children: `Button`, `Input`, `Input.Select` or any element with a 1px border. Each overlaps the previous by 1px.
-- `orientation`: `horizontal` (default) or `vertical` for stacked fields.
+- `layout="horizontal"` (default) and `layout="vertical"` join controls in one row or column. Children: `Button`, `Input`, `Input.Select` or any element with a 1px border. Each overlaps the previous by 1px.
+- `layout="grid"` puts cells in as many equal columns as fit, with the lines drawn by the group. Children: `Card`, `Stat`, `Pad` or your own cells, which lose their own border. `minWidth` (px, default 200) sets the narrowest column before wrapping.
 - `label` becomes the group's `aria-label`.
+- Keyboard: every control is a tab stop, except `Pad`. The pads of a group, also inside your own cells, are one tab stop: arrow keys (left and right wrap, up and down move by row), Home and End move focus.
 
-Do: use it for segmented choices, search plus button, a stack of related inputs.
+Do: use a row or a column for segmented choices, search plus button, a stack of related inputs; a grid for metric tiles, settings sections, soundboards, galleries.
 Don't: put labelled fields in a horizontal group; labels break the shared edge. Label the group instead.
+Don't: mix cells of very different heights in one row of a grid; split them into two groups.
 
 # Component: HoldButton
 
@@ -413,7 +418,7 @@ Trigger tile for soundboards, scene launchers and shortcut grids; a real button 
 - `selected` uses `surface-pressed`. It also sets `aria-current`.
 - `active` marks a pad that is playing or running: it sets `aria-pressed` and shows `progress` (0 to 100) as a thin `Progress` bar along the bottom edge. Leave `active` unset for a pad that only fires.
 - `disabled` dims it and removes it from the arrow-key order.
-- `PadGrid` (`label`, `minWidth` per cell, default 190) lays pads in a grid with shared 1px `line` borders. It has one tab stop: arrow keys (left and right wrap, up and down move by row), Home and End move focus.
+- Put several in a `Group` with `layout="grid"` and a `label`: they share 1px `line` borders and one tab stop, and the arrow keys, Home and End move between them. A pad alone has its own border.
 - Hover uses `surface-hover`. Transitions take 120ms and stop under reduced motion.
 
 Do: put the key on the pad so people learn it, and keep labels to one or two words.
@@ -1595,7 +1600,7 @@ export interface StatProps {
 }
 ```
 
-A metric block: label, value, optional change, a Sparkline and a caption. Put several in a `CardGrid`.
+A metric block: label, value, optional change, a Sparkline and a caption. Put several in a `Group` with `layout="grid"`.
 
 - `label`, `value` (IBM Plex Sans 600, tabular figures).
 - `delta` text with `trend` (`up`, `down`, `flat`). `good` (`up` default, or `down`) says which direction is good, so colour means good or bad, not up or down: a rise in refunds is `danger`. `tone` overrides the colour. An arrow and a hidden "Up" or "Down" word carry the direction.
@@ -2868,7 +2873,7 @@ Bordered container with optional header, content and footer, each split by `line
 - `headingLevel` (2 to 6, default 3) sets the heading of `Card.Title`.
 - Each part also has a flat export (`CardHeader`, `CardTitle`, `CardDescription`, `CardActions`, `CardContent`, `CardFooter`), which Next.js Server Components need.
 - Parts are matched by type: a part wrapped in your own component is not found by the container. `Card.Header` only finds `Card.Actions` among its direct children.
-- No shadow and no radius. Inside `CardGrid` it loses its own border and shares the grid's lines.
+- No shadow and no radius. Inside `Group layout="grid"` it loses its own border and shares the grid's lines.
 
 ```js
 h(Card, null,
@@ -2882,29 +2887,6 @@ h(Card, null,
 
 Do: one topic per card.
 Don't: nest cards, or add a coloured edge.
-
-# Component: CardGrid
-
-Group: Layout
-
-Import: `import { CardGrid } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface CardGridProps {
-  children?: ReactNode;
-  className?: string;
-  minWidth?: number;
-}
-```
-
-Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
-
-- `children`: `Card` elements. `minWidth` (px, default 200) sets the narrowest column before wrapping.
-
-Do: use for metric tiles, settings sections, galleries.
-Don't: mix cards of very different heights in one row; split them into two grids.
 
 # Component: Carousel
 
@@ -3963,9 +3945,9 @@ Group: Templates
 
 Import: none. A page template is not exported; copy its structure and build it from the components it lists.
 
-Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.
+Start here for an overview page in the Product variant: four metrics in a `Group` grid, a recent-orders table and an activity list.
 
-Uses `AppShell`, `PageHeader`, `CardGrid`, `Card`, `Badge`, `Table`, `List`, `Avatar`, `Input`, `Button` and `IconButton`.
+Uses `AppShell`, `PageHeader`, `Group`, `Card`, `Badge`, `Table`, `List`, `Avatar`, `Input`, `Button` and `IconButton`.
 
 Do: keep metrics to one row of four or fewer, and colour only deltas that mean something.
 Charts: `Sparkline` inside metric cards, one `LineChart` for the main trend. Keep status colours for `thresholds`.

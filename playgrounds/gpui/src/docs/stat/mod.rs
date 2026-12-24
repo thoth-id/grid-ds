@@ -62,7 +62,7 @@ pub const DOC: Doc = Doc {
         Example {
             is_wide: true,
             rust: include_str!("../../../../examples/stat/a_row_of_metrics.rs"),
-            text: "Put several in a CardGrid.",
+            text: "Put several in a Group with GroupLayout::Grid.",
             title: "A row of metrics",
             tsx: include_str!("../../../../examples/stat/a_row_of_metrics.tsx"),
             view: |_, cx| stateless(a_row_of_metrics::example, cx),

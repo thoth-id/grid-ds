@@ -1,8 +1,8 @@
 use super::knob::{Bench, bench};
 use super::example_shortcuts::PAD;
 use super::{caption, matrix, row_block, stack, still};
-use gpui::{AnyView, App, IntoElement, Window, div, prelude::*, px};
-use grid_gpui::{IconName, Pad, PadGrid, ShortcutsExt, tokens};
+use gpui::{AnyView, App, ElementId, IntoElement, Window, div, prelude::*, px};
+use grid_gpui::{Group, GroupLayout, IconName, Pad, ShortcutsExt, tokens};
 
 const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
     ("applause", "Applause", "Q", "0:06", IconName::VolumeUp, false),
@@ -15,6 +15,10 @@ pub const TABS: &[super::Tab] = &[
     super::Tab { label: "States", view: states },
     super::Tab { label: "Grids", view: grids },
 ];
+
+fn pad_grid(id: impl Into<ElementId>, label: &'static str) -> Group {
+    Group::new(id).label(label).layout(GroupLayout::Grid)
+}
 
 fn states(_window: &mut Window, cx: &mut App) -> AnyView {
     still(
@@ -31,7 +35,7 @@ fn states(_window: &mut Window, cx: &mut App) -> AnyView {
 
                 div()
                     .w(px(170.0))
-                    .child(PadGrid::new(("sample", row * 4 + col), "Sample").min_width(150.0).pads([pad]))
+                    .child(pad_grid(("sample", row * 4 + col), "Sample").min_width(px(150.0)).pads([pad]))
                     .into_any_element()
             })
         },
@@ -50,7 +54,7 @@ fn grids(_window: &mut Window, cx: &mut App) -> AnyView {
                     stack.child(row_block(
                         text,
                         div().w(px(640.0)).child(
-                            PadGrid::new(("scenes", grid), "Scenes").min_width(*min_width).pads(
+                            pad_grid(("scenes", grid), "Scenes").min_width(px(*min_width)).pads(
                                 names.iter().enumerate().map(|(index, name)| {
                                     Pad::new(("scene", grid * 10 + index), *name)
                                         .icon(IconName::Videocam)
@@ -104,7 +108,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                             "Soundboard: click or press a key to play, right-click or Shift+Enter to select",
                             cx,
                         ))
-                        .child(PadGrid::new("soundboard", "Soundboard").pads(
+                        .child(pad_grid("soundboard", "Soundboard").pads(
                             PADS.iter().enumerate().map(|(index, (id, label, key, meta, icon, disabled))| {
                                 let (select, trigger) =
                                     (Bench::store(handle, "selected"), Bench::store(handle, "playing"));
@@ -128,7 +132,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 .child(
                     div()
                         .child(caption("Scene launcher, no shortcuts", cx).text_size(px(12.0)))
-                        .child(PadGrid::new("scenes", "Scenes").min_width(150.0).pads(
+                        .child(pad_grid("scenes", "Scenes").min_width(px(150.0)).pads(
                             ["Intro", "Interview", "Screen share"].map(|name| {
                                 Pad::new(name, name)
                                     .icon(IconName::Videocam)

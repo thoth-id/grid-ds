@@ -20,7 +20,7 @@ export interface StatProps {
 }
 ```
 
-A metric block: label, value, optional change, a Sparkline and a caption. Put several in a `CardGrid`.
+A metric block: label, value, optional change, a Sparkline and a caption. Put several in a `Group` with `layout="grid"`.
 
 - `label`, `value` (IBM Plex Sans 600, tabular figures).
 - `delta` text with `trend` (`up`, `down`, `flat`). `good` (`up` default, or `down`) says which direction is good, so colour means good or bad, not up or down: a rise in refunds is `danger`. `tone` overrides the colour. An arrow and a hidden "Up" or "Down" word carry the direction.

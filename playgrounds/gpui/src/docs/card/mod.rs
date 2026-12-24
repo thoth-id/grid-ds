@@ -101,7 +101,7 @@ pub const DOC: Doc = Doc {
         },
     ],
     instead: &[
-        ("CardGrid", "Several cards that share their lines."),
+        ("Group", "Several cards that share their lines, with GroupLayout::Grid."),
         ("Stat", "One metric and its change."),
         ("DataList", "The fields of one record."),
         ("List", "Rows of people or settings."),

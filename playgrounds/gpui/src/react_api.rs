@@ -508,21 +508,6 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
-                name: "CardGrid",
-                note: "",
-                rows: &[
-                    ApiRow { default: None, is_required: false, name: "children", text: "Card elements.", types: &["ReactNode"] },
-                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
-                    ApiRow { default: Some("200"), is_required: false, name: "minWidth", text: "Narrowest column in px before the cards wrap.", types: &["number"] },
-                ],
-            },
-        ],
-        page: "card_grid",
-    },
-    ReactApi {
-        anatomy: None,
-        api: &[
-            ApiPart {
                 name: "Carousel",
                 note: "",
                 rows: &[
@@ -1280,9 +1265,10 @@ pub const REACT_API: &[ReactApi] = &[
                 name: "Group",
                 note: "",
                 rows: &[
-                    ApiRow { default: None, is_required: false, name: "children", text: "Button, Input, InputSelect or any element with a 1px border.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Controls with a 1px border, such as Button and Input. In a grid: Card, Stat, Pad or your own cells.", types: &["ReactNode"] },
                     ApiRow { default: None, is_required: false, name: "label", text: "Becomes the aria-label of the group.", types: &["string"] },
-                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "orientation", text: "Side by side or stacked.", types: &["'horizontal'", "'vertical'"] },
+                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "layout", text: "Controls side by side or stacked, or a grid of cells in equal columns.", types: &["'horizontal'", "'vertical'", "'grid'"] },
+                    ApiRow { default: Some("200"), is_required: false, name: "minWidth", text: "In a grid: narrowest column in px before the cells wrap.", types: &["number"] },
                     ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the group.", types: &["string"] },
                 ],
             },
@@ -2762,16 +2748,6 @@ pub const REACT_API: &[ReactApi] = &[
                     ApiRow { default: None, is_required: false, name: "active", text: "Marks a pad that is playing and shows progress. Leave unset for one that only fires.", types: &["boolean"] },
                     ApiRow { default: Some("0"), is_required: false, name: "progress", text: "0 to 100, while active.", types: &["number"] },
                     ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims it and takes it out of the arrow order.", types: &["boolean"] },
-                ],
-            },
-            ApiPart {
-                name: "PadGrid",
-                note: "",
-                rows: &[
-                    ApiRow { default: None, is_required: true, name: "label", text: "Accessible name of the grid.", types: &["string"] },
-                    ApiRow { default: Some("190"), is_required: false, name: "minWidth", text: "Least width of a cell, in px.", types: &["number"] },
-                    ApiRow { default: None, is_required: false, name: "children", text: "The pads.", types: &["ReactNode"] },
-                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
                 ],
             },
         ],

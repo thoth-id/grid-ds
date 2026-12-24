@@ -7,7 +7,7 @@ import sceneLauncherRust from '../../../examples/pad/scene_launcher.rs?raw'
 import sceneLauncherTsx from '../../../examples/pad/scene_launcher.tsx?raw'
 import { playground } from './playground'
 import type { PageDoc } from '../../src/page'
-import type { PadGridProps, PadProps } from '@thoth-dev/grid-ds'
+import type { PadProps } from '@thoth-dev/grid-ds'
 
 const page: PageDoc = {
   api: [
@@ -30,15 +30,6 @@ const page: PageDoc = {
         { def: 'false', name: 'disabled', text: 'Dims it and takes it out of the arrow order.', types: ['boolean'] }
       ],
       'Also takes the native button props.'
-    ),
-    apiPart<PadGridProps>(
-      'PadGrid',
-      [
-        { name: 'label', required: true, text: 'Accessible name of the grid.', types: ['string'] },
-        { def: '190', name: 'minWidth', text: 'Least width of a cell, in px.', types: ['number'] },
-        { name: 'children', text: 'The pads.', types: ['ReactNode'] },
-        { name: 'className', text: 'Extra class on the grid.', types: ['string'] }
-      ]
     )
   ],
   donts: [
@@ -46,6 +37,7 @@ const page: PageDoc = {
     'Show a key that does nothing.'
   ],
   dos: [
+    'Put several in a Group with layout="grid" and a label.',
     'Put the key on the pad so people learn it.',
     'Keep labels to one or two words.'
   ],
@@ -69,7 +61,7 @@ const page: PageDoc = {
     { name: 'TilePicker', text: 'Picking an option rather than firing an action.' }
   ],
   keyboard: [
-    { keys: ['Tab'], text: 'Enters the grid on one pad and leaves it.' },
+    { keys: ['Tab'], text: 'Enters the group on one pad and leaves it.' },
     { keys: ['Left', 'Right'], text: 'Move to the previous or next pad, wrapping around.' },
     { keys: ['Up', 'Down'], text: 'Move between rows.' },
     { keys: ['Home'], text: 'Moves to the first pad.' },

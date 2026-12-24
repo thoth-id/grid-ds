@@ -23,7 +23,7 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 - No status colours (`info`, `success`, `warning`, `danger`) as decoration, and never as a large fill. Use them on badges, alerts, banners, validation and destructive actions, next to a word or icon.
 - No gradients, no brand colours on controls, no coloured border on one side of a card.
 - Use tokens or Grid's Tailwind classes (`bg-surface`, `text-ink-muted`, `border-line`). No raw hex values, no default Tailwind palette.
-- Neighbours share borders: related buttons or inputs in `Group`, card collections in `CardGrid`. No gaps between them.
+- Neighbours share borders: related buttons or inputs in `Group`, collections of cards, metrics or pads in `Group layout="grid"`. No gaps between them.
 - One `primary` Button per view. `tone="danger"` only for actions that cannot be undone.
 - Sentence case. No all-caps labels, no emoji.
 - Font is IBM Plex Sans (Mono for codes and figures). Icons are Material Symbols Sharp names (`download`, `mic`).

@@ -1,11 +1,4 @@
 /* @after Progress */
-.gds-padgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--gds-min, 190px), 1fr));
-  border-top: 1px solid var(--gds-line);
-  border-left: 1px solid var(--gds-line);
-}
-
 .gds-pad-cell {
   position: relative;
   display: flex;
@@ -15,16 +8,15 @@
   background: var(--gds-bg);
 }
 
-.gds-padgrid[hidden],
 .gds-pad-cell[hidden],
 .gds-pad[hidden] {
   display: none;
 }
 
-.gds-padgrid>.gds-pad-cell {
+/* A pad inside your own cell, such as a list item with a menu. */
+.gds-group--grid>*>.gds-pad-cell {
+  height: 100%;
   border: 0;
-  border-right: 1px solid var(--gds-line);
-  border-bottom: 1px solid var(--gds-line);
 }
 
 .gds-pad {

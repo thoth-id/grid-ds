@@ -71,7 +71,7 @@ const page: PageDoc = {
     }
   ],
   instead: [
-    { name: 'CardGrid', text: 'Several cards that share their lines.' },
+    { name: 'Group', text: 'Several cards that share their lines, with layout="grid".' },
     { name: 'Stat', text: 'One metric and its change.' },
     { name: 'DataList', text: 'The fields of one record.' },
     { name: 'List', text: 'Rows of people or settings.' }

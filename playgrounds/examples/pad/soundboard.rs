@@ -1,5 +1,5 @@
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px};
-use grid_gpui::{IconName, Pad, PadGrid};
+use grid_gpui::{Group, GroupLayout, IconName, Pad};
 
 const SOUNDS: [(&str, &str, &str, IconName); 3] = [
     ("Q", "Applause", "0:06", IconName::VolumeUp),
@@ -55,8 +55,10 @@ impl Render for Soundboard {
                 }
             }))
             .child(
-                PadGrid::new("sounds", "Soundboard")
-                    .min_width(160.0)
+                Group::new("sounds")
+                    .label("Soundboard")
+                    .layout(GroupLayout::Grid)
+                    .min_width(px(160.0))
                     .pads(pads),
             )
     }

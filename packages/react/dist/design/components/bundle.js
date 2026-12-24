@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandEmpty"},{"name":"CommandTrigger"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toast"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandEmpty"},{"name":"CommandTrigger"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toast"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -3465,7 +3465,10 @@
 		return best;
 	}
 	function controlsMove(root, selector, event, shouldWrap) {
-		const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
+		return moveBetween(Array.from(root.querySelectorAll(selector)), event, shouldWrap);
+	}
+	function moveBetween(candidates, event, shouldWrap) {
+		const elements = candidates.filter((element) => !element.disabled);
 		const index = elements.findIndex((element) => element === document.activeElement);
 		const hasNoFocus = index < 0;
 		const hasNoElements = !elements.length;
@@ -3477,7 +3480,9 @@
 		return next;
 	}
 	function controlsRove(root, selector, active) {
-		const elements = Array.from(root.querySelectorAll(selector));
+		roveBetween(Array.from(root.querySelectorAll(selector)), active);
+	}
+	function roveBetween(elements, active) {
 		let current = elements.find((element) => element === active);
 		if (!current) {
 			const enabled = elements.filter((element) => !element.disabled);
@@ -8129,15 +8134,6 @@
 		Header: CardHeader,
 		Title: CardTitle
 	});
-	// packages/react/src/components/CardGrid/CardGrid.ts
-	function CardGrid(props) {
-		const { children, className, minWidth } = props;
-		const style = minWidth ? { "--gds-min": minWidth + "px" } : void 0;
-		return h("div", {
-			className: cx("gds-cardgrid", className),
-			style
-		}, children);
-	}
 	// packages/react/src/components/Carousel/Carousel.ts
 	function Carousel(props) {
 		const { children, className, label, slideWidth } = props;
@@ -8621,12 +8617,35 @@
 		}, h("span", { className: "gds-fader-cap" })), meter), shouldShowValue && h("output", { className: "gds-fader-val" }, formatted));
 	}
 	// packages/react/src/components/Group/Group.ts
+	function getGroupPads(root) {
+		return Array.from(root.querySelectorAll(".gds-pad")).filter((pad) => pad.closest(".gds-group") === root);
+	}
 	function Group(props) {
-		const { children, className, label, orientation } = props;
+		const { children, className, label, layout, minWidth } = props;
+		const rootRef = useRef(null);
+		const isGrid = layout === "grid";
+		const isVertical = layout === "vertical";
+		const style = isGrid && minWidth ? { "--gds-min": `${minWidth}px` } : void 0;
+		useEffect(() => {
+			if (rootRef.current) roveBetween(getGroupPads(rootRef.current), document.activeElement);
+		});
+		function onFocus(event) {
+			const pads = getGroupPads(event.currentTarget);
+			const target = event.target;
+			if (pads.some((pad) => pad === target)) roveBetween(pads, target);
+		}
+		function onKeyDown(event) {
+			const pads = getGroupPads(event.currentTarget);
+			if (pads.some((pad) => pad === event.target)) moveBetween(pads, event, true);
+		}
 		return h("div", {
+			ref: rootRef,
 			"aria-label": label,
-			className: cx("gds-group", orientation === "vertical" && "gds-group--v", className),
-			role: "group"
+			className: cx("gds-group", isGrid && "gds-group--grid", isVertical && "gds-group--v", className),
+			role: "group",
+			style,
+			onFocus,
+			onKeyDown
 		}, children);
 	}
 	// packages/react/src/components/Knob/Knob.ts
@@ -17621,10 +17640,6 @@
 		}, t("pwa.notify.error", "Could not turn on notifications. Try again.")));
 	}
 	// packages/react/src/components/Pad/Pad.ts
-	const PAD_SELECTOR = ".gds-pad";
-	function isPadElement(target) {
-		return target instanceof Element && target.matches(PAD_SELECTOR);
-	}
 	function Pad(props) {
 		const { active, className, disabled: isDisabled, icon, label, meta, progress, selected: isSelected, shortcut, onSelect, onTrigger, ...rest } = props;
 		const t = useT();
@@ -17667,29 +17682,6 @@
 			label: t("pad.progress", { name: String(label) }),
 			value: progressValue
 		}));
-	}
-	function PadGrid(props) {
-		const { children, className, label, minWidth } = props;
-		const rootRef = useRef(null);
-		const style = { "--gds-min": `${minWidth || 190}px` };
-		useEffect(() => {
-			if (rootRef.current) controlsRove(rootRef.current, PAD_SELECTOR, document.activeElement);
-		});
-		function onFocus(event) {
-			if (rootRef.current && isPadElement(event.target)) controlsRove(rootRef.current, PAD_SELECTOR, event.target);
-		}
-		function onKeyDown(event) {
-			if (rootRef.current && isPadElement(event.target)) controlsMove(rootRef.current, PAD_SELECTOR, event, true);
-		}
-		return h("div", {
-			ref: rootRef,
-			"aria-label": label,
-			className: cx("gds-padgrid", className),
-			role: "group",
-			style,
-			onFocus,
-			onKeyDown
-		}, children);
 	}
 	// packages/react/src/components/Tabs/Tabs.ts
 	function Tabs(props) {
@@ -21439,7 +21431,6 @@
 		CardContent: () => CardContent,
 		CardDescription: () => CardDescription,
 		CardFooter: () => CardFooter,
-		CardGrid: () => CardGrid,
 		CardHeader: () => CardHeader,
 		CardTitle: () => CardTitle,
 		Carousel: () => Carousel,
@@ -21529,7 +21520,6 @@
 		NotificationCenter: () => NotificationCenter,
 		NotificationPrompt: () => NotificationPrompt,
 		Pad: () => Pad,
-		PadGrid: () => PadGrid,
 		PageHeader: () => PageHeaderExport,
 		PageHeaderActions: () => PageHeaderActions,
 		PageHeaderDescription: () => PageHeaderDescription,

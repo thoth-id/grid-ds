@@ -1,9 +1,9 @@
-import { Badge, Card, CardGrid } from '@thoth-dev/grid-ds'
+import { Badge, Card, Group } from '@thoth-dev/grid-ds'
 
 export default function MetricTiles() {
   return (
     <div style={{ width: '100%' }}>
-      <CardGrid minWidth={180}>
+      <Group layout="grid" minWidth={180}>
         <Card>
           <Card.Header>
             <Card.Title>Revenue</Card.Title>
@@ -34,7 +34,7 @@ export default function MetricTiles() {
           </Card.Header>
           <Card.Content>37</Card.Content>
         </Card>
-      </CardGrid>
+      </Group>
     </div>
   )
 }

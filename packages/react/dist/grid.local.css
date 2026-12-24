@@ -641,9 +641,6 @@ button.gds-agenda-row{transition:none!important}
 .gds-card-desc{margin:2px 0 0;color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 1px);line-height:calc(var(--gds-lh) - 2px)}
 .gds-card-body{flex:1;padding:var(--gds-space-4)}
 .gds-card-foot{display:flex;justify-content:flex-end;gap:var(--gds-space-2);padding:var(--gds-space-3) var(--gds-space-4);border-top:1px solid var(--gds-line);background:var(--gds-surface)}
-/* packages/react/src/components/CardGrid/CardGrid.css */
-.gds-cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,200px),1fr));border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
-.gds-cardgrid>.gds-card{border:0;border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line)}
 /* packages/react/src/components/CodeBlock/CodeBlock.css */
 .gds-cb{margin:0;border:1px solid var(--gds-line);background:var(--gds-surface);font-size:var(--gds-fs)}
 .gds-cb-head{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);padding:var(--gds-space-1) var(--gds-space-1) var(--gds-space-1) var(--gds-space-4);border-bottom:1px solid var(--gds-line);background:var(--gds-bg)}
@@ -867,6 +864,9 @@ max-width:calc(100vw - var(--gds-space-4) * 2);max-height:calc(100vh - 32px);max
 .gds-group>.gds-input{flex:1 1 auto;min-width:0}
 .gds-group--v{flex-direction:column;align-items:stretch}
 .gds-group--v>*+*{margin-left:0;margin-top:-1px}
+.gds-group--grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,200px),1fr));align-items:stretch;border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
+.gds-group.gds-group--grid>*{box-sizing:border-box;min-width:0;margin:0;border:0;border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line)}
+.gds-group[hidden]{display:none}
 /* packages/react/src/components/Carousel/Carousel.css */
 /* @after Group */
 .gds-carousel-track{display:flex;overflow-x:auto;border:1px solid var(--gds-line);scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -1455,10 +1455,10 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 }
 /* packages/react/src/components/Pad/Pad.css */
 /* @after Progress */
-.gds-padgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,190px),1fr));border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
 .gds-pad-cell{position:relative;display:flex;box-sizing:border-box;min-width:0;border:1px solid var(--gds-line);background:var(--gds-bg)}
-.gds-padgrid[hidden],.gds-pad-cell[hidden],.gds-pad[hidden]{display:none}
-.gds-padgrid>.gds-pad-cell{border:0;border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line)}
+.gds-pad-cell[hidden],.gds-pad[hidden]{display:none}
+/* A pad inside your own cell, such as a list item with a menu. */
+.gds-group--grid>*>.gds-pad-cell{height:100%;border:0}
 .gds-pad{position:relative;display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:var(--gds-space-4);box-sizing:border-box;min-width:0;min-height:88px;margin:0;padding:var(--gds-space-3) var(--gds-space-4);border:0;border-radius:var(--gds-radius-none);background:transparent;color:var(--gds-ink);font:400 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-pad:hover{background:var(--gds-surface-hover)}
 .gds-pad:active,.gds-pad.is-selected{background:var(--gds-surface-pressed)}

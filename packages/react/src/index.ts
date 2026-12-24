@@ -48,7 +48,6 @@ export {
   CardHeader,
   CardTitle
 } from './components/Card/Card'
-export { CardGrid } from './components/CardGrid/CardGrid'
 export { Carousel } from './components/Carousel/Carousel'
 export { ChannelStrip } from './components/ChannelStrip/ChannelStrip'
 export { ChatComposer } from './components/ChatComposer/ChatComposer'
@@ -123,7 +122,7 @@ export { NavigationMenu } from './components/NavigationMenu/NavigationMenu'
 export { NotificationBell } from './components/NotificationBell/NotificationBell'
 export { NotificationCenter } from './components/NotificationCenter/NotificationCenter'
 export { NotificationPrompt } from './components/NotificationPrompt/NotificationPrompt'
-export { Pad, PadGrid } from './components/Pad/Pad'
+export { Pad } from './components/Pad/Pad'
 export {
   PageHeader,
   PageHeaderActions,
@@ -253,7 +252,6 @@ export type {
   CardPartProps,
   CardProps
 } from './components/Card/Card'
-export type { CardGridProps } from './components/CardGrid/CardGrid'
 export type { CarouselProps } from './components/Carousel/Carousel'
 export type { ChannelStripProps } from './components/ChannelStrip/ChannelStrip'
 export type {
@@ -359,7 +357,7 @@ export type {
   FormValuesOf
 } from './components/Form/Form'
 export type { GridProviderProps } from './components/GridProvider/GridProvider'
-export type { GroupProps } from './components/Group/Group'
+export type { GroupLayout, GroupProps } from './components/Group/Group'
 export type {
   HoldButtonHow,
   HoldButtonProps,
@@ -469,7 +467,7 @@ export type {
   NotificationPromptProps,
   NotificationPromptState
 } from './components/NotificationPrompt/NotificationPrompt'
-export type { PadGridProps, PadProps } from './components/Pad/Pad'
+export type { PadProps } from './components/Pad/Pad'
 export type {
   PageHeaderComponent,
   PageHeaderPartProps,

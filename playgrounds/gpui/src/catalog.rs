@@ -696,14 +696,6 @@ pub const GROUPS: &[Group] = &[
                 gpui_note: "",
             },
             Entry {
-                label: "CardGrid",
-                page: Some("card_grid"),
-                react: Support::Full,
-                gpui: Support::Full,
-                react_note: "",
-                gpui_note: "",
-            },
-            Entry {
                 label: "Carousel",
                 page: Some("carousel"),
                 react: Support::Full,

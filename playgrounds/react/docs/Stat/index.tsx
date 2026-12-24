@@ -36,7 +36,7 @@ const page: PageDoc = {
       title: 'A row of metrics',
       code: { rust: aRowOfMetricsRust, tsx: aRowOfMetricsTsx },
       component: ARowOfMetrics,
-      text: 'Put several in a CardGrid.'
+      text: 'Put several in a Group with layout="grid".'
     },
     {
       title: 'Good and bad directions',

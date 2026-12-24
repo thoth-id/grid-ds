@@ -1,4 +1,4 @@
-import { Pad, PadGrid } from '@thoth-dev/grid-ds'
+import { Group, Pad } from '@thoth-dev/grid-ds'
 import { definePlayground } from '../../src/Playground'
 import { formatAttribute, formatTag } from '../../src/snippet'
 import type { IconName, PadProps } from '@thoth-dev/grid-ds'
@@ -35,11 +35,11 @@ function getCode(values: PadValues): string {
     values.shortcut !== '' && formatAttribute('shortcut', values.shortcut)
   ].filter((prop) => typeof prop === 'string')
 
-  return `import { Pad, PadGrid } from '@thoth-dev/grid-ds'
+  return `import { Group, Pad } from '@thoth-dev/grid-ds'
 
-<PadGrid label="Soundboard">
+<Group label="Soundboard" layout="grid">
 ${formatTag('Pad', props, true).replace(/^/gm, '  ')}
-</PadGrid>`
+</Group>`
 }
 
 function PadPreview(props: { values: PadValues }): ReactElement {
@@ -49,7 +49,10 @@ function PadPreview(props: { values: PadValues }): ReactElement {
 
   return (
     <div style={{ width: 240 }}>
-      <PadGrid label={'Soundboard'}>
+      <Group
+        label={'Soundboard'}
+        layout={'grid'}
+      >
         <Pad
           active={values.active || undefined}
           disabled={values.disabled}
@@ -60,7 +63,7 @@ function PadPreview(props: { values: PadValues }): ReactElement {
           selected={values.selected}
           shortcut={values.shortcut || undefined}
         />
-      </PadGrid>
+      </Group>
     </div>
   )
 }

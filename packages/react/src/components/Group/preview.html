@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=220 -->
+<!-- @dsCard group="Actions" height=340 -->
 <!doctype html>
 <html lang="en">
 
@@ -57,10 +57,21 @@
         h('div', { className: 'row' },
           h(G.Group, {
             label: 'Stack',
-            orientation: 'vertical'
+            layout: 'vertical'
           },
             h(G.Button, null, 'Top'),
             h(G.Button, null, 'Bottom')
+          )
+        ),
+        h('div', { style: { marginTop: 12 } },
+          h(G.Group, {
+            label: 'Metrics',
+            layout: 'grid',
+            minWidth: 180
+          },
+            h(G.Stat, { label: 'Revenue', value: 'R$ 48.2k' }),
+            h(G.Stat, { label: 'Customers', value: '1,284' }),
+            h(G.Stat, { label: 'Churn', value: '2.1%' })
           )
         )
       )

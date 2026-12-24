@@ -18,7 +18,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Actions',
-    height: 220,
+    height: 340,
     name: 'Group',
     react: 'full'
   },
@@ -568,13 +568,6 @@ window.GRID_GALLERY = [
     group: 'Layout',
     height: 240,
     name: 'Card',
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Layout',
-    height: 200,
-    name: 'CardGrid',
     react: 'full'
   },
   {

@@ -472,7 +472,7 @@ window.__tests['hiddenAttr'] = async function () {
     'div',
     null,
     h('div', {
-      className: 'gds-padgrid',
+      className: 'gds-group gds-group--grid',
       hidden: true,
       id: 'a'
     }),

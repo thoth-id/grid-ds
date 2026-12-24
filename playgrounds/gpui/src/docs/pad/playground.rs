@@ -3,7 +3,7 @@ use gpui::{
     AnyView, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
 };
-use grid_gpui::{IconName, InputState, Pad, PadGrid};
+use grid_gpui::{Group, GroupLayout, IconName, InputState, Pad};
 
 const LABEL: &str = "Applause";
 const META: &str = "0:06";
@@ -53,44 +53,44 @@ pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
 
 /// Returns the code of a pad with these values, without the ones that are the default.
 fn code(values: &Values, label: &str, meta: &str, shortcut: &str) -> String {
-    let mut names = Vec::new();
+    let mut names = vec!["Group", "GroupLayout"];
     let mut calls = String::new();
 
     if let Some(icon) = values.icon {
         names.push("IconName");
-        calls.push_str(&format!("\n        .icon(IconName::{icon:?})"));
+        calls.push_str(&format!("\n            .icon(IconName::{icon:?})"));
     }
 
     if values.active {
-        calls.push_str("\n        .active(true)");
+        calls.push_str("\n            .active(true)");
 
         if values.progress != 0 {
-            calls.push_str(&format!("\n        .progress({}.0)", values.progress));
+            calls.push_str(&format!("\n            .progress({}.0)", values.progress));
         }
     }
 
     if !meta.is_empty() {
-        calls.push_str(&format!("\n        .meta({meta:?})"));
+        calls.push_str(&format!("\n            .meta({meta:?})"));
     }
 
     if !shortcut.is_empty() {
-        calls.push_str(&format!("\n        .shortcut({shortcut:?})"));
+        calls.push_str(&format!("\n            .shortcut({shortcut:?})"));
     }
 
     if values.selected {
-        calls.push_str("\n        .selected(true)");
+        calls.push_str("\n            .selected(true)");
     }
 
     if values.disabled {
-        calls.push_str("\n        .disabled(true)");
+        calls.push_str("\n            .disabled(true)");
     }
 
-    names.extend(["Pad", "PadGrid"]);
+    names.push("Pad");
 
     let imports = playground::use_grid(&names);
 
     format!(
-        "{imports}\n\nPadGrid::new(\"sounds\", \"Soundboard\").pads([\n    Pad::new(\"pad\", {label:?}){calls},\n])"
+        "{imports}\n\nGroup::new(\"sounds\")\n    .label(\"Soundboard\")\n    .layout(GroupLayout::Grid)\n    .pads([\n        Pad::new(\"pad\", {label:?}){calls},\n    ])"
     )
 }
 
@@ -123,7 +123,12 @@ impl Render for Playground {
 
         let preview = div()
             .w(px(240.0))
-            .child(PadGrid::new("playground-pads", "Soundboard").pads([pad]));
+            .child(
+                Group::new("playground-pads")
+                    .label("Soundboard")
+                    .layout(GroupLayout::Grid)
+                    .pads([pad]),
+            );
         let props = vec![
             playground::select(
                 "icon",
@@ -206,7 +211,7 @@ mod tests {
 
         assert_eq!(
             code,
-            "use grid_gpui::{Pad, PadGrid};\n\nPadGrid::new(\"sounds\", \"Soundboard\").pads([\n    Pad::new(\"pad\", \"Go\"),\n])"
+            "use grid_gpui::{Group, GroupLayout, Pad};\n\nGroup::new(\"sounds\")\n    .label(\"Soundboard\")\n    .layout(GroupLayout::Grid)\n    .pads([\n        Pad::new(\"pad\", \"Go\"),\n    ])"
         );
     }
 
@@ -220,8 +225,8 @@ mod tests {
 
         let code = code(&values, LABEL, META, SHORTCUT);
 
-        assert!(code.starts_with("use grid_gpui::{IconName, Pad, PadGrid};"));
-        assert!(code.contains(".active(true)\n        .progress(40.0)"));
-        assert!(code.contains(".shortcut(\"Q\")\n        .selected(true)"));
+        assert!(code.starts_with("use grid_gpui::{Group, GroupLayout, IconName, Pad};"));
+        assert!(code.contains(".active(true)\n            .progress(40.0)"));
+        assert!(code.contains(".shortcut(\"Q\")\n            .selected(true)"));
     }
 }

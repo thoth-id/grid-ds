@@ -1,9 +1,9 @@
-import { Button, Card, CardGrid } from '@thoth-dev/grid-ds'
+import { Button, Card, Group } from '@thoth-dev/grid-ds'
 
 export default function SettingsSections() {
   return (
     <div style={{ width: '100%' }}>
-      <CardGrid minWidth={220}>
+      <Group layout="grid" minWidth={220}>
         <Card>
           <Card.Header>
             <Card.Title>Profile</Card.Title>
@@ -31,7 +31,7 @@ export default function SettingsSections() {
             <Button>Invite people</Button>
           </Card.Footer>
         </Card>
-      </CardGrid>
+      </Group>
     </div>
   )
 }

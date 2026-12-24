@@ -1,6 +1,7 @@
 use gpui::{IntoElement, div, prelude::*, px};
 use grid_gpui::{
-    Button, Card, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle,
+    Button, Card, CardDescription, CardFooter, CardHeader, CardTitle, Group,
+    GroupLayout,
 };
 
 pub fn example() -> impl IntoElement {
@@ -15,7 +16,8 @@ pub fn example() -> impl IntoElement {
     };
 
     div().w_full().child(
-        CardGrid::new("settings")
+        Group::new("settings")
+            .layout(GroupLayout::Grid)
             .min_width(px(220.0))
             .child(section("Profile", "Your name and photo", "Edit profile"))
             .child(section("Billing", "Plan and invoices", "Manage billing"))

@@ -1,4 +1,4 @@
-import { Pad, PadGrid } from '@thoth-dev/grid-ds'
+import { Group, Pad } from '@thoth-dev/grid-ds'
 import type { IconName } from '@thoth-dev/grid-ds'
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
@@ -27,7 +27,7 @@ export default function Soundboard() {
 
   return (
     <div style={{ width: '100%', maxWidth: 560 }} onKeyDown={onKeyDown}>
-      <PadGrid label="Soundboard" minWidth={160}>
+      <Group label="Soundboard" layout="grid" minWidth={160}>
         {SOUNDS.map((sound) => (
           <Pad
             key={sound.key}
@@ -40,7 +40,7 @@ export default function Soundboard() {
             onTrigger={() => play(sound.label)}
           />
         ))}
-      </PadGrid>
+      </Group>
     </div>
   )
 }

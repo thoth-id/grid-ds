@@ -14,12 +14,6 @@
     ];
   }
 
-  function metric(title, value) {
-    return h(G.Card, {key: title},
-      h(G.Card.Header, null, h(G.Card.Title, null, title)),
-      h(G.Card.Content, null, h('div', {style: {font: '600 24px/30px var(--gds-font-sans)'}}, value)));
-  }
-
   function headerBox(props, title, description, actions) {
     return fluid(560, h('div', {style: {border: '1px solid var(--gds-line)', borderBottom: 0}}, h(G.PageHeader, props,
       h(G.PageHeader.Title, null, title),
@@ -89,15 +83,6 @@
           layout === 'footer' && h(G.Card.Footer, null,
             h(G.Button, {size: 'sm', variant: 'ghost'}, 'Details'),
             h(G.Button, {size: 'sm', variant: 'primary'}, 'Upgrade'))));
-      });
-    })
-  ]);
-
-  gallery.add('CardGrid', [
-    tab('Widths', function () {
-      return matrix(['preview'], [130, 190, 280], function (minWidth) {
-        return fluid(600, h(G.CardGrid, {minWidth: minWidth},
-          metric('Revenue', 'R$ 48.2k'), metric('Customers', '1,284'), metric('Churn', '2.1%'), metric('Open tickets', '37')));
       });
     })
   ]);

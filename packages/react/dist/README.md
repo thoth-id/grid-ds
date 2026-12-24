@@ -229,6 +229,17 @@ export async function notify(subscription, { title, body, url, tag }) {
 Your service worker reads that JSON in its `push` handler and shows the notification, and in `notificationclick` focuses an open tab of your site or opens `url`.
 
 
+## Upgrading to 0.6.0
+
+There are no aliases: the old names stop working.
+
+| Component | Before | After |
+| --- | --- | --- |
+| `CardGrid` | `<CardGrid minWidth={220}>` | `<Group layout="grid" minWidth={220}>` |
+| `PadGrid` | `<PadGrid label="Soundboard">` | `<Group label="Soundboard" layout="grid">`; the default `minWidth` is 200, not 190 |
+| `Group` | `orientation="vertical"` | `layout="vertical"` |
+| `Button` | `loading` sets `disabled` | `loading` sets `aria-disabled`, so the button keeps the focus; change styles and tests that look for `:disabled` |
+
 ## Upgrading to 0.5.0
 
 0.5.0 has fewer components: what was a variation is now a prop or a part. There are no aliases: the old names stop working.

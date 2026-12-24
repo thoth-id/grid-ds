@@ -1,7 +1,5 @@
 use super::icon::Icon;
-use super::pointer::bounds_slot;
 use crate::icon_name::IconName;
-use crate::roving::{Arrows, Roving};
 use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
@@ -9,7 +7,7 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement, MouseButton, RenderOnce,
-    Role, SharedString, Window, accesskit, canvas, div, prelude::*, px, relative,
+    Role, SharedString, Window, accesskit, div, prelude::*, px, relative,
 };
 use std::rc::Rc;
 
@@ -20,7 +18,8 @@ type Handler = Rc<dyn Fn(&mut Window, &mut App)>;
 ///
 /// A click, Enter or Space runs `on_trigger`. `on_select` selects the pad without triggering
 /// it, on a right click, Shift with a click or Shift with Enter. Without it those gestures just
-/// trigger. Put the pads in a [`PadGrid`] to get the shared borders and arrow key movement.
+/// trigger. Put several in a [`Group`](super::group::Group) with `pads` to get shared borders and
+/// arrow key movement.
 #[derive(IntoElement)]
 pub struct Pad {
     id: ElementId,
@@ -35,7 +34,6 @@ pub struct Pad {
     progress: f32,
     selected: bool,
     shortcut: Option<SharedString>,
-    is_in_grid: bool,
 }
 
 impl Pad {
@@ -53,7 +51,6 @@ impl Pad {
             progress: 0.0,
             selected: false,
             shortcut: None,
-            is_in_grid: false,
         }
     }
 
@@ -108,11 +105,18 @@ impl Pad {
         self
     }
 
-    fn in_grid(mut self, focus: FocusHandle) -> Self {
+    /// Takes the focus handle of its group, where one pad is the tab stop.
+    pub(super) fn in_group(mut self, focus: FocusHandle) -> Self {
         self.focus = Some(focus);
-        self.is_in_grid = true;
-
         self
+    }
+
+    pub(super) fn is_enabled(&self) -> bool {
+        !self.disabled
+    }
+
+    pub(super) fn is_selected(&self) -> bool {
+        self.selected
     }
 }
 
@@ -284,9 +288,9 @@ impl RenderOnce for Pad {
             .flex()
             .flex_1()
             .min_w_0()
-            .when(!self.is_in_grid, |cell| {
-                cell.border_1().border_color(line).bg(colors.bg)
-            })
+            .border_1()
+            .border_color(line)
+            .bg(colors.bg)
             .child(button)
             .when(bar, |cell| {
                 cell.child(
@@ -307,121 +311,7 @@ impl RenderOnce for Pad {
                 )
             })
             .when(shows_focus, |cell| {
-                cell.child(focus_ring(
-                    if self.is_in_grid { px(0.0) } else { px(1.0) },
-                    cx,
-                ))
+                cell.child(focus_ring(px(1.0), cx))
             })
-    }
-}
-
-/// Pads in a grid with shared 1px borders and one tab stop. The arrow keys move focus: Left and
-/// Right wrap, Up and Down move by row, and Home and End go to the ends.
-#[derive(IntoElement)]
-pub struct PadGrid {
-    id: ElementId,
-    label: SharedString,
-    min_width: f32,
-    pads: Vec<Pad>,
-}
-
-impl PadGrid {
-    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
-        Self {
-            id: id.into(),
-            label: label.into(),
-            min_width: 190.0,
-            pads: Vec::new(),
-        }
-    }
-
-    /// The least width of a cell in px, which sets how many fit in a row. Default 190.
-    pub fn min_width(mut self, min_width: f32) -> Self {
-        self.min_width = min_width;
-        self
-    }
-
-    pub fn pads(mut self, pads: impl IntoIterator<Item = Pad>) -> Self {
-        self.pads.extend(pads);
-        self
-    }
-}
-
-impl RenderOnce for PadGrid {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let colors = cx.theme().colors.clone();
-        let count = self.pads.len();
-        let slot = bounds_slot((self.id.clone(), "bounds"), window, cx);
-        let width = f32::from(slot.get().size.width);
-        let columns = if width > 0.0 {
-            ((width / self.min_width).floor() as usize).clamp(1, count.max(1))
-        } else {
-            count.max(1)
-        };
-        let enabled: Vec<bool> = self.pads.iter().map(|pad| !pad.disabled).collect();
-        let stop = window.use_keyed_state((self.id.clone(), "stop"), cx, |_, _| None::<usize>);
-        let held = *stop.read(cx);
-        let selected = held.or_else(|| self.pads.iter().position(|pad| pad.selected));
-        let roving = Roving::new((self.id.clone(), "focus"), enabled, selected, window, cx);
-        let on_key = roving.on_key_down(Arrows::Grid { columns }, move |index, _, cx| {
-            stop.update(cx, |stop, _| *stop = Some(index));
-        });
-        let measure = slot.clone();
-        let min_width = self.min_width;
-        let probe = canvas(
-            move |bounds, window, _| {
-                measure.set(bounds);
-
-                let fits = ((f32::from(bounds.size.width) / min_width).floor() as usize)
-                    .clamp(1, count.max(1));
-
-                if fits != columns {
-                    window.refresh();
-                }
-            },
-            |_, _, _, _| {},
-        )
-        .absolute()
-        .top_0()
-        .left_0()
-        .size_full();
-        let mut rows = Vec::new();
-        let mut cells = Vec::new();
-
-        for (index, pad) in self.pads.into_iter().enumerate() {
-            cells.push(
-                div()
-                    .flex()
-                    .w(relative(1.0 / columns as f32))
-                    .flex_none()
-                    .border_r_1()
-                    .border_b_1()
-                    .border_color(colors.line)
-                    .bg(colors.bg)
-                    .child(pad.in_grid(roving.handle(index))),
-            );
-
-            if cells.len() == columns {
-                rows.push(div().flex().children(std::mem::take(&mut cells)));
-            }
-        }
-
-        if !cells.is_empty() {
-            rows.push(div().flex().children(cells));
-        }
-
-        div()
-            .id(self.id)
-            .role(Role::Group)
-            .aria_label(self.label)
-            .relative()
-            .flex()
-            .flex_col()
-            .border_t_1()
-            .border_l_1()
-            .border_color(colors.line)
-            .on_key_down(on_key)
-            .child(probe)
-            .children(rows)
     }
 }

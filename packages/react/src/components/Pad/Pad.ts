@@ -1,14 +1,11 @@
 import type { IconName } from '../../../../web/src/icons'
-import { controlsMove, controlsRove } from '../../../../web/src/keyboard'
 import { cx } from '../../../../web/src/utils'
 import { Progress } from '../Progress/Progress'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h, useEffect, useId, useRef } from '../../shared/react'
+import { h, useId } from '../../shared/react'
 import type {
   ButtonHTMLAttributes,
-  CSSProperties,
-  FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactElement,
@@ -29,19 +26,6 @@ export interface PadProps
   shortcut?: string
   onSelect?: () => void
   onTrigger?: () => void
-}
-
-export interface PadGridProps {
-  children?: ReactNode
-  className?: string
-  label: string
-  minWidth?: number
-}
-
-const PAD_SELECTOR = '.gds-pad'
-
-function isPadElement(target: EventTarget): target is Element {
-  return target instanceof Element && target.matches(PAD_SELECTOR)
 }
 
 function Pad(props: PadProps): ReactElement {
@@ -138,47 +122,4 @@ function Pad(props: PadProps): ReactElement {
   )
 }
 
-function PadGrid(props: PadGridProps): ReactElement {
-  const {
-    children,
-    className,
-    label,
-    minWidth
-  } = props
-  const rootRef = useRef<HTMLDivElement>(null)
-  const style: CSSProperties & Record<`--${string}`, string | number> = {
-    '--gds-min': `${minWidth || 190}px`
-  }
-
-  useEffect(() => {
-    if (rootRef.current) {
-      controlsRove(rootRef.current, PAD_SELECTOR, document.activeElement)
-    }
-  })
-
-  function onFocus(event: ReactFocusEvent<HTMLDivElement>): void {
-    if (rootRef.current && isPadElement(event.target)) {
-      controlsRove(rootRef.current, PAD_SELECTOR, event.target)
-    }
-  }
-
-  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    if (rootRef.current && isPadElement(event.target)) {
-      controlsMove(rootRef.current, PAD_SELECTOR, event, true)
-    }
-  }
-
-  return h('div', {
-    ref: rootRef,
-    'aria-label': label,
-    className: cx('gds-padgrid', className),
-    role: 'group',
-    style,
-    onFocus,
-    onKeyDown
-  },
-    children
-  )
-}
-
-export { Pad, PadGrid }
+export { Pad }

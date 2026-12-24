@@ -42,13 +42,14 @@
     {
       "name": "Group",
       "group": "Actions",
-      "summary": "Joins neighbouring controls so they share one border line, the core of the grid look.",
+      "summary": "Joins neighbouring controls or cells so they share one border line, the core of the grid look.",
       "import": "import { Group } from '@thoth-dev/grid-ds'",
       "props": [
         "children",
         "className",
         "label",
-        "orientation"
+        "layout",
+        "minWidth"
       ],
       "doc": "docs/components/Group.md"
     },
@@ -1086,18 +1087,6 @@
       "doc": "docs/components/Card.md"
     },
     {
-      "name": "CardGrid",
-      "group": "Layout",
-      "summary": "Lays cards out in a responsive grid where neighbours share one border line instead of gaps.",
-      "import": "import { CardGrid } from '@thoth-dev/grid-ds'",
-      "props": [
-        "children",
-        "className",
-        "minWidth"
-      ],
-      "doc": "docs/components/CardGrid.md"
-    },
-    {
       "name": "Carousel",
       "group": "Layout",
       "summary": "Row of slides that scrolls sideways and snaps, with joined previous and next buttons.",
@@ -1555,7 +1544,7 @@
     {
       "name": "TemplateDashboard",
       "group": "Templates",
-      "summary": "Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.",
+      "summary": "Start here for an overview page in the Product variant: four metrics in a `Group` grid, a recent-orders table and an activity list.",
       "import": null,
       "props": [],
       "doc": "docs/components/TemplateDashboard.md"

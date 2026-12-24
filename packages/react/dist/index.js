@@ -3432,7 +3432,10 @@ function getControlsTarget(elements, index, key, shouldWrap) {
 	return best;
 }
 function controlsMove(root, selector, event, shouldWrap) {
-	const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
+	return moveBetween(Array.from(root.querySelectorAll(selector)), event, shouldWrap);
+}
+function moveBetween(candidates, event, shouldWrap) {
+	const elements = candidates.filter((element) => !element.disabled);
 	const index = elements.findIndex((element) => element === document.activeElement);
 	const hasNoFocus = index < 0;
 	const hasNoElements = !elements.length;
@@ -3444,7 +3447,9 @@ function controlsMove(root, selector, event, shouldWrap) {
 	return next;
 }
 function controlsRove(root, selector, active) {
-	const elements = Array.from(root.querySelectorAll(selector));
+	roveBetween(Array.from(root.querySelectorAll(selector)), active);
+}
+function roveBetween(elements, active) {
 	let current = elements.find((element) => element === active);
 	if (!current) {
 		const enabled = elements.filter((element) => !element.disabled);
@@ -8096,15 +8101,6 @@ const CardExport = Object.assign(Card, {
 	Header: CardHeader,
 	Title: CardTitle
 });
-// packages/react/src/components/CardGrid/CardGrid.ts
-function CardGrid(props) {
-	const { children, className, minWidth } = props;
-	const style = minWidth ? { "--gds-min": minWidth + "px" } : void 0;
-	return h("div", {
-		className: cx("gds-cardgrid", className),
-		style
-	}, children);
-}
 // packages/react/src/components/Carousel/Carousel.ts
 function Carousel(props) {
 	const { children, className, label, slideWidth } = props;
@@ -8588,12 +8584,35 @@ function Fader(props) {
 	}, h("span", { className: "gds-fader-cap" })), meter), shouldShowValue && h("output", { className: "gds-fader-val" }, formatted));
 }
 // packages/react/src/components/Group/Group.ts
+function getGroupPads(root) {
+	return Array.from(root.querySelectorAll(".gds-pad")).filter((pad) => pad.closest(".gds-group") === root);
+}
 function Group(props) {
-	const { children, className, label, orientation } = props;
+	const { children, className, label, layout, minWidth } = props;
+	const rootRef = useRef(null);
+	const isGrid = layout === "grid";
+	const isVertical = layout === "vertical";
+	const style = isGrid && minWidth ? { "--gds-min": `${minWidth}px` } : void 0;
+	useEffect(() => {
+		if (rootRef.current) roveBetween(getGroupPads(rootRef.current), document.activeElement);
+	});
+	function onFocus(event) {
+		const pads = getGroupPads(event.currentTarget);
+		const target = event.target;
+		if (pads.some((pad) => pad === target)) roveBetween(pads, target);
+	}
+	function onKeyDown(event) {
+		const pads = getGroupPads(event.currentTarget);
+		if (pads.some((pad) => pad === event.target)) moveBetween(pads, event, true);
+	}
 	return h("div", {
+		ref: rootRef,
 		"aria-label": label,
-		className: cx("gds-group", orientation === "vertical" && "gds-group--v", className),
-		role: "group"
+		className: cx("gds-group", isGrid && "gds-group--grid", isVertical && "gds-group--v", className),
+		role: "group",
+		style,
+		onFocus,
+		onKeyDown
 	}, children);
 }
 // packages/react/src/components/Knob/Knob.ts
@@ -17588,10 +17607,6 @@ function NotificationPrompt(props) {
 	}, t("pwa.notify.error", "Could not turn on notifications. Try again.")));
 }
 // packages/react/src/components/Pad/Pad.ts
-const PAD_SELECTOR = ".gds-pad";
-function isPadElement(target) {
-	return target instanceof Element && target.matches(PAD_SELECTOR);
-}
 function Pad(props) {
 	const { active, className, disabled: isDisabled, icon, label, meta, progress, selected: isSelected, shortcut, onSelect, onTrigger, ...rest } = props;
 	const t = useT();
@@ -17634,29 +17649,6 @@ function Pad(props) {
 		label: t("pad.progress", { name: String(label) }),
 		value: progressValue
 	}));
-}
-function PadGrid(props) {
-	const { children, className, label, minWidth } = props;
-	const rootRef = useRef(null);
-	const style = { "--gds-min": `${minWidth || 190}px` };
-	useEffect(() => {
-		if (rootRef.current) controlsRove(rootRef.current, PAD_SELECTOR, document.activeElement);
-	});
-	function onFocus(event) {
-		if (rootRef.current && isPadElement(event.target)) controlsRove(rootRef.current, PAD_SELECTOR, event.target);
-	}
-	function onKeyDown(event) {
-		if (rootRef.current && isPadElement(event.target)) controlsMove(rootRef.current, PAD_SELECTOR, event, true);
-	}
-	return h("div", {
-		ref: rootRef,
-		"aria-label": label,
-		className: cx("gds-padgrid", className),
-		role: "group",
-		style,
-		onFocus,
-		onKeyDown
-	}, children);
 }
 // packages/react/src/components/Tabs/Tabs.ts
 function Tabs(props) {
@@ -21363,4 +21355,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, Command, CommandEmpty, CommandTrigger, Confirm, DialogTrigger as ConfirmTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toast, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, useField, useForm, useShortcuts };
+export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, Command, CommandEmpty, CommandTrigger, Confirm, DialogTrigger as ConfirmTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toast, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, useField, useForm, useShortcuts };

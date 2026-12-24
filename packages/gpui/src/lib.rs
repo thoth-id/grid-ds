@@ -54,7 +54,6 @@ pub use components::breadcrumb::{Breadcrumb, BreadcrumbItem};
 pub use components::button::{Button, ButtonVariant};
 pub use components::calendar::Calendar;
 pub use components::card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};
-pub use components::card_grid::CardGrid;
 pub use components::carousel::Carousel;
 pub use components::chart::{ChartThreshold, ThresholdTone};
 pub use components::chat_composer::{ChatComposer, ChatComposerContext};
@@ -85,7 +84,7 @@ pub use components::form::{
     Bind, Bound, BoundControl, FieldError, FieldKey, FieldValue, Form, FormControl, FormField,
     FormReset, FormState, FormSubmit, FormValues, Rule, SubmitError,
 };
-pub use components::group::Group;
+pub use components::group::{Group, GroupLayout};
 pub use components::hold_button::{HoldButton, HoldButtonVariant, HoldHow};
 pub use components::hover_card::HoverCard;
 pub use components::icon::{Icon, IconSource};
@@ -133,7 +132,7 @@ pub use components::notification_center::{
 };
 pub use components::open::OpenHandle;
 pub use components::orientation::Orientation;
-pub use components::pad::{Pad, PadGrid};
+pub use components::pad::Pad;
 pub use components::page_header::{PageHeader, PageHeaderDescription, PageHeaderTitle};
 pub use components::pagination::Pagination;
 pub use components::pix_payment::{PixCode, PixPayment, PixStatus};

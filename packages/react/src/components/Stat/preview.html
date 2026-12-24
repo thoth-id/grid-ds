@@ -55,8 +55,9 @@
 
     ReactDOM.createRoot(document.getElementById('root')).render(
       h(G.GridProvider, null,
-        h(G.CardGrid, {
+        h(G.Group, {
           className: 'kpi',
+          layout: 'grid',
           minWidth: 160
         },
           h(G.Stat, {

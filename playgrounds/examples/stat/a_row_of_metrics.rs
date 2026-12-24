@@ -1,9 +1,10 @@
 use gpui::{IntoElement, div, prelude::*, px};
-use grid_gpui::{CardGrid, Stat};
+use grid_gpui::{Group, GroupLayout, Stat};
 
 pub fn example() -> impl IntoElement {
     div().w_full().child(
-        CardGrid::new("metrics")
+        Group::new("metrics")
+            .layout(GroupLayout::Grid)
             .min_width(px(160.0))
             .child(Stat::new("Revenue", "R$ 248,310"))
             .child(Stat::new("Orders", "1,482"))

@@ -4,8 +4,14 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 
 ## Unreleased
 
+### Breaking
+
+- `CardGrid` and `PadGrid` are removed: use `Group` with `layout="grid"`. `minWidth` stays, and its default for pads is 200px instead of 190px. In `grid-gpui`, `Group::new(id).layout(GroupLayout::Grid)`, with `.child(...)` for cards and `.pads(...)` for pads; `min_width` takes `Pixels`.
+- `Group`: `orientation` is now `layout`: `<Group orientation="vertical">` becomes `<Group layout="vertical">`. In `grid-gpui`, `.orientation(Orientation::Vertical)` becomes `.layout(GroupLayout::Vertical)`.
+
 ### Added
 
+- `Group`: `layout="grid"` puts cards, metrics, pads or your own cells in equal columns that share their lines. The pads of a group are one tab stop with arrow keys, in React also when each one is inside another element.
 - `Input.Select`, `Input.Combobox` and `Input.MultiSelect`: options take `group` (labelled sections), `description`, `keywords` (searched, not shown) and `icon` (a name or your own node). `Input.Select` with `native` shows only `label` and `group`.
 - `Input.Select`, `Input.Combobox` and `Input.MultiSelect`: `renderOption` and `renderValue` draw your own content, such as masked names, while screen readers still get `label`.
 - `GridProvider`: `linkComponent` draws the links of `Sidebar`, `AppShell`, `TabBar`, `Breadcrumb` and `List` with a client router; their `onClick` receives the event.

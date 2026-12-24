@@ -110,7 +110,7 @@
           h('div', { className: 'cap' },
             'Soundboard: click or press a key to play, right-click or Shift+Enter to select'
           ),
-          h(G.PadGrid, { label: 'Soundboard' },
+          h(G.Group, { label: 'Soundboard', layout: 'grid' },
             pads.map((p) =>
               h(G.Pad, {
                 key: p.id,
@@ -134,8 +134,9 @@
         ),
         h('div', null,
           h('div', { className: 'cap' }, 'Scene launcher, no shortcuts'),
-          h(G.PadGrid, {
+          h(G.Group, {
             label: 'Scenes',
+            layout: 'grid',
             minWidth: 150
           },
             ['Intro', 'Interview', 'Screen share'].map((n) =>

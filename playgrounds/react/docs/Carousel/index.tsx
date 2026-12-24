@@ -44,7 +44,7 @@ const page: PageDoc = {
     }
   ],
   instead: [
-    { name: 'CardGrid', text: 'Cards that must all be seen.' },
+    { name: 'Group', text: 'Cards that must all be seen, with layout="grid".' },
     { name: 'Tabs', text: 'Views the user picks by name.' },
     { name: 'List', text: 'Many items of the same kind.' }
   ],

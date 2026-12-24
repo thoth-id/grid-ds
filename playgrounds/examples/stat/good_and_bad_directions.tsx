@@ -1,9 +1,9 @@
-import { CardGrid, Stat } from '@thoth-dev/grid-ds'
+import { Group, Stat } from '@thoth-dev/grid-ds'
 
 export default function GoodAndBadDirections() {
   return (
     <div style={{ width: '100%' }}>
-      <CardGrid minWidth={160}>
+      <Group layout="grid" minWidth={160}>
         <Stat
           caption="vs. last 30 days"
           delta="+12.4%"
@@ -27,7 +27,7 @@ export default function GoodAndBadDirections() {
           trend="down"
           value="3.2 days"
         />
-      </CardGrid>
+      </Group>
     </div>
   )
 }

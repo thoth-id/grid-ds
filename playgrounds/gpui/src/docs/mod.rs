@@ -16,7 +16,6 @@ mod breadcrumb;
 mod button;
 mod calendar;
 mod card;
-mod card_grid;
 mod carousel;
 mod channel_strip;
 mod chat_composer;
@@ -222,7 +221,6 @@ pub const DOCS: &[Doc] = &[
     button::DOC,
     calendar::DOC,
     card::DOC,
-    card_grid::DOC,
     carousel::DOC,
     channel_strip::DOC,
     chat_composer::DOC,

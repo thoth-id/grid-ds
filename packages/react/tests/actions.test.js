@@ -36,7 +36,7 @@ window.__tests['controls'] = async function () {
 
   const wp = frame('Pad')
   const pd = wp.document
-  const pads = pd.querySelectorAll('#root .gds-padgrid')[0].querySelectorAll('.gds-pad')
+  const pads = pd.querySelectorAll('#root .gds-group--grid')[0].querySelectorAll('.gds-pad')
 
   out.pads = pads.length
   out.padTabStops = Array.prototype.filter.call(pads, (b) => b.tabIndex === 0).length
@@ -538,6 +538,79 @@ window.__tests['buttonLoading'] = async function () {
   out.keepsFocus = doc.activeElement === button
   out.ignoresPress = clicks === 1 && submits === 1
   out.announced = button.getAttribute('aria-disabled') === 'true' && button.getAttribute('aria-busy') === 'true'
+  root.unmount()
+  host.remove()
+
+  return out
+}
+
+window.__tests['groupGrid'] = async function () {
+  function wait() {
+    return new Promise((resolve) => {
+      setTimeout(resolve, 60)
+    })
+  }
+
+  const win = frame('Group')
+  const doc = win.document
+  const G = win.Grid
+  const h = win.React.createElement
+  const host = doc.createElement('div')
+  const out = {}
+
+  function key(el, k) {
+    el.dispatchEvent(new win.KeyboardEvent('keydown', {
+      key: k,
+      bubbles: true,
+      cancelable: true
+    }))
+  }
+
+  function pad(label) {
+    return h(G.Pad, { key: label, label })
+  }
+
+  host.style.width = '600px'
+  doc.body.appendChild(host)
+  const root = win.ReactDOM.createRoot(host)
+
+  root.render(h(G.Group, { label: 'Outer', layout: 'grid', minWidth: 150 },
+    h('div', { key: 'cell' }, pad('In a cell')),
+    pad('One'),
+    pad('Two'),
+    h(G.Button, { key: 'button' }, 'Plain'),
+    h(G.Card, { key: 'card' },
+      h(G.Card.Content, null,
+        h(G.Group, { label: 'Inner', layout: 'grid' }, pad('Three'), pad('Four'))
+      )
+    )
+  ))
+  await wait()
+
+  const pads = Array.from(host.querySelectorAll('.gds-pad'))
+  const stops = () => pads.map((el) => el.tabIndex).join()
+  const cells = Array.from(host.firstElementChild.children)
+  const borders = cells.map((cell) => {
+    const style = win.getComputedStyle(cell)
+
+    return [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].join()
+  })
+
+  out.cellsShareLines = borders.every((border) => border === '0px,1px,1px,0px')
+  out.aPadInACellHasNoBorder = win.getComputedStyle(pads[0].parentNode).borderTopWidth === '0px'
+  out.eachGroupIsOneStop = stops() === '0,-1,-1,0,-1'
+  out.buttonKeepsItsStop = cells[3].tabIndex === 0
+  pads[0].focus()
+  key(pads[0], 'ArrowRight')
+  await wait()
+  out.arrowReachesTheNextPad = doc.activeElement === pads[1] && stops() === '-1,0,-1,0,-1'
+  key(pads[1], 'End')
+  await wait()
+  out.endStaysInTheGroup = doc.activeElement === pads[2]
+  pads[3].focus()
+  key(pads[3], 'ArrowRight')
+  await wait()
+  out.innerGroupMovesAlone = doc.activeElement === pads[4] && stops() === '-1,-1,0,-1,0'
   root.unmount()
   host.remove()
 

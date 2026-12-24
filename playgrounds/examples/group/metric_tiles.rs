@@ -1,5 +1,7 @@
 use gpui::{IntoElement, div, prelude::*, px};
-use grid_gpui::{Badge, Card, CardContent, CardGrid, CardHeader, CardTitle, Tone};
+use grid_gpui::{
+    Badge, Card, CardContent, CardHeader, CardTitle, Group, GroupLayout, Tone,
+};
 
 pub fn example() -> impl IntoElement {
     let metric = |title: &'static str, value: &'static str| {
@@ -18,7 +20,8 @@ pub fn example() -> impl IntoElement {
     };
 
     div().w_full().child(
-        CardGrid::new("metrics")
+        Group::new("metrics")
+            .layout(GroupLayout::Grid)
             .min_width(px(180.0))
             .child(metric("Revenue", "R$ 48.2k"))
             .child(metric("Customers", "1,284"))

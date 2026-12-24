@@ -10,7 +10,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - Borders, not shadows: separate things with a 1px line. The only shadow is on floating layers (popovers, menus, dialogs).
 - Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.
 - Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.
-- Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
+- Neighbours share borders: put related buttons or inputs in `Group`, and cards, metrics or pads in `Group layout="grid"`, so there is one line between them, not two.
 - One `primary` Button per view; the rest are `secondary` or `ghost`; `tone="danger"` only for actions that cannot be undone.
 - Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
 - Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
@@ -31,7 +31,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 
 - [Button](docs/components/Button.md): Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.
 - [DownloadButton](docs/components/DownloadButton.md): A button that saves a file and shows what happened.
-- [Group](docs/components/Group.md): Joins neighbouring controls so they share one border line, the core of the grid look.
+- [Group](docs/components/Group.md): Joins neighbouring controls or cells so they share one border line, the core of the grid look.
 - [HoldButton](docs/components/HoldButton.md): Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.
 - [IconButton](docs/components/IconButton.md): Square button holding one 16px glyph; same variants and sizes as `Button`.
 - [Menu](docs/components/Menu.md): List of actions that opens from a button, from a right-click on any element or from code.
@@ -125,7 +125,6 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [Accordion](docs/components/Accordion.md): Stack of sections that open and close, split by `line`; also covers a single collapsible.
 - [AppShell](docs/components/AppShell.md): Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column.
 - [Card](docs/components/Card.md): Bordered container with optional header, content and footer, each split by `line`.
-- [CardGrid](docs/components/CardGrid.md): Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
 - [Carousel](docs/components/Carousel.md): Row of slides that scrolls sideways and snaps, with joined previous and next buttons.
 - [PageHeader](docs/components/PageHeader.md): Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.
 - [Prose](docs/components/Prose.md): Styles rendered rich text: markdown, CMS HTML or MDX that your app turns into elements with its own parser.
@@ -170,7 +169,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 ## Templates
 
 - [TemplateCheckout](docs/components/TemplateCheckout.md): Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
-- [TemplateDashboard](docs/components/TemplateDashboard.md): Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.
+- [TemplateDashboard](docs/components/TemplateDashboard.md): Start here for an overview page in the Product variant: four metrics in a `Group` grid, a recent-orders table and an activity list.
 - [TemplateError](docs/components/TemplateError.md): Start here for the three pages every product needs: 404 (search and useful links), 500 (retry, error id in Mono with a copy button) and scheduled maintenance (expected return time).
 - [TemplateLanding](docs/components/TemplateLanding.md): Start here for a marketing page in the Site variant: nav, hero with a `gds-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.
 - [TemplateLogin](docs/components/TemplateLogin.md): Start here for a sign-in screen: a square panel centred on the page with email, password, "Remember me", a forgot-password link, a primary button, an SSO button and an error state.

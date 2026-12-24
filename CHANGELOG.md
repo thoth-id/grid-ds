@@ -4,6 +4,10 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 
 ## Unreleased
 
+## 0.6.0 (2026-12-24, `v0.6.0`)
+
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.5.0...v0.6.0
+
 ### Breaking
 
 - `CardGrid` and `PadGrid` are removed: use `Group` with `layout="grid"`. `minWidth` stays, and its default for pads is 200px instead of 190px. In `grid-gpui`, `Group::new(id).layout(GroupLayout::Grid)`, with `.child(...)` for cards and `.pads(...)` for pads; `min_width` takes `Pixels`.

@@ -54,7 +54,7 @@ Playgrounds: for React, run `python3 -I scripts/playground.py`, then `python3 -m
 
 ## Using it in a project
 
-See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#v0.5.0&path:/packages/react/dist'`) and `packages/react/design/package-readme.md` for the plain files. For Rust, see `packages/gpui/README.md`.
+See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#v0.6.0&path:/packages/react/dist'`) and `packages/react/design/package-readme.md` for the plain files. For Rust, see `packages/gpui/README.md`.
 
 
 ## License

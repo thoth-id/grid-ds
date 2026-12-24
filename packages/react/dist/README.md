@@ -7,7 +7,7 @@ Grid design system: a square, quiet set of React components with design tokens a
 Not on npm yet. Install it from GitHub with pnpm (npm can't install from a subfolder of a repo):
 
 ```fish
-pnpm add 'github:thoth-id/grid-ds#v0.5.0&path:/packages/react/dist'
+pnpm add 'github:thoth-id/grid-ds#v0.6.0&path:/packages/react/dist'
 ```
 
 Releases are tagged `v<version>`; put a commit in place of the tag to try unreleased work. Versions up to 0.3.0 live in `path:/dist` (`#v0.3.0&path:/dist`). From a local checkout: `pnpm add ../grid-ds/packages/react/dist`.

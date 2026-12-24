@@ -325,7 +325,7 @@ fn tag(
         .font_family(tokens::FONT_SANS)
         .font_weight(FontWeight::MEDIUM)
         .text_size(px(13.0))
-        .line_height(px(13.0))
+        .line_height(px(16.0))
         .child(
             div()
                 .min_w_0()

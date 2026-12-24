@@ -489,7 +489,7 @@ impl Rows {
                 colors.ink
             })
             .text_size(density.text_size())
-            .line_height(density.text_size())
+            .line_height(density.line_height())
             .whitespace_nowrap()
             .when(item.selected, |row| row.font_weight(FontWeight::MEDIUM))
             .when(item.disabled, |row| {

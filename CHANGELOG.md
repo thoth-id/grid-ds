@@ -22,6 +22,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - React: `Menu`, `Popover`, the pickers and other floating panels are no longer cut off by a scrolling ancestor, such as a `Table` row near the bottom; they follow the trigger on scroll while it is in view.
 - React: `Dialog`: a `width` wider than the screen is capped to it, so the footer buttons stay reachable.
 - The 0.5.0 upgrade guide: the old `Dialog` `alert` closed with Esc, which `dismissible={false}` blocks too; a confirmation becomes `Confirm`.
+- `grid-gpui`: the lists of `InputSelect`, `InputCombobox` and `InputMultiSelect`, and its tags, no longer cut the bottom of letters such as "g".
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

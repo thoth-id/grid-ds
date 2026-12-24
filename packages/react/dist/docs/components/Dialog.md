@@ -39,7 +39,7 @@ Modal window over an `scrim` backdrop, with header, body and footer split by `li
 - `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it.
 - `dismissible` (default true). With `dismissible={false}` Esc, a press outside and the close button do not close it, and `showClose` is ignored (no close button is drawn): only the dialog's own buttons (`close` in `Dialog.Footer`), the ref and a controlled `open` close it. The role stays `dialog`; `Confirm` is the one that announces as `alertdialog`.
 - `side`: `right`, `left` or `bottom` (a drawer on phones, `BottomSheet` is the drag version). Without it the dialog is centred. The content scrolls; header and footer stay.
-- `width` (default up to 440px, ignored by `side` panels, which are 380px wide). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
+- `width` (default up to 440px, or 380px with `side="left"` or `"right"`). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
 
 Do: put the confirm action last and name it with the verb ("Delete project").

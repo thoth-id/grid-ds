@@ -627,7 +627,7 @@ interface AnchorProps {
   defaultOpen?: boolean;
   /** Opens on the opposite side when the panel does not fit in the viewport. Defaults to true. */
   flip?: boolean;
-  /** `click` toggles on press. `hover` opens after a short delay on hover or focus and never takes the focus. */
+  /** `click` toggles on press. `hover` opens after a short delay on hover, at once on focus, and never takes the focus. */
   mode?: 'click' | 'hover';
   /** Gap between the trigger and the panel, in px. Defaults to 4. */
   offset?: number;

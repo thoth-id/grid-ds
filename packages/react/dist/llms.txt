@@ -82,7 +82,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 
 ## Feedback
 
-- [Alert](docs/components/Alert.md): Inline message about the current page, with a square status icon.
+- [Alert](docs/components/Alert.md): Inline message about the current page, with a status icon.
 - [Badge](docs/components/Badge.md): Short status label; the main place where status colour appears.
 - [Banner](docs/components/Banner.md): A page-wide notice at the top of a page or app.
 - [Confirm](docs/components/Confirm.md): A modal that interrupts for a decision that matters.

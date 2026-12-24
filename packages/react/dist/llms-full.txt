@@ -1777,7 +1777,7 @@ export interface AlertProps {
 }
 ```
 
-Inline message about the current page, with a square status icon.
+Inline message about the current page, with a status icon.
 
 - `tone`: `neutral`, `info`, `success`, `warning`, `danger`; each has its own icon so colour is never the only cue.
 - Parts as children: `Alert.Title` (one line), `Alert.Content` (one or two sentences) and `Alert.Actions` (a small `Button`). The title and content render in the order written; the actions sit at the end whatever their place. Flat exports: `AlertTitle`, `AlertContent`, `AlertActions`. A part wrapped in your own component is not found.
@@ -3575,7 +3575,7 @@ export interface AnchorProps {
   defaultOpen?: boolean;
   /** Opens on the opposite side when the panel does not fit in the viewport. Defaults to true. */
   flip?: boolean;
-  /** `click` toggles on press. `hover` opens after a short delay on hover or focus and never takes the focus. */
+  /** `click` toggles on press. `hover` opens after a short delay on hover, at once on focus, and never takes the focus. */
   mode?: 'click' | 'hover';
   /** Gap between the trigger and the panel, in px. Defaults to 4. */
   offset?: number;
@@ -3593,7 +3593,7 @@ Unstyled floating panel hung from a trigger, the base to build your own (a swatc
 - Parts as children: `Anchor.Trigger` wraps one element, the opener (its own `onClick` still runs; `preventDefault()` keeps it from toggling), and `Anchor.Content` is the panel. Each also has a flat export (`AnchorTrigger`, `AnchorContent`). `Anchor.Content` takes `className`, `style`, `label` (`aria-label`) and `role`.
 - `side`: `bottom` (default), `top`, `left` or `right` of the trigger. `align`: `start` (default), `center` or `end` along the trigger. `offset`: gap in px (default 4).
 - `flip` (default true): when the panel does not fit on its side inside the window, it opens on the opposite side if that has more room. It also shifts along the other axis to stay inside the window (8px from the edge). It is measured before paint, again on resize and scroll while open, and when the content changes. `data-side` on the panel tells the side it ended on. A panel that fits is not moved.
-- `mode`: `click` (default) toggles on press and moves focus into the panel (the first control, or the panel itself). `hover` opens after 300ms on hover or focus, closes 150ms after leaving, and never takes focus.
+- `mode`: `click` (default) toggles on press and moves focus into the panel (the first control, or the panel itself). `hover` opens after 300ms on hover or at once on focus, closes 150ms after leaving, and never takes focus.
 - Esc, a press outside, focus leaving the anchor and focus return to the trigger come from the shared base. In `hover` mode focus is left alone.
 - `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` (`OpenHandle`).
 - Accessibility: in `click` mode the trigger gets `aria-expanded` and `aria-controls`, and `aria-haspopup` when `role` is `dialog`, `menu`, `listbox`, `tree` or `grid`. Anchor sets no role on the panel, except `group` when you pass `label` without `role` (a name needs a role): pass `role` and `label` for what you build (a dialog for a form, a listbox for choices) and give it the keyboard that role needs. In `hover` mode the trigger gets `aria-describedby` and the content must not hold anything essential.
@@ -3648,7 +3648,7 @@ Modal window over an `scrim` backdrop, with header, body and footer split by `li
 - `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it.
 - `dismissible` (default true). With `dismissible={false}` Esc, a press outside and the close button do not close it, and `showClose` is ignored (no close button is drawn): only the dialog's own buttons (`close` in `Dialog.Footer`), the ref and a controlled `open` close it. The role stays `dialog`; `Confirm` is the one that announces as `alertdialog`.
 - `side`: `right`, `left` or `bottom` (a drawer on phones, `BottomSheet` is the drag version). Without it the dialog is centred. The content scrolls; header and footer stay.
-- `width` (default up to 440px, ignored by `side` panels, which are 380px wide). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
+- `width` (default up to 440px, or 380px with `side="left"` or `"right"`). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
 
 Do: put the confirm action last and name it with the verb ("Delete project").
@@ -3827,7 +3827,7 @@ export interface PopoverProps {
 Floating panel anchored under a trigger, for small forms and details. It is `Anchor` with the Grid box (border, padding, shadow); use `Anchor` to build a panel with another look.
 
 - Parts as children: `Popover.Trigger` (the one element that opens it; the same part as `Anchor.Trigger`) and `Popover.Content` (flat exports `PopoverTrigger`, `PopoverContent`). Props: `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
-- `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover or focus, for previews only.
+- `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover, or at once on focus, for previews only.
 - Opening by click moves focus into the panel (the first control, or the panel itself). Esc, an outside click or Tab out of it closes it and focus returns to the trigger.
 - When the panel does not fit below in the window it opens above, and it shifts sideways to stay inside (see `Anchor`).
 - The trigger's own `onClick` still runs; call `preventDefault()` in it to keep the popover from toggling.

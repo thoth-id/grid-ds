@@ -711,7 +711,7 @@
     {
       "name": "Alert",
       "group": "Feedback",
-      "summary": "Inline message about the current page, with a square status icon.",
+      "summary": "Inline message about the current page, with a status icon.",
       "import": "import { Alert } from '@thoth-dev/grid-ds'",
       "props": [
         "children",
